@@ -4,8 +4,8 @@
 
 ## Situazione
 - **Fase corrente:** FASE 0 — Setup strumenti e progetto (0.A, 0.B, 0.C chiuse)
-- **Prossimo passo:** `0.D.1` + `0.D.2` 👤 — verificare/aggiornare Android Studio e SDK API 36; variabili d'ambiente `Path`, `ANDROID_HOME`, `JAVA_HOME`
-- **Poi:** 0.D.3 (Git for Windows) → 0.D.4 (Claude Code) → 0.E (tablet, indipendente da 0.D) → 0.F (progetto Android con guida passo-passo)
+- **Prossimo passo:** `0.D.3` 👤 — Git for Windows, identità, clone del repo
+- **Poi:** 0.D.4 (Claude Code) → 0.E (tablet, indipendente da 0.D) → 0.F (progetto Android con guida passo-passo)
 - **Ultimo aggiornamento:** 2026-11-12
 
 ## Bloccanti aperti
@@ -22,8 +22,10 @@ _Nessuna._
 | Voce | Valore |
 |---|---|
 | PC / sistema operativo | Windows x64 (`alleregni-asus`); presenti `AndroidStudioProjects`, `.android`, `.gradle` → Android Studio probabilmente già installato |
-| Android Studio | |
-| adb | |
+| Android Studio | Rabbit 2 \| 2026.2.2 Patch 1 (build AI-262.10968.63.2622.16840690, 2026-11-05), JBR 25.0.4 |
+| SDK | `C:\Users\aless\AppData\Local\Android\Sdk` (API 36 e 36.1 disponibili; Build-Tools, Platform-Tools, Command-line Tools installati) |
+| Variabili d'ambiente | `ANDROID_HOME` = SDK; `JAVA_HOME` = `C:\Program Files\Android\Android Studio\jbr` (OpenJDK 25.0.4); `platform-tools` nel Path |
+| adb | 1.0.41, platform-tools 37.0.0-14910828 |
 | Tablet | Xiaomi Pad 8 Pro (piano), HyperOS 3, Android 16 |
 | Build Android | `BP2A.250605.031.A3` |
 | Versione HyperOS esatta | (0.E.5) |

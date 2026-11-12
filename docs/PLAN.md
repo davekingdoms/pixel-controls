@@ -86,8 +86,8 @@ Obiettivo: Progetto Claude configurato, repo pronto, toolchain funzionante, "Hel
 - [x] **0.C.3** ⛔ 🤖 Collegare il repo alla sessione con permesso di scrittura e fare il primo commit: `docs/`, `README.md`, `CLAUDE.md` (dai documenti del Progetto)
 
 ### 0.D Strumenti sul PC
-- [ ] **0.D.1** ⛔ 👤 Installare o aggiornare **Android Studio** (ultima stabile). Da SDK Manager: *Android 16 (API 36)* SDK Platform, *Build-Tools*, *Platform-Tools*, *Command-line Tools*
-- [ ] **0.D.2** ⛔ 👤 Variabili d'ambiente: `platform-tools` nel PATH, `ANDROID_HOME` = cartella dell'SDK, `JAVA_HOME` = JDK incluso in Android Studio (`jbr`), necessari per le build di Claude Code (D-009). Verificare `adb version` → annotare in STATE.md
+- [x] **0.D.1** ⛔ 👤 Installare o aggiornare **Android Studio** (ultima stabile). Da SDK Manager: *Android 16 (API 36)* SDK Platform, *Build-Tools*, *Platform-Tools*, *Command-line Tools*
+- [x] **0.D.2** ⛔ 👤 Variabili d'ambiente: `platform-tools` nel PATH, `ANDROID_HOME` = cartella dell'SDK, `JAVA_HOME` = JDK incluso in Android Studio (`jbr`), necessari per le build di Claude Code (D-009). Verificare `adb version` → annotare in STATE.md
 - [ ] **0.D.3** ⛔ 👤 Installare **Git for Windows** (richiesto anche da Claude Code), configurare `user.name`/`user.email`, autenticazione GitHub (HTTPS con Git Credential Manager); clonare il repo
 - [ ] **0.D.4** ⛔ 👤 Installare Claude Code sul PC (D-009) e verificarne l'avvio nel clone del repo
 - [ ] **0.D.5** 👤 *(opzionale, non bloccante)* VS Code come editor secondario
@@ -95,7 +95,7 @@ Obiettivo: Progetto Claude configurato, repo pronto, toolchain funzionante, "Hel
 ### 0.E Tablet (Xiaomi Pad 8 Pro, HyperOS 3)
 - [ ] **0.E.1** ⛔ 👤 Attivare Opzioni sviluppatore: Impostazioni → Informazioni sul tablet → tocca 7 volte *Versione HyperOS*
 - [ ] **0.E.2** ⛔ 👤 In Opzioni sviluppatore: *Debug USB* ON, *Debug wireless* ON; se presenti, *Installa tramite USB* ON e *Debug USB (impostazioni di sicurezza)* ON (possono richiedere l'account Xiaomi)
-- [ ] **0.E.3** ⛔ 👤 Abbinamento wireless: Debug wireless → *Associa dispositivo con codice* → sul PC `adb pair IP:PORTA`, poi `adb connect IP:PORTA`. Verifica: `adb devices` mostra il tablet come `device`
+- [ ] **0.E.3** ⛔ 👤 Abbinamento wireless: Debug wireless → *Associa dispositivo con codice* → sul PC `adb pair IP:PORTA`, poi `adb connect IP:PORTA`. Verifica: `adb devices` mostra il tablet come `device`; poi `adb shell getprop | findstr "ro.build.version"` per confermare il livello API (36.0 o 36.1, D-008) → annotare in STATE.md
 - [ ] **0.E.4** 👤 *(serve dalla Fase 2, non bloccante ora)* Installare **Shizuku** dal Play Store e avviarlo via Debug wireless
 - [ ] **0.E.5** 👤 Annotare in STATE.md la versione esatta di HyperOS (Impostazioni → Informazioni sul tablet; formato tipo `OS3.0.x.x.xxxxxx`, diverso dalla build Android già annotata)
 

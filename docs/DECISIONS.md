@@ -58,6 +58,7 @@
 - **Alternative scartate:** minSdk 34 (permetteva test su dispositivi più vecchi, al costo di controlli `Build.VERSION` nel codice).
 - **Motivo:** un solo dispositivo di destinazione; codice più semplice, API di Android 16 usabili senza controlli.
 - **Conseguenza:** per i test su emulatore serve un'immagine API 36.
+- **Nota (API 36.1):** l'SDK 36.1 (Android 16 QPR2) è installato, ma la build del tablet (`BP2A.250605…`, giugno 2025) dovrebbe corrispondere ad Android 16 base, cioè API 36.0 (da verificare al passo 0.E.3 con `getprop`). Si compila contro **36**: con 36.1 il codice potrebbe usare API assenti sul tablet. Si rivaluta solo se il tablet riceve un aggiornamento a 36.1 o successivo.
 - **Passo collegato:** 0.A.3, 0.F.1
 
 ## D-009 — Dove si scrive il codice: modalità mista (2026-11-12)
