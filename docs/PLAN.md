@@ -70,26 +70,26 @@ Obiettivo: Progetto Claude configurato, repo pronto, toolchain funzionante, "Hel
 ### 0.A Decisioni di base → `DECISIONS.md`
 - [x] **0.A.1** 🤝 Nome *Pixel Controls*, package `io.github.davekingdoms.pixelcontrols`, repo privato `davekingdoms/pixel-controls`, nessuna licenza per ora (D-004)
 - [x] **0.A.2** 🤝 Gestione del progetto: documenti nel Progetto Claude "PIXEL CONTROLS", codice su GitHub (D-005)
-- [ ] **0.A.3** 🤝 Versioni: compileSdk/targetSdk 36 (Android 16); minSdk (proposta: 34, app per uso personale)
-- [ ] **0.A.4** ⛔ 🤝 Dove si scrive il codice: (a) chat nel Progetto, con Claude che fa commit/push sul repo collegato; (b) Claude Code sul PC dentro il clone del repo; (c) misto (pianificazione in chat, codice con Claude Code). Va deciso prima di 1.D
+- [x] **0.A.3** 🤝 Versioni: compileSdk/targetSdk/minSdk 36, solo Pad 8 Pro (D-008)
+- [x] **0.A.4** ⛔ 🤝 Dove si scrive il codice: modalità mista, codice con Claude Code sul PC, pianificazione nel Progetto (D-009)
 
 ### 0.B Progetto Claude
 - [x] **0.B.1** 👤 Creare il Progetto "PIXEL CONTROLS"
 - [x] **0.B.2** 🤖 Caricare i documenti nella conoscenza del Progetto (`docs/*.md`, `repo/README.md`, `repo/CLAUDE.md`)
-- [~] **0.B.3** ⛔ 👤 Incollare il testo di `docs/ISTRUZIONI_PROGETTO.md` in Impostazioni del Progetto → Istruzioni (verificato il 2026-11-12; da ricopiare dopo l'aggiornamento per D-007)
-- [~] **0.B.4** 👤 Verifica: aprire una nuova chat nel Progetto, incollare il prompt di `docs/PROMPT_RIPRESA.md` e controllare che Claude riassuma correttamente lo stato (sessione del 2026-11-12: documenti letti e stato riassunto; manca la conferma di Alessandro)
+- [x] **0.B.3** ⛔ 👤 Incollare il testo di `docs/ISTRUZIONI_PROGETTO.md` in Impostazioni del Progetto → Istruzioni (ricopiato dopo D-007, verificato il 2026-11-12)
+- [x] **0.B.4** 👤 Verifica: aprire una nuova chat nel Progetto, incollare il prompt di `docs/PROMPT_RIPRESA.md` e controllare che Claude riassuma correttamente lo stato (sessione del 2026-11-12: documenti letti e stato riassunto, nessuna correzione)
 
-### 0.C Repository GitHub
+### 0.C Repository GitHub (chiusa il 2026-11-12)
 > Nota: dalle sessioni Claude il connettore GitHub può lavorare solo su repository **già esistenti e collegati**; non può crearne di nuovi (D-006). Il repo lo crea Alessandro.
 - [x] **0.C.1** ⛔ 👤 Creare su github.com il repo **vuoto** `pixel-controls`: Private, senza README, .gitignore né licenza
 - [x] **0.C.2** ⛔ 👤 Se l'app GitHub di Claude è limitata a repository selezionati, aggiungere `pixel-controls` all'elenco (GitHub → Settings → Applications → app di Claude → Repository access)
 - [x] **0.C.3** ⛔ 🤖 Collegare il repo alla sessione con permesso di scrittura e fare il primo commit: `docs/`, `README.md`, `CLAUDE.md` (dai documenti del Progetto)
 
 ### 0.D Strumenti sul PC
-- [ ] **0.D.1** ⛔ 👤 Installare **Android Studio** (ultima stabile). Da SDK Manager: *Android 16 (API 36)* SDK Platform, *Build-Tools*, *Platform-Tools*
-- [ ] **0.D.2** ⛔ 👤 Aggiungere `platform-tools` al PATH; verificare `adb version` → annotare in STATE.md
-- [ ] **0.D.3** ⛔ 👤 Installare **Git**, configurare `user.name`/`user.email`, autenticazione GitHub (HTTPS con token o SSH); clonare il repo
-- [ ] **0.D.4** 👤 *(solo se 0.A.4 = b o c)* Installare Claude Code sul PC
+- [ ] **0.D.1** ⛔ 👤 Installare o aggiornare **Android Studio** (ultima stabile). Da SDK Manager: *Android 16 (API 36)* SDK Platform, *Build-Tools*, *Platform-Tools*, *Command-line Tools*
+- [ ] **0.D.2** ⛔ 👤 Variabili d'ambiente: `platform-tools` nel PATH, `ANDROID_HOME` = cartella dell'SDK, `JAVA_HOME` = JDK incluso in Android Studio (`jbr`), necessari per le build di Claude Code (D-009). Verificare `adb version` → annotare in STATE.md
+- [ ] **0.D.3** ⛔ 👤 Installare **Git for Windows** (richiesto anche da Claude Code), configurare `user.name`/`user.email`, autenticazione GitHub (HTTPS con Git Credential Manager); clonare il repo
+- [ ] **0.D.4** ⛔ 👤 Installare Claude Code sul PC (D-009) e verificarne l'avvio nel clone del repo
 - [ ] **0.D.5** 👤 *(opzionale, non bloccante)* VS Code come editor secondario
 
 ### 0.E Tablet (Xiaomi Pad 8 Pro, HyperOS 3)
@@ -97,10 +97,10 @@ Obiettivo: Progetto Claude configurato, repo pronto, toolchain funzionante, "Hel
 - [ ] **0.E.2** ⛔ 👤 In Opzioni sviluppatore: *Debug USB* ON, *Debug wireless* ON; se presenti, *Installa tramite USB* ON e *Debug USB (impostazioni di sicurezza)* ON (possono richiedere l'account Xiaomi)
 - [ ] **0.E.3** ⛔ 👤 Abbinamento wireless: Debug wireless → *Associa dispositivo con codice* → sul PC `adb pair IP:PORTA`, poi `adb connect IP:PORTA`. Verifica: `adb devices` mostra il tablet come `device`
 - [ ] **0.E.4** 👤 *(serve dalla Fase 2, non bloccante ora)* Installare **Shizuku** dal Play Store e avviarlo via Debug wireless
-- [ ] **0.E.5** 👤 Annotare in STATE.md la versione esatta di HyperOS (Impostazioni → Informazioni sul tablet)
+- [ ] **0.E.5** 👤 Annotare in STATE.md la versione esatta di HyperOS (Impostazioni → Informazioni sul tablet; formato tipo `OS3.0.x.x.xxxxxx`, diverso dalla build Android già annotata)
 
 ### 0.F Progetto Android
-- [ ] **0.F.1** ⛔ 🤝 In Android Studio: *New Project → Empty Activity* (Compose), Kotlin, Gradle Kotlin DSL, package `io.github.davekingdoms.pixelcontrols`, minSdk da 0.A.3. **Crearlo in una cartella temporanea**, poi copiarne il contenuto nel clone del repo senza toccare `docs/`, `README.md`, `CLAUDE.md`
+- [ ] **0.F.1** ⛔ 🤝 In Android Studio, con istruzioni passo-passo di Claude: *New Project → Empty Activity* (Compose), Kotlin, Gradle Kotlin DSL, package `io.github.davekingdoms.pixelcontrols`, minSdk 36 (D-008). **Crearlo in una cartella temporanea**, poi copiarne il contenuto nel clone del repo senza toccare `docs/`, `README.md`, `CLAUDE.md`
 - [ ] **0.F.2** ⛔ 👤 Commit e push del progetto generato
 - [ ] **0.F.3** ⛔ 👤 **Hello world**: *Run* da Android Studio sul tablet via adb wireless → conferma in STATE.md
 - [ ] **0.F.4** 🤖 Checkpoint di fine fase, tag `fase-0-ok`

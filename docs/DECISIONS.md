@@ -52,3 +52,17 @@
 - **Alternative scartate:** formato `[ID passo] descrizione` in italiano (regola precedente); ID del passo come scope (`feat(1.D.2): …`), che sottrae lo scope al modulo toccato.
 - **Motivo:** richiesta di Alessandro; formato standard e leggibile, la tracciabilità verso il PLAN resta nel trailer.
 - **Passo collegato:** tutti i commit, a partire da 0.C.3
+
+## D-008 — Solo per il Pad 8 Pro: minSdk 36 (2026-11-12)
+- **Decisione:** l'app è costruita esclusivamente per lo Xiaomi Pad 8 Pro (Android 16, build `BP2A.250605.031.A3`). `minSdk = 36`, `targetSdk = 36`, `compileSdk = 36`.
+- **Alternative scartate:** minSdk 34 (permetteva test su dispositivi più vecchi, al costo di controlli `Build.VERSION` nel codice).
+- **Motivo:** un solo dispositivo di destinazione; codice più semplice, API di Android 16 usabili senza controlli.
+- **Conseguenza:** per i test su emulatore serve un'immagine API 36.
+- **Passo collegato:** 0.A.3, 0.F.1
+
+## D-009 — Dove si scrive il codice: modalità mista (2026-11-12)
+- **Decisione:** il codice si scrive con **Claude Code sul PC di Alessandro** (Windows, `alleregni-asus`) dentro il clone del repo, con build, installazione via adb e logcat eseguiti direttamente. Pianificazione, design e checkpoint restano nelle chat del Progetto Claude.
+- **Alternative scartate:** (a) solo chat nel Progetto (ogni prova passa da build e copia-incolla manuali); (b) solo Claude Code (pianificazione fuori dal Progetto).
+- **Motivo:** gli spike (1.B.2, 2.B.1) e lo sviluppo richiedono molti cicli build → installa → log sul tablet.
+- **Conseguenze:** serve 0.D.4 (Claude Code sul PC); per le build da riga di comando servono `JAVA_HOME` (JDK di Android Studio) e `ANDROID_HOME`; nelle sessioni Claude Code i documenti vanno riportati nel Progetto al checkpoint (regola già in `CLAUDE.md`).
+- **Passo collegato:** 0.A.4, 0.D.2, 0.D.4
