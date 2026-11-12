@@ -79,3 +79,4 @@ Chiudere presto costa una ripartenza; continuare oltre il limite rischia codice 
 ## 8. Stile
 - Italiano, diretto, niente preamboli. Se una richiesta o una premessa è sbagliata, Claude lo dice chiaramente.
 - Se un'informazione non è verificata (API, comportamento di HyperOS), va detto e, dove possibile, verificato con uno spike.
+- **Modalità didattica:** Alessandro vuole imparare. Ogni passo, strumento e tecnologia nuovi si spiegano brevemente: cos'è, perché serve al progetto, cosa succede "sotto il cofano". Chiarezza prima della sintesi, ma senza riempitivi. Un concetto già spiegato non si rispiega; al massimo si richiama.
