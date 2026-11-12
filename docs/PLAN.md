@@ -1,0 +1,203 @@
+# PLAN — Pixel Controls
+
+Pannello del volume e centro di controllo in stile Google Pixel (Android 16) per **Xiaomi Pad 8 Pro** (codename *piano*, HyperOS 3, Android 16), senza root.
+
+> **Piano di lavoro e checklist: è la fonte di verità sull'avanzamento.**
+> Stato corrente (prossimo passo, bloccanti, log delle sessioni) → `docs/STATE.md`
+> Regole di lavoro con Claude → `docs/WORKFLOW.md`
+
+---
+
+## Dove vive cosa
+
+| Cosa | Dove | Ruolo |
+|---|---|---|
+| Documenti di progetto (`docs/*.md`) | **Progetto Claude "PIXEL CONTROLS"** → Conoscenza del progetto | **Originale.** Ogni chat del Progetto li legge in automatico |
+| Codice + copia dei documenti | GitHub `davekingdoms/pixel-controls` (privato) | Originale per il codice; i documenti in `docs/` sono una copia sincronizzata ai checkpoint |
+| Istruzioni permanenti per Claude | Impostazioni del Progetto → Istruzioni (testo in `docs/ISTRUZIONI_PROGETTO.md`) | Caricate in ogni chat del Progetto |
+| Regole per Claude Code sul PC | `CLAUDE.md` nella radice del repo | Equivalente delle istruzioni del Progetto |
+
+**In caso di conflitto:** per i documenti vale il Progetto Claude, per il codice vale il repo.
+
+---
+
+## Legenda
+
+| Simbolo | Significato |
+|---|---|
+| `[ ]` | da fare |
+| `[~]` | in corso |
+| `[x]` | fatto |
+| `[!]` | bloccato (motivo in STATE.md → Bloccanti aperti) |
+| `[-]` | saltato / non più necessario (motivo in DECISIONS.md) |
+| ⛔ | **BLOCCANTE**: i passi che ne dipendono non partono finché non è `[x]` |
+| 👤 | lo fa Alessandro (Claude dà istruzioni precise e aspetta l'esito) |
+| 🤖 | lo fa Claude |
+| 🤝 | insieme (Claude propone opzioni con una raccomandazione, Alessandro decide) |
+
+Un passo è `[x]` solo quando il suo **output** esiste (file nel Progetto/repo, oppure esito annotato in STATE.md).
+
+---
+
+## Traguardi
+
+| Traguardo | Contenuto | Tag Git |
+|---|---|---|
+| M0 | Toolchain funzionante, repo pronto, "Hello world" sul tablet | `fase-0-ok` |
+| M1 | Pannello del volume in stile Pixel, usabile tutti i giorni | `v0.1-volume` |
+| M2 | Centro di controllo con toggle funzionanti | `v0.2-control-center` |
+
+---
+
+## Registro dei rischi
+
+| ID | Rischio | Impatto | Dove si verifica / mitiga |
+|---|---|---|---|
+| R-1 | HyperOS chiude il servizio in background → ricompaiono volume e tendina originali | Alto | 1.B.4, 1.E.4, 2.E.3 |
+| R-2 | Su HyperOS i tasti volume non arrivano al servizio di Accessibilità, o il popup di sistema compare comunque | **Bloccante per la Fase 1** | Spike 1.B.2 |
+| R-3 | Android 16 blocca l'attivazione di Accessibilità per app non installate da uno store ("impostazioni con restrizioni") | Medio | Spike 1.B.2 (installazione via adb; in alternativa sblocco manuale dalle info app) |
+| R-4 | La striscia di attivazione non intercetta lo swipe prima della tendina HyperOS | **Bloccante per la Fase 2** | Spike 2.B.1 |
+| R-5 | Shizuku senza root va riavviato dopo ogni riavvio del tablet → toggle non funzionanti finché non lo si riattiva | Medio | Spike 2.B.2 (verificare l'avvio automatico via debug wireless), fallback in 2.D.5 |
+| R-6 | Un aggiornamento di HyperOS cambia il comportamento di gesti/tasti | Medio | Test di regressione dopo ogni aggiornamento (checklist in TEST.md) |
+| R-7 | Android 17: con la "Protezione avanzata" attiva, le app che non sono strumenti di accessibilità perdono l'API di Accessibilità | Basso (la modalità è disattivata di default) | Non attivare la Protezione avanzata; rivalutare all'aggiornamento ad Android 17 |
+
+---
+
+## FASE 0 — Setup strumenti e progetto
+
+Obiettivo: Progetto Claude configurato, repo pronto, toolchain funzionante, "Hello world" installato sul tablet via adb wireless.
+
+### 0.A Decisioni di base → `DECISIONS.md`
+- [x] **0.A.1** 🤝 Nome *Pixel Controls*, package `io.github.davekingdoms.pixelcontrols`, repo privato `davekingdoms/pixel-controls`, nessuna licenza per ora (D-004)
+- [x] **0.A.2** 🤝 Gestione del progetto: documenti nel Progetto Claude "PIXEL CONTROLS", codice su GitHub (D-005)
+- [ ] **0.A.3** 🤝 Versioni: compileSdk/targetSdk 36 (Android 16); minSdk (proposta: 34, app per uso personale)
+- [ ] **0.A.4** ⛔ 🤝 Dove si scrive il codice: (a) chat nel Progetto, con Claude che fa commit/push sul repo collegato; (b) Claude Code sul PC dentro il clone del repo; (c) misto (pianificazione in chat, codice con Claude Code). Va deciso prima di 1.D
+
+### 0.B Progetto Claude
+- [x] **0.B.1** 👤 Creare il Progetto "PIXEL CONTROLS"
+- [x] **0.B.2** 🤖 Caricare i documenti nella conoscenza del Progetto (`docs/*.md`, `repo/README.md`, `repo/CLAUDE.md`)
+- [~] **0.B.3** ⛔ 👤 Incollare il testo di `docs/ISTRUZIONI_PROGETTO.md` in Impostazioni del Progetto → Istruzioni (verificato il 2026-11-12; da ricopiare dopo l'aggiornamento per D-007)
+- [~] **0.B.4** 👤 Verifica: aprire una nuova chat nel Progetto, incollare il prompt di `docs/PROMPT_RIPRESA.md` e controllare che Claude riassuma correttamente lo stato (sessione del 2026-11-12: documenti letti e stato riassunto; manca la conferma di Alessandro)
+
+### 0.C Repository GitHub
+> Nota: dalle sessioni Claude il connettore GitHub può lavorare solo su repository **già esistenti e collegati**; non può crearne di nuovi (D-006). Il repo lo crea Alessandro.
+- [x] **0.C.1** ⛔ 👤 Creare su github.com il repo **vuoto** `pixel-controls`: Private, senza README, .gitignore né licenza
+- [x] **0.C.2** ⛔ 👤 Se l'app GitHub di Claude è limitata a repository selezionati, aggiungere `pixel-controls` all'elenco (GitHub → Settings → Applications → app di Claude → Repository access)
+- [x] **0.C.3** ⛔ 🤖 Collegare il repo alla sessione con permesso di scrittura e fare il primo commit: `docs/`, `README.md`, `CLAUDE.md` (dai documenti del Progetto)
+
+### 0.D Strumenti sul PC
+- [ ] **0.D.1** ⛔ 👤 Installare **Android Studio** (ultima stabile). Da SDK Manager: *Android 16 (API 36)* SDK Platform, *Build-Tools*, *Platform-Tools*
+- [ ] **0.D.2** ⛔ 👤 Aggiungere `platform-tools` al PATH; verificare `adb version` → annotare in STATE.md
+- [ ] **0.D.3** ⛔ 👤 Installare **Git**, configurare `user.name`/`user.email`, autenticazione GitHub (HTTPS con token o SSH); clonare il repo
+- [ ] **0.D.4** 👤 *(solo se 0.A.4 = b o c)* Installare Claude Code sul PC
+- [ ] **0.D.5** 👤 *(opzionale, non bloccante)* VS Code come editor secondario
+
+### 0.E Tablet (Xiaomi Pad 8 Pro, HyperOS 3)
+- [ ] **0.E.1** ⛔ 👤 Attivare Opzioni sviluppatore: Impostazioni → Informazioni sul tablet → tocca 7 volte *Versione HyperOS*
+- [ ] **0.E.2** ⛔ 👤 In Opzioni sviluppatore: *Debug USB* ON, *Debug wireless* ON; se presenti, *Installa tramite USB* ON e *Debug USB (impostazioni di sicurezza)* ON (possono richiedere l'account Xiaomi)
+- [ ] **0.E.3** ⛔ 👤 Abbinamento wireless: Debug wireless → *Associa dispositivo con codice* → sul PC `adb pair IP:PORTA`, poi `adb connect IP:PORTA`. Verifica: `adb devices` mostra il tablet come `device`
+- [ ] **0.E.4** 👤 *(serve dalla Fase 2, non bloccante ora)* Installare **Shizuku** dal Play Store e avviarlo via Debug wireless
+- [ ] **0.E.5** 👤 Annotare in STATE.md la versione esatta di HyperOS (Impostazioni → Informazioni sul tablet)
+
+### 0.F Progetto Android
+- [ ] **0.F.1** ⛔ 🤝 In Android Studio: *New Project → Empty Activity* (Compose), Kotlin, Gradle Kotlin DSL, package `io.github.davekingdoms.pixelcontrols`, minSdk da 0.A.3. **Crearlo in una cartella temporanea**, poi copiarne il contenuto nel clone del repo senza toccare `docs/`, `README.md`, `CLAUDE.md`
+- [ ] **0.F.2** ⛔ 👤 Commit e push del progetto generato
+- [ ] **0.F.3** ⛔ 👤 **Hello world**: *Run* da Android Studio sul tablet via adb wireless → conferma in STATE.md
+- [ ] **0.F.4** 🤖 Checkpoint di fine fase, tag `fase-0-ok`
+
+---
+
+## FASE 1 — Pannello del volume
+
+Obiettivo: i tasti volume mostrano il nostro pannello in stile Pixel (Android 16) al posto di quello di HyperOS.
+Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati da Claude all'inizio di ogni sottofase.
+**Prerequisiti:** Fase 0 chiusa (`fase-0-ok`).
+
+### 1.A Brainstorming → `fase-1-volume/BRAINSTORM.md`
+- [ ] **1.A.1** 👤🤝 Riferimenti: screenshot del pannello volume Pixel (Android 16) collassato ed espanso, chiaro e scuro; cosa piace e cosa no del pannello HyperOS
+- [ ] **1.A.2** 🤝 Requisiti funzionali in MoSCoW (Must / Should / Could / Won't)
+- [ ] **1.A.3** 🤝 Casi limite: schermo spento, chiamate/VoIP, cuffie Bluetooth, DND, app a schermo intero e giochi, rotazione, Focus Keyboard, secondo spazio, servizio chiuso da HyperOS
+- [ ] **1.A.4** ⛔ 🤝 *Definition of Done* della Fase 1 (criteri misurabili di accettazione)
+
+### 1.B Ingegnerizzazione → `fase-1-volume/ENGINEERING.md`
+- [ ] **1.B.1** 🤖 Architettura: pacchetti, componenti (AccessibilityService, host overlay, stato audio come `StateFlow`, impostazioni con DataStore), tag di log `PixelControls`
+- [ ] **1.B.2** ⛔ 🤝 **Spike tecnico (R-2, R-3)**: app minima installata via adb che verifica su HyperOS:
+  (a) il servizio di Accessibilità si può attivare senza il blocco "impostazioni con restrizioni";
+  (b) `onKeyEvent` riceve i tasti volume;
+  (c) consumare l'evento impedisce il popup di sistema;
+  (d) `AudioManager.adjustStreamVolume(..., flags = 0)` cambia il volume senza UI di sistema.
+  Esito in ENGINEERING.md. **Se fallisce, si rivede l'approccio prima di proseguire**
+- [ ] **1.B.3** 🤖 Manifest e permessi: XML del servizio (`canRequestFilterKeyEvents`, `flagRequestFilterKeyEvents`), accesso a Non disturbare (per suoneria/silenzioso), nessun permesso superfluo
+- [ ] **1.B.4** 🤖 Ciclo di vita e sopravvivenza su HyperOS (R-1): avvio automatico, batteria "Nessuna restrizione", rilevamento del servizio disattivato con avviso all'utente
+- [ ] **1.B.5** 🤖 Nota tecnica: Compose in una finestra overlay ospitata da un Service (`LifecycleOwner` e `SavedStateRegistryOwner` del ViewTree da impostare a mano)
+
+### 1.C Design → `fase-1-volume/DESIGN.md`
+- [ ] **1.C.1** 🤖 Specifiche visive: dimensioni in dp, raggi, colori (token derivati dal teal degli sfondi + variante Material You), tipografia, elevazione/blur
+- [ ] **1.C.2** 🤖 Mockup: collassato, espanso, chiaro/scuro, verticale/orizzontale
+- [ ] **1.C.3** 🤖 Movimento: comparsa, trascinamento del cursore, espansione, auto-chiusura (tempi e curve)
+- [ ] **1.C.4** ⛔ 👤 Approvazione del design (modifiche registrate in DECISIONS.md)
+
+### 1.D Sviluppo (un commit per passo, Conventional Commits in inglese con trailer `Refs: 1.D.x`, D-007)
+- [ ] **1.D.1** 🤖 Struttura dei pacchetti, tema Compose, design token, logger
+- [ ] **1.D.2** ⛔ 🤖 AccessibilityService: intercettazione tasti volume + `AudioManager` (stream corretto: media, oppure chiamata se in chiamata)
+- [ ] **1.D.3** ⛔ 🤖 Host overlay per Compose (finestra `TYPE_ACCESSIBILITY_OVERLAY`)
+- [ ] **1.D.4** 🤖 Pannello collassato (cursore media)
+- [ ] **1.D.5** 🤖 Pannello espanso: media, chiamate, suoneria, sveglia + pulsante suoneria/vibrazione/silenzioso
+- [ ] **1.D.6** 🤖 Auto-chiusura, animazioni, feedback aptico
+- [ ] **1.D.7** 🤖 App di configurazione: onboarding dei permessi con link diretti alle pagine HyperOS, stato del servizio, impostazioni base (durata, posizione, colori)
+- [ ] **1.D.8** 👤 Build e installazione sul tablet dopo ogni passo; esito in STATE.md
+
+### 1.E Test e feedback → `fase-1-volume/TEST.md`
+- [ ] **1.E.1** 🤖 Checklist di test manuale (un caso per riga, esito OK/KO), compresa la sezione di regressione per gli aggiornamenti HyperOS (R-6)
+- [ ] **1.E.2** 👤 Test funzionali
+- [ ] **1.E.3** 👤 Test dei casi limite (da 1.A.3)
+- [ ] **1.E.4** 👤 Test di sopravvivenza (R-1): 24 h di uso, riavvio, chiusura forzata
+- [ ] **1.E.5** 👤🤝 Feedback → `BACKLOG.md` (bug e miglioramenti con priorità)
+- [ ] **1.E.6** 🤖 Correzione dei bug P1/P2
+- [ ] **1.E.7** ⛔ 🤝 Verifica della Definition of Done, tag `v0.1-volume`, checkpoint di fine fase
+
+---
+
+## FASE 2 — Centro di controllo
+
+Obiettivo: lo swipe dall'alto apre il nostro centro di controllo in stile Pixel, con toggle realmente funzionanti.
+Documenti: `docs/fase-2-control-center/` (BRAINSTORM, ENGINEERING, DESIGN, TEST).
+**Prerequisiti:** Fase 1 chiusa (`v0.1-volume`), passo 0.E.4 (Shizuku) fatto.
+
+### 2.A Brainstorming → `BRAINSTORM.md`
+- [ ] **2.A.1** 👤🤝 Riferimenti: Quick Settings di Pixel e Pixel Tablet (Android 16), layout su tablet
+- [ ] **2.A.2** 🤝 Elenco dei toggle con priorità e metodo di attivazione (API pubblica / WRITE_SETTINGS / Shizuku / solo apertura delle impostazioni)
+- [ ] **2.A.3** 🤝 Ambito: notifiche e lettore multimediale nella Fase 2 o in una Fase 3? → `DECISIONS.md`
+- [ ] **2.A.4** 🤝 Gesto di apertura: zona, larghezza, convivenza con la tendina HyperOS (sinistra notifiche / destra centro di controllo)
+- [ ] **2.A.5** ⛔ 🤝 Definition of Done della Fase 2
+
+### 2.B Ingegnerizzazione → `ENGINEERING.md`
+- [ ] **2.B.1** ⛔ 🤝 **Spike gesto (R-4)**: la striscia overlay in alto intercetta lo swipe prima della tendina HyperOS? In quali punti fallisce?
+- [ ] **2.B.2** ⛔ 🤝 **Spike Shizuku (R-5)**: integrazione dell'API (UserService); esecuzione di `svc wifi`, `svc bluetooth`, modalità aereo, `cmd uimode night`; comportamento dopo un riavvio del tablet
+- [ ] **2.B.3** 🤖 Architettura dei toggle: interfaccia comune (stato osservabile, azione al tocco, azione alla pressione lunga, disponibilità)
+- [ ] **2.B.4** 🤖 Permessi: WRITE_SETTINGS (luminosità, rotazione, timeout), accesso a Non disturbare, eventuale NotificationListener
+- [ ] **2.B.5** 🤖 Riuso dell'AccessibilityService della Fase 1 (un solo servizio, D-003)
+
+### 2.C Design → `DESIGN.md`
+- [ ] **2.C.1** 🤖 Specifiche visive: griglia dei toggle (grandi/piccoli), slider della luminosità, header, sfondo sfocato, layout tablet
+- [ ] **2.C.2** 🤖 Mockup: chiuso → aperto a metà → aperto, chiaro/scuro, verticale/orizzontale
+- [ ] **2.C.3** 🤖 Movimento: pannello che segue il dito, soglie di apertura e chiusura, velocità del fling
+- [ ] **2.C.4** ⛔ 👤 Approvazione del design
+
+### 2.D Sviluppo
+- [ ] **2.D.1** ⛔ 🤖 Striscia di attivazione + fisica del gesto
+- [ ] **2.D.2** 🤖 Contenitore del pannello e animazioni
+- [ ] **2.D.3** 🤖 Slider della luminosità
+- [ ] **2.D.4** 🤖 Framework dei toggle + toggle con API pubbliche (Non disturbare, rotazione, ecc.)
+- [ ] **2.D.5** 🤖 Toggle via Shizuku (Wi-Fi, Bluetooth, modalità aereo, tema scuro), con fallback all'apertura delle impostazioni se Shizuku non è attivo
+- [ ] **2.D.6** 🤖 Editor dei toggle (ordine, visibilità)
+- [ ] **2.D.7** 🤖 Impostazioni nell'app di configurazione
+- [ ] **2.D.8** 👤 Build e installazione dopo ogni passo; esito in STATE.md
+
+### 2.E Test e feedback → `TEST.md`
+- [ ] **2.E.1** 🤖 Checklist di test manuale
+- [ ] **2.E.2** 👤 Test funzionali e casi limite (Shizuku spento dopo il riavvio, rotazione, app a schermo intero, tastiera)
+- [ ] **2.E.3** 👤 Test di sopravvivenza (24 h, riavvio)
+- [ ] **2.E.4** 👤🤝 Feedback → `BACKLOG.md`
+- [ ] **2.E.5** 🤖 Correzione dei bug P1/P2
+- [ ] **2.E.6** ⛔ 🤝 Verifica della Definition of Done, tag `v0.2-control-center`, checkpoint di fine fase
