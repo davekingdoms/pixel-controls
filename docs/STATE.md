@@ -4,8 +4,8 @@
 
 ## Situazione
 - **Fase corrente:** FASE 0 — Setup strumenti e progetto (0.A, 0.B, 0.C chiuse)
-- **Prossimo passo:** `0.E.1`, `0.E.2`, `0.E.4`, `0.E.5` 👤 — da fare sul tablet (non richiedono il PC)
-- **In sospeso:** `0.D.4` 👤 (Claude Code sul PC: istruzioni già date il 2026-11-12, rimandato perché Alessandro era sul tablet) e `0.E.3` (abbinamento adb, richiede il PC)
+- **Prossimo passo (al PC):** `0.D.4` 👤 Claude Code (istruzioni già date il 2026-11-12) e `0.E.3` 👤 abbinamento adb wireless + verifica del livello API con `getprop`
+- **Proposta aperta 🤝:** anticipare il brainstorming 1.A (solo documenti) in parallelo alla fine della Fase 0; in attesa di risposta
 - **Poi:** 0.F (progetto Android con guida passo-passo)
 - **Ultimo aggiornamento:** 2026-11-12
 
@@ -31,7 +31,8 @@ _Nessuna._
 | Clone del repo | `C:\Users\aless\AndroidStudioProjects\pixel-controls` |
 | Tablet | Xiaomi Pad 8 Pro (piano), HyperOS 3, Android 16 |
 | Build Android | `BP2A.250605.031.A3` |
-| Versione HyperOS esatta | (0.E.5) |
+| Versione HyperOS esatta | `3.0.305.0WPYEUXM.C09` (come riportata da Alessandro, 2026-11-12) |
+| Tablet: sviluppo | Opzioni sviluppatore, Debug USB, Debug wireless, Installa tramite USB e Debug USB (impostazioni di sicurezza) attivi; Shizuku installato e avviato via debug wireless (2026-11-12) |
 | Progetto Claude | PIXEL CONTROLS |
 | URL repo | https://github.com/davekingdoms/pixel-controls (privato, creato il 2026-11-12, branch `main`) |
 | Package name | io.github.davekingdoms.pixelcontrols |

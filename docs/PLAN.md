@@ -93,11 +93,11 @@ Obiettivo: Progetto Claude configurato, repo pronto, toolchain funzionante, "Hel
 - [ ] **0.D.5** 👤 *(opzionale, non bloccante)* VS Code come editor secondario
 
 ### 0.E Tablet (Xiaomi Pad 8 Pro, HyperOS 3)
-- [ ] **0.E.1** ⛔ 👤 Attivare Opzioni sviluppatore: Impostazioni → Informazioni sul tablet → tocca 7 volte *Versione HyperOS*
-- [ ] **0.E.2** ⛔ 👤 In Opzioni sviluppatore: *Debug USB* ON, *Debug wireless* ON; se presenti, *Installa tramite USB* ON e *Debug USB (impostazioni di sicurezza)* ON (possono richiedere l'account Xiaomi)
+- [x] **0.E.1** ⛔ 👤 Attivare Opzioni sviluppatore: Impostazioni → Informazioni sul tablet → tocca 7 volte *Versione HyperOS*
+- [x] **0.E.2** ⛔ 👤 In Opzioni sviluppatore: *Debug USB* ON, *Debug wireless* ON; se presenti, *Installa tramite USB* ON e *Debug USB (impostazioni di sicurezza)* ON (possono richiedere l'account Xiaomi)
 - [ ] **0.E.3** ⛔ 👤 Abbinamento wireless: Debug wireless → *Associa dispositivo con codice* → sul PC `adb pair IP:PORTA`, poi `adb connect IP:PORTA`. Verifica: `adb devices` mostra il tablet come `device`; poi `adb shell getprop | findstr "ro.build.version"` per confermare il livello API (36.0 o 36.1, D-008) → annotare in STATE.md
-- [ ] **0.E.4** 👤 *(serve dalla Fase 2, non bloccante ora)* Installare **Shizuku** dal Play Store e avviarlo via Debug wireless
-- [ ] **0.E.5** 👤 Annotare in STATE.md la versione esatta di HyperOS (Impostazioni → Informazioni sul tablet; formato tipo `OS3.0.x.x.xxxxxx`, diverso dalla build Android già annotata)
+- [x] **0.E.4** 👤 *(serve dalla Fase 2, non bloccante ora)* Installare **Shizuku** dal Play Store e avviarlo via Debug wireless
+- [x] **0.E.5** 👤 Annotare in STATE.md la versione esatta di HyperOS (Impostazioni → Informazioni sul tablet; formato tipo `OS3.0.x.x.xxxxxx`, diverso dalla build Android già annotata)
 
 ### 0.F Progetto Android
 - [ ] **0.F.1** ⛔ 🤝 In Android Studio, con istruzioni passo-passo di Claude: *New Project → Empty Activity* (Compose), Kotlin, Gradle Kotlin DSL, package `io.github.davekingdoms.pixelcontrols`, minSdk 36 (D-008). **Crearlo in una cartella temporanea**, poi copiarne il contenuto nel clone del repo senza toccare `docs/`, `README.md`, `CLAUDE.md`
