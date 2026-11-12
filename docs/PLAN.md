@@ -111,7 +111,7 @@ Obiettivo: Progetto Claude configurato, repo pronto, toolchain funzionante, "Hel
 
 Obiettivo: i tasti volume mostrano il nostro pannello in stile Pixel (Android 16) al posto di quello di HyperOS.
 Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati da Claude all'inizio di ogni sottofase.
-**Prerequisiti:** Fase 0 chiusa (`fase-0-ok`).
+**Prerequisiti:** Fase 0 chiusa (`fase-0-ok`) per 1.B e successive. La sottofase 1.A (solo documenti) può partire prima (D-010).
 
 ### 1.A Brainstorming → `fase-1-volume/BRAINSTORM.md`
 - [ ] **1.A.1** 👤🤝 Riferimenti: screenshot del pannello volume Pixel (Android 16) collassato ed espanso, chiaro e scuro; cosa piace e cosa no del pannello HyperOS

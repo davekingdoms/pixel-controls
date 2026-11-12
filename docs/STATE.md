@@ -3,10 +3,10 @@
 > Aggiornato a ogni checkpoint. Leggere **per primo** a inizio sessione.
 
 ## Situazione
-- **Fase corrente:** FASE 0 — Setup strumenti e progetto (0.A, 0.B, 0.C chiuse)
-- **Prossimo passo (al PC):** `0.D.4` 👤 Claude Code (istruzioni già date il 2026-11-12) e `0.E.3` 👤 abbinamento adb wireless + verifica del livello API con `getprop`
-- **Proposta aperta 🤝:** anticipare il brainstorming 1.A (solo documenti) in parallelo alla fine della Fase 0; in attesa di risposta
-- **Poi:** 0.F (progetto Android con guida passo-passo)
+- **Fase corrente:** FASE 0 — Setup (0.A, 0.B, 0.C chiuse; 0.D e 0.E quasi complete) **+ FASE 1 sottofase 1.A in parallelo** (D-010)
+- **Alessandro al momento NON ha il PC:** si lavora solo su passi senza PC finché non dice di averlo di nuovo.
+- **Prossimo passo (senza PC):** `1.A.1` 👤🤝 — riferimenti del pannello volume Pixel (Android 16) collassato/espanso, chiaro/scuro (screenshot di Alessandro o ricerca di Claude) + cosa piace e cosa no del pannello HyperOS. Claude crea `docs/fase-1-volume/BRAINSTORM.md` all'inizio della sottofase.
+- **Quando torna il PC:** `0.D.4` 👤 Claude Code (istruzioni nel PLAN e già date il 2026-11-12: `irm https://claude.ai/install.ps1 | iex`, poi `claude` nel clone) → `0.E.3` 👤 abbinamento adb wireless + verifica livello API con `getprop` → `0.F` (progetto Android con guida passo-passo in Android Studio)
 - **Ultimo aggiornamento:** 2026-11-12
 
 ## Bloccanti aperti
@@ -46,9 +46,11 @@ _Nessuna._
 - Il repo contiene solo documenti: il progetto Android verrà aggiunto al passo 0.F.1 (senza toccare `docs/`, `README.md`, `CLAUDE.md`).
 - Lingue e commit: Conventional Commits in inglese con trailer `Refs:`; README e commenti al codice in inglese; docs e conversazione in italiano (D-007).
 - Alessandro vuole istruzioni passo-passo anche per la creazione del progetto in Android Studio (0.F.1).
+- **Modalità didattica** (WORKFLOW §8): spiegare ogni passo e tecnologia nuovi. Già spiegati il 2026-11-12, da non ripetere: livelli di privilegio Android (app / shell / system / root), Shizuku, adb (client/server/adbd), Debug USB e wireless, blocchi Xiaomi "Installa tramite USB" e "Debug USB (impostazioni di sicurezza)", lettura della stringa di versione HyperOS.
+- Email Git: consigliato passare all'indirizzo noreply di GitHub (istruzioni date il 2026-11-12); non ancora confermato.
 
 ## Log sessioni
 | Data | Passi completati | Note |
 |---|---|---|
 | 2026-11-11 | 0.A.1, 0.A.2, 0.B.1, 0.B.2 | Nome *Pixel Controls* (D-004). Gestione: documenti nel Progetto Claude, codice su GitHub (D-005). Il connettore GitHub non può creare repo: lo crea Alessandro (D-006). Piano riscritto con registro rischi e traguardi; documenti caricati nel Progetto |
-| 2026-11-12 | 0.A.3, 0.A.4, 0.B.3, 0.B.4, 0.C.1, 0.C.2, 0.C.3 | Repo creato; primo commit con `docs/`, `README.md` (inglese), `CLAUDE.md`. Conventional Commits in inglese, README e commenti in inglese (D-007); istruzioni del Progetto ricopiate. Solo Pad 8 Pro, minSdk 36 (D-008). Codice con Claude Code sul PC Windows, pianificazione nel Progetto (D-009). PLAN 0.D aggiornato (JAVA_HOME/ANDROID_HOME, Git for Windows, 0.D.4 ora bloccante) |
+| 2026-11-12 | 0.A.3, 0.A.4, 0.B.3, 0.B.4, 0.C.1–0.C.3, 0.D.1–0.D.3, 0.E.1, 0.E.2, 0.E.4, 0.E.5 | Repo creato; primo commit con `docs/`, `README.md` (inglese), `CLAUDE.md`. Conventional Commits in inglese, README e commenti in inglese (D-007); istruzioni del Progetto ricopiate. Solo Pad 8 Pro, minSdk 36 (D-008). Codice con Claude Code sul PC Windows, pianificazione nel Progetto (D-009). PLAN 0.D aggiornato (JAVA_HOME/ANDROID_HOME, Git for Windows, 0.D.4 ora bloccante). Poi: 0.D.1, 0.D.2, 0.D.3 (toolchain verificata, compileSdk 36 e non 36.1), 0.E.1, 0.E.2, 0.E.4, 0.E.5 (tablet pronto, Shizuku attivo). Modalità didattica aggiunta a WORKFLOW. 1.A anticipata (D-010). Sessione chiusa per lunghezza prima di iniziare 1.A |

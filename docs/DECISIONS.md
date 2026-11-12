@@ -67,3 +67,9 @@
 - **Motivo:** gli spike (1.B.2, 2.B.1) e lo sviluppo richiedono molti cicli build → installa → log sul tablet.
 - **Conseguenze:** serve 0.D.4 (Claude Code sul PC); per le build da riga di comando servono `JAVA_HOME` (JDK di Android Studio) e `ANDROID_HOME`; nelle sessioni Claude Code i documenti vanno riportati nel Progetto al checkpoint (regola già in `CLAUDE.md`).
 - **Passo collegato:** 0.A.4, 0.D.2, 0.D.4
+
+## D-010 — Brainstorming della Fase 1 in parallelo alla fine della Fase 0 (2026-11-12)
+- **Decisione:** la sottofase **1.A** (solo documenti) può partire prima della chiusura della Fase 0. Dalla 1.B in poi resta il prerequisito `fase-0-ok`, perché lo spike 1.B.2 richiede build e adb.
+- **Alternative scartate:** attendere la fine della Fase 0, cioè che Alessandro torni al PC.
+- **Motivo:** Alessandro per un periodo ha solo il tablet; 1.A non richiede PC e anzi si fa meglio sul tablet (riferimenti, prove del pannello HyperOS).
+- **Passo collegato:** 1.A, 0.D.4, 0.E.3, 0.F
