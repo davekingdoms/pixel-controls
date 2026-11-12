@@ -1,6 +1,6 @@
 # BRAINSTORM — Fase 1: pannello del volume
 
-> Sottofase 1.A. Creato il 2026-11-12. Stato: **1.A.1 quasi chiuso** (mancano 3 screenshot del Pixel), **1.A.2 in corso**.
+> Sottofase 1.A. Creato il 2026-11-12. Stato: **1.A.1 e 1.A.2 chiusi**, **1.A.3 in corso**.
 
 ---
 
@@ -32,6 +32,8 @@ Telefono Pixel con Android 17 (in Impostazioni c'è "Volume assistente"), vertic
 | `pixel-modalita-suoneria.jpg` | Popup con selettore della modalità suoneria aperto |
 | `pixel-chiamata.jpg` | Popup durante una chiamata (due slider) |
 | `pixel-impostazioni-suoni.jpg` | Impostazioni → Suoni e vibrazione |
+| `pixel-orizzontale.jpg` | Popup con il telefono in orizzontale |
+| `pixel-pannello-completo.jpg` | Pannello completo (dopo il tocco su "tune"), orizzontale |
 
 **Popup (osservato)**
 - Contenitore verticale a pillola sul **bordo destro**, a metà/bassa altezza dello schermo; colore teal scuro tonale derivato dallo sfondo; **opaco**.
@@ -45,10 +47,16 @@ Telefono Pixel con Android 17 (in Impostazioni c'è "Volume assistente"), vertic
 - Slider orizzontali con la stessa grammatica: binario, riempimento, maniglia a linea verticale; icona dello stream a destra.
 - Stream elencati: contenuti multimediali, chiamate, suoneria, notifiche, sveglia, assistente. In cima: "Riproduci Spotify su: Questo smartphone" (uscita audio).
 
-**Mancano ancora (Alessandro li manda più avanti)**
-- Pannello completo (dopo il tocco su "tune").
-- Tema chiaro.
-- Popup in orizzontale.
+**Popup in orizzontale (`pixel-orizzontale.jpg`)**
+- Stessa pillola sul **bordo destro**, centrata in verticale e alta quasi quanto lo schermo; stessa struttura (suoneria in alto, slider, "tune" in basso).
+
+**Pannello completo (`pixel-pannello-completo.jpg`, orizzontale)**
+- **Foglio dal basso** con angoli superiori molto arrotondati, quasi a tutta larghezza; colore tonale teal; lo schermo sotto è scurito.
+- **Colonna sinistra:** slider **orizzontali** con etichetta sopra (Contenuti multimediali, Chiamata, Suoneria, … scorrevoli); grammatica uguale alle Impostazioni: riempimento chiaro, maniglia a linea verticale, binario scuro con l'icona dello stream all'estremità destra.
+- **Colonna destra:** "Media riprodotti su — Questo smartphone" con l'icona del dispositivo (selettore dell'uscita audio).
+- **In basso:** pulsante "Impostazioni" (contorno) a sinistra e "Fine" (pieno) a destra.
+
+**Tema chiaro:** nessuno screenshot. Si ricava in 1.C.1 dallo schema chiaro di Material 3 / Dynamic Color; uno screenshot resta facoltativo.
 
 ### Pannello HyperOS sul Pad 8 Pro (2026-11-12, orizzontale, tema scuro)
 
@@ -59,6 +67,9 @@ Telefono Pixel con Android 17 (in Impostazioni c'è "Volume assistente"), vertic
 | `hyperos-silenzioso.jpg` | Compresso, modalità silenziosa attivata (avviso a pillola in alto) |
 | `hyperos-nd-attivo.jpg` | Compresso, Non disturbare attivato (avviso a pillola in alto) |
 | `hyperos-espanso.jpg` | Espanso |
+| `hyperos-verticale.jpg` | Compresso, tablet in verticale (stesso bordo destro, più in alto) |
+
+**Hardware:** il Pad 8 Pro **non ha il motore di vibrazione** (confermato da Alessandro il 2026-11-12): HyperOS infatti non offre la modalità "vibrazione".
 
 **Compresso (osservato)**
 - Sul **bordo destro**, a metà altezza: slider a pillola grigio con riempimento bianco, icona dello stream **in basso** dentro il binario, **tre puntini in alto** dentro il binario (aprono il pannello espanso).
@@ -90,7 +101,41 @@ Telefono Pixel con Android 17 (in Impostazioni c'è "Volume assistente"), vertic
 ---
 
 ## 1.A.2 Requisiti funzionali (MoSCoW)
-_In corso: bozza proposta in chat il 2026-11-12, in attesa di decisione._
+_Approvati da Alessandro il 2026-11-12._
+
+Uno **stream** è uno dei volumi separati di Android: media, chiamata, suoneria, notifiche, sveglia.
+
+### Must
+| ID | Requisito |
+|---|---|
+| M1 | I tasti volume aprono il **nostro popup** al posto di quello HyperOS, in verticale e in orizzontale, sul bordo destro |
+| M2 | I tasti regolano lo stream giusto: **media** di default, **chiamata** durante le chiamate VoIP |
+| M3 | Lo slider si trascina; se il volume cambia dall'esterno (app, cuffie BT) lo slider si aggiorna da solo |
+| M4 | Pulsante **modalità suoneria** con l'espansione in stile Pixel, con due sole modalità: **suono / silenzioso** (il tablet non vibra) |
+| M5 | Chiusura automatica dopo qualche secondo; il timer riparte a ogni interazione |
+| M6 | Icona "tune" → **pannello completo** in stile Pixel (`pixel-pannello-completo.jpg`): media, notifiche/suoneria, sveglia, più chiamata quando serve |
+| M7 | L'icona in basso diventa una **waveform** quando c'è audio in riproduzione |
+| M8 | Colori da Dynamic Color; tema chiaro/scuro come quello di sistema |
+
+### Should
+| ID | Requisito |
+|---|---|
+| S1 | Colonne affiancate quando ci sono più stream attivi (`pixel-chiamata.jpg`) |
+| S3 | Scorciatoia al **selettore dell'uscita audio** ("Media riprodotti su"); **non verificato** che HyperOS lo esponga a un'app terza → verifica in 1.B |
+| S4 | Impostazioni base: durata prima della chiusura, posizione verticale del popup |
+
+### Could
+| ID | Requisito |
+|---|---|
+| C1 | **Timer** per silenzioso e Non disturbare (da HyperOS) |
+| C2 | Pulsante **Non disturbare** nel popup (da HyperOS; il Pixel non ce l'ha) |
+
+### Won't (Fase 1)
+- Blur (D-011).
+- **S2 feedback aptico** sugli scatti dello slider: il tablet non ha il motore di vibrazione.
+- Modalità "vibrazione" nel selettore suoneria (stesso motivo).
+- Volume dell'Assistente: su Android 16 base non dovrebbe esistere come stream separato (non verificato, escluso comunque).
+- Volume per singola app, Live Caption, lettore multimediale nel pannello (quest'ultimo resta in B-001).
 
 ## 1.A.3 Casi limite
 _Da fare._
