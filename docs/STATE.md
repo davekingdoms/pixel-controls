@@ -6,7 +6,7 @@
 - **Fase corrente:** FASE 0 — Setup strumenti e progetto (0.A, 0.B, 0.C chiuse)
 - **Prossimo passo:** `0.E.1`, `0.E.2`, `0.E.4`, `0.E.5` 👤 — da fare sul tablet (non richiedono il PC)
 - **In sospeso:** `0.D.4` 👤 (Claude Code sul PC: istruzioni già date il 2026-11-12, rimandato perché Alessandro era sul tablet) e `0.E.3` (abbinamento adb, richiede il PC)
-- **Poi:** 0.F (progetto Android con guida passo-passo) → 0.F (progetto Android con guida passo-passo)
+- **Poi:** 0.F (progetto Android con guida passo-passo)
 - **Ultimo aggiornamento:** 2026-11-12
 
 ## Bloccanti aperti
