@@ -79,3 +79,10 @@
 - **Alternative scartate:** Android 16 QPR1–QPR2 dalle foto delle recensioni (riferimento indiretto, quasi identico); Android 17 con contenitore traslucido sfocato (non visibile sul Pixel di Alessandro, richiederebbe uno spike sul blur dietro `TYPE_ACCESSIBILITY_OVERLAY` su HyperOS); Android 15 / 16 base con slider a pillola spessi (design superato).
 - **Motivo:** Alessandro preferisce l'aspetto del suo Pixel; un riferimento di prima mano evita ambiguità tra le versioni; niente rischio tecnico legato al blur.
 - **Passo collegato:** 1.A.1, 1.B.2, 1.C.1
+
+## D-012 — Sveglia che suona: tasti volume non lasciati passare (2026-11-12)
+- **Decisione:** anche mentre suona una sveglia, i tasti volume vanno al nostro pannello (caso limite 4 di 1.A.3 non gestito).
+- **Alternative scartate:** rilevare la sveglia attiva e lasciare passare i tasti all'app Orologio, così da poter posticipare o spegnere la sveglia con i tasti volume.
+- **Motivo:** ad Alessandro la funzione non interessa; evita un rilevamento non verificato su HyperOS.
+- **Conseguenza:** con il servizio attivo la sveglia si posticipa o si spegne solo dallo schermo.
+- **Passo collegato:** 1.A.3, 1.D.2

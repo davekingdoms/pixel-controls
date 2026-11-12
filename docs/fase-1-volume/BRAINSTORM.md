@@ -1,6 +1,6 @@
 # BRAINSTORM — Fase 1: pannello del volume
 
-> Sottofase 1.A. Creato il 2026-11-12. Stato: **1.A.1 e 1.A.2 chiusi**, **1.A.3 in corso**.
+> Sottofase 1.A. Creato il 2026-11-12. Stato: **sottofase 1.A chiusa** (2026-11-12).
 
 ---
 
@@ -138,7 +138,38 @@ Uno **stream** è uno dei volumi separati di Android: media, chiamata, suoneria,
 - Volume per singola app, Live Caption, lettore multimediale nel pannello (quest'ultimo resta in B-001).
 
 ## 1.A.3 Casi limite
-_Da fare._
+_Approvati da Alessandro il 2026-11-12._ ⚠️ = comportamento di HyperOS non verificato, da provare nello spike 1.B.2 (e).
+
+| # | Caso | Comportamento atteso |
+|---|---|---|
+| 1 | Schermo spento | Non intercettiamo i tasti: li gestisce il sistema come oggi. ⚠️ Non è verificato se il servizio riceva i tasti a schermo spento |
+| 2 | Schermo di blocco (acceso) | Popup e pannello completo funzionano come altrove; "Impostazioni" richiede prima lo sblocco |
+| 3 | Chiamata VoIP | Stream principale = chiamata; media in una seconda colonna (S1) |
+| 4 | Sveglia che suona | **Non gestito** (scelta di Alessandro): i tasti vanno sempre al nostro pannello, anche se in questo modo non si può posticipare o spegnere la sveglia con i tasti volume |
+| 5 | Cuffie Bluetooth | Si regola il volume dell'uscita attuale; il pannello completo mostra il dispositivo (S3) |
+| 6 | Non disturbare attivo | Il pannello mostra lo stato reale; passare a "silenzioso" richiede l'accesso a Non disturbare, se manca si rimanda all'onboarding |
+| 7 | App a schermo intero / giochi | Il popup compare sopra senza rubare il focus e senza far riapparire le barre di sistema |
+| 8 | Rotazione | Se il popup è aperto si riposiziona subito sul bordo destro. ⚠️ Da verificare se il servizio riceve su/giù già invertiti in base all'orientamento |
+| 9 | Tasto tenuto premuto | Il volume scorre in continuo |
+| 10 | Tocco fuori dal popup | Il popup si chiude e il tocco arriva comunque all'app sotto |
+| 11 | Focus Keyboard (Alessandro la possiede) | I tasti volume della tastiera si comportano come quelli fisici. ⚠️ Non verificato |
+| 12 | Secondo spazio | Supporto solo nello spazio principale |
+| 13 | Servizio chiuso da HyperOS | Torna il pannello HyperOS (inevitabile); l'app lo rileva e avvisa (1.B.4) |
 
 ## 1.A.4 Definition of Done della Fase 1
-_Da fare._
+_Approvata da Alessandro il 2026-11-12._ Si verifica al passo 1.E.7 prima del tag `v0.1-volume`. Should e Could non sono richiesti.
+
+| # | Criterio | Verifica |
+|---|---|---|
+| D1 | Tutti i Must M1–M8 funzionano | Righe corrispondenti in `TEST.md` tutte OK |
+| D2 | Spike 1.B.2 (a)–(e) superato, oppure alternativa documentata in ENGINEERING.md per ogni punto fallito | Esito in ENGINEERING.md |
+| D3 | Casi limite di 1.A.3 testati (escluso il 4, non gestito) | Righe in `TEST.md` tutte OK |
+| D4 | Con il servizio attivo il pannello HyperOS non compare mai | 24 h di uso normale, 0 comparse |
+| D5 | Il popup compare senza ritardi percepibili | Giudizio di Alessandro + logcat: pressione del tasto → primo disegno del popup ≤ 150 ms |
+| D6 | Dopo un riavvio il servizio torna attivo senza interventi; se HyperOS lo chiude, l'app lo rileva e avvisa (R-1) | Test 1.E.4 |
+| D7 | Consumo di batteria trascurabile | < 2% nelle statistiche batteria di HyperOS in 24 h |
+| D8 | Aspetto approvato nel confronto con gli screenshot del Pixel: popup, selettore suoneria, pannello completo; scuro e chiaro; verticale e orizzontale | Approvazione di Alessandro |
+| D9 | Nessun bug P1/P2 aperto | `BACKLOG.md` |
+| D10 | Documenti aggiornati e tag `v0.1-volume` | Checkpoint di fine fase |
+
+Le soglie di D5 e D7 sono stime ragionevoli, non misure del Pixel: si possono rivedere con un motivo (es. dopo lo spike).

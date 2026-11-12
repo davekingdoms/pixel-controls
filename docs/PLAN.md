@@ -113,11 +113,11 @@ Obiettivo: i tasti volume mostrano il nostro pannello in stile Pixel (Android 16
 Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati da Claude all'inizio di ogni sottofase.
 **Prerequisiti:** Fase 0 chiusa (`fase-0-ok`) per 1.B e successive. La sottofase 1.A (solo documenti) può partire prima (D-010).
 
-### 1.A Brainstorming → `fase-1-volume/BRAINSTORM.md`
-- [ ] **1.A.1** 👤🤝 Riferimenti: screenshot del pannello volume Pixel (Android 16) collassato ed espanso, chiaro e scuro; cosa piace e cosa no del pannello HyperOS
-- [ ] **1.A.2** 🤝 Requisiti funzionali in MoSCoW (Must / Should / Could / Won't)
-- [ ] **1.A.3** 🤝 Casi limite: schermo spento, chiamate/VoIP, cuffie Bluetooth, DND, app a schermo intero e giochi, rotazione, Focus Keyboard, secondo spazio, servizio chiuso da HyperOS
-- [ ] **1.A.4** ⛔ 🤝 *Definition of Done* della Fase 1 (criteri misurabili di accettazione)
+### 1.A Brainstorming → `fase-1-volume/BRAINSTORM.md` (chiusa il 2026-11-12)
+- [x] **1.A.1** 👤🤝 Riferimenti: screenshot del pannello volume Pixel (Android 16) collassato ed espanso, chiaro e scuro; cosa piace e cosa no del pannello HyperOS (riferimento finale: Pixel di Alessandro con Android 17, opaco, D-011; screenshot in `docs/fase-1-volume/riferimenti/`, tema chiaro ricavato in 1.C.1)
+- [x] **1.A.2** 🤝 Requisiti funzionali in MoSCoW (Must / Should / Could / Won't)
+- [x] **1.A.3** 🤝 Casi limite: schermo spento, chiamate/VoIP, cuffie Bluetooth, DND, app a schermo intero e giochi, rotazione, Focus Keyboard, secondo spazio, servizio chiuso da HyperOS
+- [x] **1.A.4** ⛔ 🤝 *Definition of Done* della Fase 1 (criteri misurabili di accettazione)
 
 ### 1.B Ingegnerizzazione → `fase-1-volume/ENGINEERING.md`
 - [ ] **1.B.1** 🤖 Architettura: pacchetti, componenti (AccessibilityService, host overlay, stato audio come `StateFlow`, impostazioni con DataStore), tag di log `PixelControls`
@@ -125,7 +125,8 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
   (a) il servizio di Accessibilità si può attivare senza il blocco "impostazioni con restrizioni";
   (b) `onKeyEvent` riceve i tasti volume;
   (c) consumare l'evento impedisce il popup di sistema;
-  (d) `AudioManager.adjustStreamVolume(..., flags = 0)` cambia il volume senza UI di sistema.
+  (d) `AudioManager.adjustStreamVolume(..., flags = 0)` cambia il volume senza UI di sistema;
+  (e) casi limite di 1.A.3: il servizio riceve i tasti a schermo spento? (caso 1); su/giù arrivano già invertiti in base alla rotazione? (caso 8); i tasti volume della Focus Keyboard arrivano a `onKeyEvent`? (caso 11).
   Esito in ENGINEERING.md. **Se fallisce, si rivede l'approccio prima di proseguire**
 - [ ] **1.B.3** 🤖 Manifest e permessi: XML del servizio (`canRequestFilterKeyEvents`, `flagRequestFilterKeyEvents`), accesso a Non disturbare (per suoneria/silenzioso), nessun permesso superfluo
 - [ ] **1.B.4** 🤖 Ciclo di vita e sopravvivenza su HyperOS (R-1): avvio automatico, batteria "Nessuna restrizione", rilevamento del servizio disattivato con avviso all'utente
