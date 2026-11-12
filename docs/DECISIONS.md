@@ -73,3 +73,9 @@
 - **Alternative scartate:** attendere la fine della Fase 0, cioè che Alessandro torni al PC.
 - **Motivo:** Alessandro per un periodo ha solo il tablet; 1.A non richiede PC e anzi si fa meglio sul tablet (riferimenti, prove del pannello HyperOS).
 - **Passo collegato:** 1.A, 0.D.4, 0.E.3, 0.F
+
+## D-011 — Riferimento visivo del pannello volume: Pixel con Android 17, opaco (2026-11-12)
+- **Decisione:** il pannello del volume riproduce quello del Pixel di Alessandro (Android 17) così come appare negli screenshot in `docs/fase-1-volume/riferimenti/`: contenitore opaco con colori tonali da Dynamic Color, **nessun blur**. Lo spike 1.B.2 non verifica il blur.
+- **Alternative scartate:** Android 16 QPR1–QPR2 dalle foto delle recensioni (riferimento indiretto, quasi identico); Android 17 con contenitore traslucido sfocato (non visibile sul Pixel di Alessandro, richiederebbe uno spike sul blur dietro `TYPE_ACCESSIBILITY_OVERLAY` su HyperOS); Android 15 / 16 base con slider a pillola spessi (design superato).
+- **Motivo:** Alessandro preferisce l'aspetto del suo Pixel; un riferimento di prima mano evita ambiguità tra le versioni; niente rischio tecnico legato al blur.
+- **Passo collegato:** 1.A.1, 1.B.2, 1.C.1
