@@ -4,8 +4,9 @@
 
 ## Situazione
 - **Fase corrente:** FASE 0 — Setup strumenti e progetto (0.A, 0.B, 0.C chiuse)
-- **Prossimo passo:** `0.D.3` 👤 — Git for Windows, identità, clone del repo
-- **Poi:** 0.D.4 (Claude Code) → 0.E (tablet, indipendente da 0.D) → 0.F (progetto Android con guida passo-passo)
+- **Prossimo passo:** `0.E.1`, `0.E.2`, `0.E.4`, `0.E.5` 👤 — da fare sul tablet (non richiedono il PC)
+- **In sospeso:** `0.D.4` 👤 (Claude Code sul PC: istruzioni già date il 2026-11-12, rimandato perché Alessandro era sul tablet) e `0.E.3` (abbinamento adb, richiede il PC)
+- **Poi:** 0.F (progetto Android con guida passo-passo) → 0.F (progetto Android con guida passo-passo)
 - **Ultimo aggiornamento:** 2026-11-12
 
 ## Bloccanti aperti
@@ -26,6 +27,8 @@ _Nessuna._
 | SDK | `C:\Users\aless\AppData\Local\Android\Sdk` (API 36 e 36.1 disponibili; Build-Tools, Platform-Tools, Command-line Tools installati) |
 | Variabili d'ambiente | `ANDROID_HOME` = SDK; `JAVA_HOME` = `C:\Program Files\Android\Android Studio\jbr` (OpenJDK 25.0.4); `platform-tools` nel Path |
 | adb | 1.0.41, platform-tools 37.0.0-14910828 |
+| Git | 2.56.0.windows.4; `user.name` = davekingdoms; email: passaggio all'indirizzo noreply di GitHub consigliato |
+| Clone del repo | `C:\Users\aless\AndroidStudioProjects\pixel-controls` |
 | Tablet | Xiaomi Pad 8 Pro (piano), HyperOS 3, Android 16 |
 | Build Android | `BP2A.250605.031.A3` |
 | Versione HyperOS esatta | (0.E.5) |

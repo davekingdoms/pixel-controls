@@ -88,7 +88,7 @@ Obiettivo: Progetto Claude configurato, repo pronto, toolchain funzionante, "Hel
 ### 0.D Strumenti sul PC
 - [x] **0.D.1** ⛔ 👤 Installare o aggiornare **Android Studio** (ultima stabile). Da SDK Manager: *Android 16 (API 36)* SDK Platform, *Build-Tools*, *Platform-Tools*, *Command-line Tools*
 - [x] **0.D.2** ⛔ 👤 Variabili d'ambiente: `platform-tools` nel PATH, `ANDROID_HOME` = cartella dell'SDK, `JAVA_HOME` = JDK incluso in Android Studio (`jbr`), necessari per le build di Claude Code (D-009). Verificare `adb version` → annotare in STATE.md
-- [ ] **0.D.3** ⛔ 👤 Installare **Git for Windows** (richiesto anche da Claude Code), configurare `user.name`/`user.email`, autenticazione GitHub (HTTPS con Git Credential Manager); clonare il repo
+- [x] **0.D.3** ⛔ 👤 Installare **Git for Windows** (richiesto anche da Claude Code), configurare `user.name`/`user.email`, autenticazione GitHub (HTTPS con Git Credential Manager); clonare il repo
 - [ ] **0.D.4** ⛔ 👤 Installare Claude Code sul PC (D-009) e verificarne l'avvio nel clone del repo
 - [ ] **0.D.5** 👤 *(opzionale, non bloccante)* VS Code come editor secondario
 
