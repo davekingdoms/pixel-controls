@@ -126,26 +126,29 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
   (b) `onKeyEvent` riceve i tasti volume;
   (c) consumare l'evento impedisce il popup di sistema;
   (d) `AudioManager.adjustStreamVolume(..., flags = 0)` cambia il volume senza UI di sistema;
-  (e) casi limite di 1.A.3: il servizio riceve i tasti a schermo spento? (caso 1); su/giù arrivano già invertiti in base alla rotazione? (caso 8); i tasti volume della Focus Keyboard arrivano a `onKeyEvent`? (caso 11).
-  Esito in ENGINEERING.md. **Se fallisce, si rivede l'approccio prima di proseguire**
+  (e) casi limite di 1.A.3: il servizio riceve i tasti a schermo spento? (caso 1); su/giù arrivano già invertiti in base alla rotazione? (caso 8); i tasti volume della Focus Keyboard arrivano a `onKeyEvent`? (caso 11);
+  (f) *(non bloccante, S3)* un'app terza può aprire il selettore dell'uscita audio di HyperOS ("Media riprodotti su")?;
+  (g) *(non bloccante, D-014)* dal servizio/overlay si possono avviare un'Activity dell'app e `Settings.ACTION_SOUND_SETTINGS` (con `FLAG_ACTIVITY_NEW_TASK`) senza blocchi sull'avvio dal background, e l'intent porta alla pagina *Suoni* di HyperOS?
+  Esito in ENGINEERING.md. **Se fallisce un punto tra (a) e (e), si rivede l'approccio prima di proseguire**; (f) e (g) influenzano solo le funzioni collegate
 - [ ] **1.B.3** 🤖 Manifest e permessi: XML del servizio (`canRequestFilterKeyEvents`, `flagRequestFilterKeyEvents`), accesso a Non disturbare (per suoneria/silenzioso), nessun permesso superfluo
 - [ ] **1.B.4** 🤖 Ciclo di vita e sopravvivenza su HyperOS (R-1): avvio automatico, batteria "Nessuna restrizione", rilevamento del servizio disattivato con avviso all'utente
 - [ ] **1.B.5** 🤖 Nota tecnica: Compose in una finestra overlay ospitata da un Service (`LifecycleOwner` e `SavedStateRegistryOwner` del ViewTree da impostare a mano)
 
 ### 1.C Design → `fase-1-volume/DESIGN.md`
-- [ ] **1.C.1** 🤖 Specifiche visive: dimensioni in dp, raggi, colori (token derivati dal teal degli sfondi + variante Material You), tipografia, elevazione/blur
+- [ ] **1.C.1** 🤖 Specifiche visive: dimensioni in dp, raggi, colori (**Dynamic Color** come fonte primaria, M8; palette statica ricavata dal teal degli screenshot solo come fallback), tipografia, elevazione (**niente blur**, D-011); disposizione dei pulsanti in fondo al pannello completo (D-014)
 - [ ] **1.C.2** 🤖 Mockup: collassato, espanso, chiaro/scuro, verticale/orizzontale
 - [ ] **1.C.3** 🤖 Movimento: comparsa, trascinamento del cursore, espansione, auto-chiusura (tempi e curve)
-- [ ] **1.C.4** ⛔ 👤 Approvazione del design (modifiche registrate in DECISIONS.md)
+- [ ] **1.C.3b** 🤖 App di configurazione (M9, D-013) in stile Impostazioni Pixel: onboarding dei permessi, stato del servizio, impostazioni (mockup chiaro/scuro)
+- [ ] **1.C.4** ⛔ 👤 Approvazione del design di pannello e app di configurazione (modifiche registrate in DECISIONS.md); si può fare sul tablet, non serve il PC
 
 ### 1.D Sviluppo (un commit per passo, Conventional Commits in inglese con trailer `Refs: 1.D.x`, D-007)
 - [ ] **1.D.1** 🤖 Struttura dei pacchetti, tema Compose, design token, logger
 - [ ] **1.D.2** ⛔ 🤖 AccessibilityService: intercettazione tasti volume + `AudioManager` (stream corretto: media, oppure chiamata se in chiamata)
 - [ ] **1.D.3** ⛔ 🤖 Host overlay per Compose (finestra `TYPE_ACCESSIBILITY_OVERLAY`)
-- [ ] **1.D.4** 🤖 Pannello collassato (cursore media)
-- [ ] **1.D.5** 🤖 Pannello espanso: media, chiamate, suoneria, sveglia + pulsante suoneria/vibrazione/silenzioso
-- [ ] **1.D.6** 🤖 Auto-chiusura, animazioni, feedback aptico
-- [ ] **1.D.7** 🤖 App di configurazione: onboarding dei permessi con link diretti alle pagine HyperOS, stato del servizio, impostazioni base (durata, posizione, colori)
+- [ ] **1.D.4** 🤖 Popup: slider dello stream attivo, pulsante modalità suoneria con espansione (solo suono/silenzioso, M4), icona "tune"/waveform (M7)
+- [ ] **1.D.5** 🤖 Pannello completo (M6): media, notifiche/suoneria, sveglia, più chiamata quando serve; pulsanti "impostazioni audio di sistema" e "Pixel Controls" + "Fine" (D-014)
+- [ ] **1.D.6** 🤖 Auto-chiusura (M5) e animazioni (niente feedback aptico: il tablet non vibra)
+- [ ] **1.D.7** 🤖 App di configurazione (M9, D-013, design 1.C.3b): icona nel launcher, onboarding dei permessi con link diretti alle pagine HyperOS, stato del servizio, impostazioni base (durata, posizione verticale, S4)
 - [ ] **1.D.8** 👤 Build e installazione sul tablet dopo ogni passo; esito in STATE.md
 
 ### 1.E Test e feedback → `fase-1-volume/TEST.md`

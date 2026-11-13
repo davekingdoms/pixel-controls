@@ -1,6 +1,6 @@
 # BRAINSTORM — Fase 1: pannello del volume
 
-> Sottofase 1.A. Creato il 2026-11-12. Stato: **sottofase 1.A chiusa** (2026-11-12).
+> Sottofase 1.A. Creato il 2026-11-12. Stato: **sottofase 1.A chiusa** (2026-11-12). Integrato il 2026-11-13: M9, M6 (D-013, D-014).
 
 ---
 
@@ -101,7 +101,7 @@ Telefono Pixel con Android 17 (in Impostazioni c'è "Volume assistente"), vertic
 ---
 
 ## 1.A.2 Requisiti funzionali (MoSCoW)
-_Approvati da Alessandro il 2026-11-12._
+_Approvati da Alessandro il 2026-11-12; M9 aggiunto e M6 precisato il 2026-11-13._
 
 Uno **stream** è uno dei volumi separati di Android: media, chiamata, suoneria, notifiche, sveglia.
 
@@ -113,15 +113,16 @@ Uno **stream** è uno dei volumi separati di Android: media, chiamata, suoneria,
 | M3 | Lo slider si trascina; se il volume cambia dall'esterno (app, cuffie BT) lo slider si aggiorna da solo |
 | M4 | Pulsante **modalità suoneria** con l'espansione in stile Pixel, con due sole modalità: **suono / silenzioso** (il tablet non vibra) |
 | M5 | Chiusura automatica dopo qualche secondo; il timer riparte a ogni interazione |
-| M6 | Icona "tune" → **pannello completo** in stile Pixel (`pixel-pannello-completo.jpg`): media, notifiche/suoneria, sveglia, più chiamata quando serve |
+| M6 | Icona "tune" → **pannello completo** in stile Pixel (`pixel-pannello-completo.jpg`): media, notifiche/suoneria, sveglia, più chiamata quando serve. In fondo, al posto del solo "Impostazioni" del Pixel: un pulsante per le **impostazioni audio di sistema**, uno per **Pixel Controls** e "Fine" (D-014) |
 | M7 | L'icona in basso diventa una **waveform** quando c'è audio in riproduzione |
 | M8 | Colori da Dynamic Color; tema chiaro/scuro come quello di sistema |
+| M9 | **App di configurazione** con icona nel launcher, in stile Impostazioni Pixel (D-013): onboarding dei permessi con link diretti alle pagine HyperOS, stato del servizio con avviso se è disattivato, impostazioni (S4) |
 
 ### Should
 | ID | Requisito |
 |---|---|
 | S1 | Colonne affiancate quando ci sono più stream attivi (`pixel-chiamata.jpg`) |
-| S3 | Scorciatoia al **selettore dell'uscita audio** ("Media riprodotti su"); **non verificato** che HyperOS lo esponga a un'app terza → verifica in 1.B |
+| S3 | Scorciatoia al **selettore dell'uscita audio** ("Media riprodotti su"); **non verificato** che HyperOS lo esponga a un'app terza → spike 1.B.2 (f) |
 | S4 | Impostazioni base: durata prima della chiusura, posizione verticale del popup |
 
 ### Could
@@ -143,7 +144,7 @@ _Approvati da Alessandro il 2026-11-12._ ⚠️ = comportamento di HyperOS non v
 | # | Caso | Comportamento atteso |
 |---|---|---|
 | 1 | Schermo spento | Non intercettiamo i tasti: li gestisce il sistema come oggi. ⚠️ Non è verificato se il servizio riceva i tasti a schermo spento |
-| 2 | Schermo di blocco (acceso) | Popup e pannello completo funzionano come altrove; "Impostazioni" richiede prima lo sblocco |
+| 2 | Schermo di blocco (acceso) | Popup e pannello completo funzionano come altrove; i due pulsanti di impostazioni (D-014) richiedono prima lo sblocco |
 | 3 | Chiamata VoIP | Stream principale = chiamata; media in una seconda colonna (S1) |
 | 4 | Sveglia che suona | **Non gestito** (scelta di Alessandro): i tasti vanno sempre al nostro pannello, anche se in questo modo non si può posticipare o spegnere la sveglia con i tasti volume |
 | 5 | Cuffie Bluetooth | Si regola il volume dell'uscita attuale; il pannello completo mostra il dispositivo (S3) |
@@ -161,14 +162,14 @@ _Approvata da Alessandro il 2026-11-12._ Si verifica al passo 1.E.7 prima del ta
 
 | # | Criterio | Verifica |
 |---|---|---|
-| D1 | Tutti i Must M1–M8 funzionano | Righe corrispondenti in `TEST.md` tutte OK |
+| D1 | Tutti i Must M1–M9 funzionano | Righe corrispondenti in `TEST.md` tutte OK |
 | D2 | Spike 1.B.2 (a)–(e) superato, oppure alternativa documentata in ENGINEERING.md per ogni punto fallito | Esito in ENGINEERING.md |
 | D3 | Casi limite di 1.A.3 testati (escluso il 4, non gestito) | Righe in `TEST.md` tutte OK |
 | D4 | Con il servizio attivo il pannello HyperOS non compare mai | 24 h di uso normale, 0 comparse |
 | D5 | Il popup compare senza ritardi percepibili | Giudizio di Alessandro + logcat: pressione del tasto → primo disegno del popup ≤ 150 ms |
 | D6 | Dopo un riavvio il servizio torna attivo senza interventi; se HyperOS lo chiude, l'app lo rileva e avvisa (R-1) | Test 1.E.4 |
 | D7 | Consumo di batteria trascurabile | < 2% nelle statistiche batteria di HyperOS in 24 h |
-| D8 | Aspetto approvato nel confronto con gli screenshot del Pixel: popup, selettore suoneria, pannello completo; scuro e chiaro; verticale e orizzontale | Approvazione di Alessandro |
+| D8 | Aspetto approvato nel confronto con gli screenshot del Pixel: popup, selettore suoneria, pannello completo; scuro e chiaro; verticale e orizzontale. App di configurazione approvata nel confronto con le Impostazioni del Pixel (D-013) | Approvazione di Alessandro |
 | D9 | Nessun bug P1/P2 aperto | `BACKLOG.md` |
 | D10 | Documenti aggiornati e tag `v0.1-volume` | Checkpoint di fine fase |
 

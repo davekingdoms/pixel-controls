@@ -86,3 +86,16 @@
 - **Motivo:** ad Alessandro la funzione non interessa; evita un rilevamento non verificato su HyperOS.
 - **Conseguenza:** con il servizio attivo la sveglia si posticipa o si spegne solo dallo schermo.
 - **Passo collegato:** 1.A.3, 1.D.2
+
+## D-013 — App di configurazione in stile Impostazioni Pixel (2026-11-13)
+- **Decisione:** l'app ha un'icona nel launcher che apre un'app di configurazione con onboarding dei permessi (Accessibilità, Non disturbare, batteria "Nessuna restrizione") con link diretti alle pagine HyperOS, stato del servizio e impostazioni. Il design imita l'app Impostazioni del Pixel (Material 3 Expressive: titolo grande che si riduce scorrendo, voci raggruppate in schede arrotondate, interruttori M3, Dynamic Color). Un'unica app di configurazione per tutte le fasi. Nuovo requisito Must **M9**, nuovo passo di design **1.C.3b**.
+- **Alternative scartate:** nessuna schermata (impossibile: senza un'Activity `MAIN`/`LAUNCHER` l'app non ha icona e i permessi non si possono guidare); schermata Material generica non in stile Pixel.
+- **Motivo:** l'onboarding dei permessi e l'avviso di servizio disattivato (D6) richiedono una schermata; lo stile Pixel mantiene la coerenza con il pannello.
+- **Passo collegato:** 1.A.2 (M9), 1.C.3b, 1.C.4, 1.D.7, 2.D.7
+
+## D-014 — Pannello completo: due pulsanti di impostazioni (2026-11-13)
+- **Decisione:** in fondo al pannello completo ci sono un pulsante che apre le **impostazioni audio di sistema** (`Settings.ACTION_SOUND_SETTINGS`), uno che apre **Pixel Controls** e il pulsante "Fine". Disposizione definitiva in 1.C.1 (ipotesi: due pulsanti a icona a sinistra, "Fine" pieno a destra). Sullo schermo di blocco entrambi richiedono prima lo sblocco (caso limite 2).
+- **Alternative scartate:** un solo pulsante "Impostazioni" come sul Pixel, che apra solo le impostazioni di sistema oppure solo la nostra app.
+- **Motivo:** proposta di Alessandro; dà accesso diretto a entrambe le schermate.
+- **Non verificato:** che l'intent porti alla pagina *Suoni* di HyperOS (altrimenti si ripiega sulla home delle Impostazioni) e che il servizio di Accessibilità possa avviare Activity senza i blocchi sull'avvio dal background → spike 1.B.2 (g).
+- **Passo collegato:** 1.A.2 (M6), 1.B.2 (g), 1.C.1, 1.D.5
