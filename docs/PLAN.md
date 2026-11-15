@@ -103,7 +103,7 @@ Obiettivo: Progetto Claude configurato, repo pronto, toolchain funzionante, "Hel
 - [x] **0.F.1** ⛔ 🤝 In Android Studio, con istruzioni passo-passo di Claude: *New Project → Empty Activity* (Compose), Kotlin, Gradle Kotlin DSL, package `io.github.davekingdoms.pixelcontrols`, minSdk 36 (D-008). **Crearlo in una cartella temporanea**, poi copiarne il contenuto nel clone del repo senza toccare `docs/`, `README.md`, `CLAUDE.md`. Il wizard proponeva compileSdk/targetSdk 37: vedi D-015
 - [x] **0.F.2** ⛔ 👤 Commit e push del progetto generato (`f9cabb8`, correzione del targetSdk in `464a466`)
 - [x] **0.F.3** ⛔ 👤 **Hello world**: *Run* da Android Studio sul tablet via adb wireless → conferma in STATE.md (2026-11-15: "Hello Android!" sul tablet)
-- [x] **0.F.4** 🤖 Checkpoint di fine fase, tag `fase-0-ok`
+- [x] **0.F.4** 🤖 Checkpoint di fine fase, tag `fase-0-ok` (il push del tag da Claude è stato rifiutato: lo pubblica Alessandro dal PC, vedi STATE)
 
 ---
 

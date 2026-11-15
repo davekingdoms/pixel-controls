@@ -5,6 +5,7 @@
 ## Situazione
 - **Fase corrente:** **FASE 0 chiusa il 2026-11-15** (tag `fase-0-ok`). **FASE 1:** sottofase 1.A chiusa (2026-11-12, integrata il 2026-11-13); si parte con **1.B**.
 - Alessandro ha di nuovo il PC: tutti i passi sono possibili.
+- **Da fare subito (👤, 1 minuto):** pubblicare il tag `fase-0-ok`. Il push dei tag dalla sessione Claude è stato rifiutato dal proxy. Dal PC: `git pull`, poi `git tag -a fase-0-ok -m "Phase 0 complete"` e `git push origin fase-0-ok`.
 - **Prossimo passo:** `1.B.1` 🤖 architettura in `docs/fase-1-volume/ENGINEERING.md` (chat del Progetto). Poi `1.B.2` ⛔ spike, da fare in **Claude Code sul PC** (D-009): servono build, adb e logcat.
 - **Ultimo aggiornamento:** 2026-11-15
 
