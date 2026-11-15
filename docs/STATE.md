@@ -3,11 +3,10 @@
 > Aggiornato a ogni checkpoint. Leggere **per primo** a inizio sessione.
 
 ## Situazione
-- **Fase corrente:** FASE 0 — Setup (0.A, 0.B, 0.C chiuse; 0.D e 0.E quasi complete) **+ FASE 1: sottofase 1.A chiusa il 2026-11-12, integrata il 2026-11-13** (M9, D-013, D-014). Dalla 1.B in poi serve `fase-0-ok`, salvo estensione di D-010 (vedi *Domande aperte*).
-- **Alessandro al momento NON ha il PC:** si lavora solo su passi senza PC finché non dice di averlo di nuovo.
-- **Prossimo passo (senza PC):** 🤝 Alessandro sceglie A, B o C in *Domande aperte* (l'ha rimandato il 2026-11-13). Con A → `1.B.1`; con B → `1.C.1` (design per primo); con C → nessun passo possibile fino al ritorno del PC.
-- **Quando torna il PC:** `0.D.4` 👤 Claude Code (istruzioni nel PLAN e già date il 2026-11-12: `irm https://claude.ai/install.ps1 | iex`, poi `claude` nel clone) → `0.E.3` 👤 abbinamento adb wireless + verifica livello API con `getprop` → `0.F` (progetto Android con guida passo-passo in Android Studio)
-- **Ultimo aggiornamento:** 2026-11-13
+- **Fase corrente:** **FASE 0 chiusa il 2026-11-15** (tag `fase-0-ok`). **FASE 1:** sottofase 1.A chiusa (2026-11-12, integrata il 2026-11-13); si parte con **1.B**.
+- Alessandro ha di nuovo il PC: tutti i passi sono possibili.
+- **Prossimo passo:** `1.B.1` 🤖 architettura in `docs/fase-1-volume/ENGINEERING.md` (chat del Progetto). Poi `1.B.2` ⛔ spike, da fare in **Claude Code sul PC** (D-009): servono build, adb e logcat.
+- **Ultimo aggiornamento:** 2026-11-15
 
 ## Bloccanti aperti
 _Nessuno._
@@ -17,10 +16,12 @@ _Nessuno._
 -->
 
 ## Domande aperte per Alessandro
-- **Estendere D-010?** Anticipare senza PC i passi di sola documentazione di 1.B (ENGINEERING.md) e 1.C (DESIGN.md e mockup). Fermi in ogni caso: `1.B.2` ⛔ (spike) e lo sviluppo. `1.C.4` (approvazione) si può fare sul tablet. Rischio: se lo spike fallisce su (b) o (c), parte di ENGINEERING va riscritta (e la Fase 1 stessa va ripensata).
-  - **A.** Anticipare `1.B.1`, `1.B.3`–`1.B.5`, `1.C.1`–`1.C.3b`, nell'ordine del PLAN.
-  - **B. (raccomandata da Claude)** Come A ma in ordine di rischio: prima `1.C.1`–`1.C.3b` (il design non dipende dallo spike), poi `1.B.1`, `1.B.5`, `1.B.4`, infine `1.B.3` marcato "provvisorio" (dipende dallo spike (a)). Ogni documento anticipato porta la nota "provvisorio fino all'esito dello spike 1.B.2".
-  - **C.** Respingere: fermi fino al ritorno del PC.
+- **Issue su GitHub?** (aperta il 2026-11-13, non bloccante)
+  - **A.** Una issue per ogni passo del PLAN + GitHub Project. Sconsigliata: doppia manutenzione, contro D-005.
+  - **B. (raccomandata da Claude)** Issue solo per bug e idee, al posto di `BACKLOG.md`, più le Milestone M0/M1/M2; il PLAN resta l'unica checklist. Da attivare all'inizio di 1.E; i commit di correzione usano `Fixes #n` oltre a `Refs:`.
+  - **C.** Nulla: tutto resta nei file.
+  - Nota tecnica: Claude può creare issue e milestone sul repo collegato (non ancora provato); la board di GitHub Projects va creata da Alessandro.
+- ~~Estendere D-010 (anticipare 1.B/1.C senza PC)?~~ Superata il 2026-11-15: il PC è tornato e si segue l'ordine normale del PLAN.
 
 ## Ambiente (da compilare durante la Fase 0)
 | Voce | Valore |
@@ -30,16 +31,18 @@ _Nessuno._
 | SDK | `C:\Users\aless\AppData\Local\Android\Sdk` (API 36 e 36.1 disponibili; Build-Tools, Platform-Tools, Command-line Tools installati) |
 | Variabili d'ambiente | `ANDROID_HOME` = SDK; `JAVA_HOME` = `C:\Program Files\Android\Android Studio\jbr` (OpenJDK 25.0.4); `platform-tools` nel Path |
 | adb | 1.0.41, platform-tools 37.0.0-14910828 |
-| Git | 2.56.0.windows.4; `user.name` = davekingdoms; email: passaggio all'indirizzo noreply di GitHub consigliato |
+| Git | 2.56.0.windows.4; `user.name` = davekingdoms; `user.email` = indirizzo noreply di GitHub (verificato il 2026-11-15) |
+| Claude Code | 2.1.325, installazione nativa in `C:\Users\aless\.local\bin\claude.exe` (cartella aggiunta a mano al Path utente); `claude doctor` ok; aggiornamenti automatici attivi |
 | Clone del repo | `C:\Users\aless\AndroidStudioProjects\pixel-controls` |
 | Tablet | Xiaomi Pad 8 Pro (piano), HyperOS 3, Android 16; **senza motore di vibrazione**; Alessandro possiede la Focus Keyboard |
-| Build Android | `BP2A.250605.031.A3` |
-| Versione HyperOS esatta | `3.0.305.0WPYEUXM.C09` (come riportata da Alessandro, 2026-11-12) |
-| Tablet: sviluppo | Opzioni sviluppatore, Debug USB, Debug wireless, Installa tramite USB e Debug USB (impostazioni di sicurezza) attivi; Shizuku installato e avviato via debug wireless (2026-11-12) |
+| Build Android | `BP2A.250605.031.A3`; `ro.build.version.sdk_full` = **36.0**; patch di sicurezza 2026-07-01 |
+| Versione HyperOS esatta | `3.0.305.0WPYEUXM.C09` (come riportata da Alessandro, 2026-11-12); `ro.build.version.incremental` = `OS3.0.305.0.WPYEUXM` |
+| Tablet: sviluppo | Opzioni sviluppatore, Debug USB, Debug wireless, Installa tramite USB e Debug USB (impostazioni di sicurezza) attivi; Shizuku installato e avviato via debug wireless (2026-11-12); PC abbinato via adb wireless (2026-11-15). Se il tablet non compare in `adb devices`: rileggere IP e porta in Debug wireless e `adb connect IP:PORTA` (non serve un nuovo abbinamento) |
 | Progetto Claude | PIXEL CONTROLS |
 | URL repo | https://github.com/davekingdoms/pixel-controls (privato, creato il 2026-11-12, branch `main`) |
 | Package name | io.github.davekingdoms.pixelcontrols |
-| minSdk / targetSdk / compileSdk | 36 / 36 / 36 (D-008) |
+| minSdk / targetSdk / compileSdk | 36 / 36 / **37** (D-008, D-015) |
+| Progetto Android | Template *Empty Activity* (Compose), Kotlin DSL, version catalog `gradle/libs.versions.toml`, modulo unico `app`, Java 11; `androidx.core` 1.19.1 |
 | Dove si scrive il codice | Claude Code sul PC, pianificazione nel Progetto (D-009) |
 
 ## Note per la prossima sessione
@@ -47,11 +50,11 @@ _Nessuno._
 - Già installati sul tablet: Lawnchair + icone; app Xiaomi superflue rimosse. Nessuna ROM custom disponibile per *piano*.
 - I documenti del Progetto `repo/README.md` e `repo/CLAUDE.md` corrispondono a `README.md` e `CLAUDE.md` nella **radice** del repo: se cambiano, aggiornarli in entrambi i posti al checkpoint.
 - Screenshot di riferimento (Pixel Android 17 e HyperOS) nel repo in `docs/fase-1-volume/riferimenti/`: il Progetto contiene solo la loro descrizione in BRAINSTORM.md (lo strumento di Claude scrive solo testo; Alessandro può caricarli a mano nel Contesto del Progetto).
-- Il repo contiene solo documenti: il progetto Android verrà aggiunto al passo 0.F.1 (senza toccare `docs/`, `README.md`, `CLAUDE.md`).
+- Il repo contiene il progetto Android generato dal template (commit `f9cabb8` + `464a466`), più `docs/`, `README.md`, `CLAUDE.md`. `MainActivity` mostra ancora "Hello Android!": diventerà l'app di configurazione (M9).
+- **Possibile divergenza Git sul PC:** il 2026-11-15 Alessandro aveva modificato in locale il commit `f9cabb8` mentre Claude pubblicava la correzione `464a466` con lo stesso contenuto. Se `git pull` segnala rami divergenti: `git fetch`, verificare che `git diff origin/main --stat` sia vuoto, poi `git reset --hard origin/main`. Mai `git push --force`.
+- Verifica di ogni commit di codice: `assembleDebug` + `lintDebug` senza errori (WORKFLOW §4, D-015).
 - Lingue e commit: Conventional Commits in inglese con trailer `Refs:`; README e commenti al codice in inglese; docs e conversazione in italiano (D-007).
-- Alessandro vuole istruzioni passo-passo anche per la creazione del progetto in Android Studio (0.F.1).
-- **Modalità didattica** (WORKFLOW §8): spiegare ogni passo e tecnologia nuovi. Già spiegati il 2026-11-12, da non ripetere: livelli di privilegio Android (app / shell / system / root), Shizuku, adb (client/server/adbd), Debug USB e wireless, blocchi Xiaomi "Installa tramite USB" e "Debug USB (impostazioni di sicurezza)", lettura della stringa di versione HyperOS. Il 2026-11-12 (sessione 1.A): QPR, Material 3 Expressive, Dynamic Color, stream audio di Android, MoSCoW, Definition of Done. Il 2026-11-13: Activity `MAIN`/`LAUNCHER` e icona nel launcher, intent, `FLAG_ACTIVITY_NEW_TASK` e limiti all'avvio di Activity dal background.
-- Email Git: consigliato passare all'indirizzo noreply di GitHub (istruzioni date il 2026-11-12); non ancora confermato.
+- **Modalità didattica** (WORKFLOW §8): spiegare ogni passo e tecnologia nuovi. Già spiegati il 2026-11-12, da non ripetere: livelli di privilegio Android (app / shell / system / root), Shizuku, adb (client/server/adbd), Debug USB e wireless, blocchi Xiaomi "Installa tramite USB" e "Debug USB (impostazioni di sicurezza)", lettura della stringa di versione HyperOS. Il 2026-11-12 (sessione 1.A): QPR, Material 3 Expressive, Dynamic Color, stream audio di Android, MoSCoW, Definition of Done. Il 2026-11-13: Activity `MAIN`/`LAUNCHER` e icona nel launcher, intent, `FLAG_ACTIVITY_NEW_TASK` e limiti all'avvio di Activity dal background. Il 2026-11-15: Claude Code, PATH, abbinamento vs connessione adb, Gradle wrapper, version catalog, minSdk/compileSdk/targetSdk, controllo AAR metadata, lint `NewApi`, `robocopy`, `git reset --hard`.
 
 ## Log sessioni
 | Data | Passi completati | Note |
@@ -60,3 +63,4 @@ _Nessuno._
 | 2026-11-12 | 0.A.3, 0.A.4, 0.B.3, 0.B.4, 0.C.1–0.C.3, 0.D.1–0.D.3, 0.E.1, 0.E.2, 0.E.4, 0.E.5 | Repo creato; primo commit con `docs/`, `README.md` (inglese), `CLAUDE.md`. Conventional Commits in inglese, README e commenti in inglese (D-007); istruzioni del Progetto ricopiate. Solo Pad 8 Pro, minSdk 36 (D-008). Codice con Claude Code sul PC Windows, pianificazione nel Progetto (D-009). PLAN 0.D aggiornato (JAVA_HOME/ANDROID_HOME, Git for Windows, 0.D.4 ora bloccante). Poi: 0.D.1, 0.D.2, 0.D.3 (toolchain verificata, compileSdk 36 e non 36.1), 0.E.1, 0.E.2, 0.E.4, 0.E.5 (tablet pronto, Shizuku attivo). Modalità didattica aggiunta a WORKFLOW. 1.A anticipata (D-010). Sessione chiusa per lunghezza prima di iniziare 1.A |
 | 2026-11-12 (sera) | 1.A.1–1.A.4 | Riferimento visivo: Pixel di Alessandro con Android 17, opaco, senza blur (D-011); screenshot Pixel e HyperOS nel repo. MoSCoW approvati (tablet senza vibrazione: niente aptica né modalità vibrazione). Casi limite approvati; sveglia non gestita (D-012). Spike 1.B.2 esteso con punto (e). Definition of Done della Fase 1 approvata. Proposta aperta: anticipare i passi solo-documenti di 1.B/1.C |
 | 2026-11-13 | — (integrazioni a 1.A) | Correzioni al PLAN per allinearlo a 1.A: 1.C.1 (Dynamic Color, niente blur), 1.D.4–1.D.7 (niente vibrazione né aptica, stream di M6, impostazioni solo S4). Spike 1.B.2 esteso con (f) uscita audio e (g) avvio impostazioni, non bloccanti. App di configurazione in stile Impostazioni Pixel: M9, passo 1.C.3b (D-013). Pannello completo con due pulsanti, impostazioni di sistema e Pixel Controls (D-014). Decisione A/B/C su D-010 rimandata da Alessandro |
+| 2026-11-13 (sera) – 2026-11-15 | 0.D.4, 0.E.3, 0.F.1–0.F.4 | PC tornato; anticipo di 1.B/1.C superato. Claude Code installato (PATH sistemato a mano). adb wireless abbinato; tablet su API 36.0. Progetto Android creato dal template e copiato nel clone. Build fallita con compileSdk 36 (`androidx.core` 1.19.1 richiede 37) → compileSdk 37, targetSdk e minSdk 36, lint obbligatorio (D-015). targetSdk 37 rimasto nel primo commit, corretto in `464a466`. Hello world sul tablet. **Fase 0 chiusa, tag `fase-0-ok`**. Aperta: issue su GitHub (A/B/C) |

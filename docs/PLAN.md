@@ -63,14 +63,14 @@ Un passo è `[x]` solo quando il suo **output** esiste (file nel Progetto/repo, 
 
 ---
 
-## FASE 0 — Setup strumenti e progetto
+## FASE 0 — Setup strumenti e progetto (chiusa il 2026-11-15, tag `fase-0-ok`)
 
 Obiettivo: Progetto Claude configurato, repo pronto, toolchain funzionante, "Hello world" installato sul tablet via adb wireless.
 
 ### 0.A Decisioni di base → `DECISIONS.md`
 - [x] **0.A.1** 🤝 Nome *Pixel Controls*, package `io.github.davekingdoms.pixelcontrols`, repo privato `davekingdoms/pixel-controls`, nessuna licenza per ora (D-004)
 - [x] **0.A.2** 🤝 Gestione del progetto: documenti nel Progetto Claude "PIXEL CONTROLS", codice su GitHub (D-005)
-- [x] **0.A.3** 🤝 Versioni: compileSdk/targetSdk/minSdk 36, solo Pad 8 Pro (D-008)
+- [x] **0.A.3** 🤝 Versioni: minSdk/targetSdk 36, solo Pad 8 Pro (D-008); compileSdk 37 (D-015)
 - [x] **0.A.4** ⛔ 🤝 Dove si scrive il codice: modalità mista, codice con Claude Code sul PC, pianificazione nel Progetto (D-009)
 
 ### 0.B Progetto Claude
@@ -85,25 +85,25 @@ Obiettivo: Progetto Claude configurato, repo pronto, toolchain funzionante, "Hel
 - [x] **0.C.2** ⛔ 👤 Se l'app GitHub di Claude è limitata a repository selezionati, aggiungere `pixel-controls` all'elenco (GitHub → Settings → Applications → app di Claude → Repository access)
 - [x] **0.C.3** ⛔ 🤖 Collegare il repo alla sessione con permesso di scrittura e fare il primo commit: `docs/`, `README.md`, `CLAUDE.md` (dai documenti del Progetto)
 
-### 0.D Strumenti sul PC
+### 0.D Strumenti sul PC (chiusa il 2026-11-15)
 - [x] **0.D.1** ⛔ 👤 Installare o aggiornare **Android Studio** (ultima stabile). Da SDK Manager: *Android 16 (API 36)* SDK Platform, *Build-Tools*, *Platform-Tools*, *Command-line Tools*
 - [x] **0.D.2** ⛔ 👤 Variabili d'ambiente: `platform-tools` nel PATH, `ANDROID_HOME` = cartella dell'SDK, `JAVA_HOME` = JDK incluso in Android Studio (`jbr`), necessari per le build di Claude Code (D-009). Verificare `adb version` → annotare in STATE.md
 - [x] **0.D.3** ⛔ 👤 Installare **Git for Windows** (richiesto anche da Claude Code), configurare `user.name`/`user.email`, autenticazione GitHub (HTTPS con Git Credential Manager); clonare il repo
-- [ ] **0.D.4** ⛔ 👤 Installare Claude Code sul PC (D-009) e verificarne l'avvio nel clone del repo
+- [x] **0.D.4** ⛔ 👤 Installare Claude Code sul PC (D-009) e verificarne l'avvio nel clone del repo (2.1.325; `claude.exe` in `%USERPROFILE%\.local\bin`, aggiunto a mano al Path utente; `claude doctor` senza problemi)
 - [ ] **0.D.5** 👤 *(opzionale, non bloccante)* VS Code come editor secondario
 
-### 0.E Tablet (Xiaomi Pad 8 Pro, HyperOS 3)
+### 0.E Tablet (Xiaomi Pad 8 Pro, HyperOS 3) (chiusa il 2026-11-15)
 - [x] **0.E.1** ⛔ 👤 Attivare Opzioni sviluppatore: Impostazioni → Informazioni sul tablet → tocca 7 volte *Versione HyperOS*
 - [x] **0.E.2** ⛔ 👤 In Opzioni sviluppatore: *Debug USB* ON, *Debug wireless* ON; se presenti, *Installa tramite USB* ON e *Debug USB (impostazioni di sicurezza)* ON (possono richiedere l'account Xiaomi)
-- [ ] **0.E.3** ⛔ 👤 Abbinamento wireless: Debug wireless → *Associa dispositivo con codice* → sul PC `adb pair IP:PORTA`, poi `adb connect IP:PORTA`. Verifica: `adb devices` mostra il tablet come `device`; poi `adb shell getprop | findstr "ro.build.version"` per confermare il livello API (36.0 o 36.1, D-008) → annotare in STATE.md
+- [x] **0.E.3** ⛔ 👤 Abbinamento wireless: Debug wireless → *Associa dispositivo con codice* → sul PC `adb pair IP:PORTA`, poi `adb connect IP:PORTA`. Verifica: `adb devices` mostra il tablet come `device`; poi `adb shell getprop | findstr "ro.build.version"` per confermare il livello API (36.0 o 36.1, D-008) → annotare in STATE.md (esito 2026-11-15: `sdk_full` = **36.0**)
 - [x] **0.E.4** 👤 *(serve dalla Fase 2, non bloccante ora)* Installare **Shizuku** dal Play Store e avviarlo via Debug wireless
 - [x] **0.E.5** 👤 Annotare in STATE.md la versione esatta di HyperOS (Impostazioni → Informazioni sul tablet; formato tipo `OS3.0.x.x.xxxxxx`, diverso dalla build Android già annotata)
 
-### 0.F Progetto Android
-- [ ] **0.F.1** ⛔ 🤝 In Android Studio, con istruzioni passo-passo di Claude: *New Project → Empty Activity* (Compose), Kotlin, Gradle Kotlin DSL, package `io.github.davekingdoms.pixelcontrols`, minSdk 36 (D-008). **Crearlo in una cartella temporanea**, poi copiarne il contenuto nel clone del repo senza toccare `docs/`, `README.md`, `CLAUDE.md`
-- [ ] **0.F.2** ⛔ 👤 Commit e push del progetto generato
-- [ ] **0.F.3** ⛔ 👤 **Hello world**: *Run* da Android Studio sul tablet via adb wireless → conferma in STATE.md
-- [ ] **0.F.4** 🤖 Checkpoint di fine fase, tag `fase-0-ok`
+### 0.F Progetto Android (chiusa il 2026-11-15)
+- [x] **0.F.1** ⛔ 🤝 In Android Studio, con istruzioni passo-passo di Claude: *New Project → Empty Activity* (Compose), Kotlin, Gradle Kotlin DSL, package `io.github.davekingdoms.pixelcontrols`, minSdk 36 (D-008). **Crearlo in una cartella temporanea**, poi copiarne il contenuto nel clone del repo senza toccare `docs/`, `README.md`, `CLAUDE.md`. Il wizard proponeva compileSdk/targetSdk 37: vedi D-015
+- [x] **0.F.2** ⛔ 👤 Commit e push del progetto generato (`f9cabb8`, correzione del targetSdk in `464a466`)
+- [x] **0.F.3** ⛔ 👤 **Hello world**: *Run* da Android Studio sul tablet via adb wireless → conferma in STATE.md (2026-11-15: "Hello Android!" sul tablet)
+- [x] **0.F.4** 🤖 Checkpoint di fine fase, tag `fase-0-ok`
 
 ---
 
@@ -149,7 +149,7 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
 - [ ] **1.D.5** 🤖 Pannello completo (M6): media, notifiche/suoneria, sveglia, più chiamata quando serve; pulsanti "impostazioni audio di sistema" e "Pixel Controls" + "Fine" (D-014)
 - [ ] **1.D.6** 🤖 Auto-chiusura (M5) e animazioni (niente feedback aptico: il tablet non vibra)
 - [ ] **1.D.7** 🤖 App di configurazione (M9, D-013, design 1.C.3b): icona nel launcher, onboarding dei permessi con link diretti alle pagine HyperOS, stato del servizio, impostazioni base (durata, posizione verticale, S4)
-- [ ] **1.D.8** 👤 Build e installazione sul tablet dopo ogni passo; esito in STATE.md
+- [ ] **1.D.8** 👤 Dopo ogni passo: `gradlew assembleDebug`, `gradlew lintDebug` senza errori (in particolare `NewApi`, D-015), installazione sul tablet; esito in STATE.md
 
 ### 1.E Test e feedback → `fase-1-volume/TEST.md`
 - [ ] **1.E.1** 🤖 Checklist di test manuale (un caso per riga, esito OK/KO), compresa la sezione di regressione per gli aggiornamenti HyperOS (R-6)
@@ -196,7 +196,7 @@ Documenti: `docs/fase-2-control-center/` (BRAINSTORM, ENGINEERING, DESIGN, TEST)
 - [ ] **2.D.5** 🤖 Toggle via Shizuku (Wi-Fi, Bluetooth, modalità aereo, tema scuro), con fallback all'apertura delle impostazioni se Shizuku non è attivo
 - [ ] **2.D.6** 🤖 Editor dei toggle (ordine, visibilità)
 - [ ] **2.D.7** 🤖 Impostazioni nell'app di configurazione
-- [ ] **2.D.8** 👤 Build e installazione dopo ogni passo; esito in STATE.md
+- [ ] **2.D.8** 👤 Dopo ogni passo: build, `gradlew lintDebug` senza errori (D-015), installazione; esito in STATE.md
 
 ### 2.E Test e feedback → `TEST.md`
 - [ ] **2.E.1** 🤖 Checklist di test manuale

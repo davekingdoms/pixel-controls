@@ -60,6 +60,7 @@
 - **Conseguenza:** per i test su emulatore serve un'immagine API 36.
 - **Nota (API 36.1):** l'SDK 36.1 (Android 16 QPR2) è installato, ma la build del tablet (`BP2A.250605…`, giugno 2025) dovrebbe corrispondere ad Android 16 base, cioè API 36.0 (da verificare al passo 0.E.3 con `getprop`). Si compila contro **36**: con 36.1 il codice potrebbe usare API assenti sul tablet. Si rivaluta solo se il tablet riceve un aggiornamento a 36.1 o successivo.
 - **Passo collegato:** 0.A.3, 0.F.1
+- **Aggiornamento (2026-11-15):** `compileSdk` passa a **37**, vedi D-015. minSdk e targetSdk restano 36.
 
 ## D-009 — Dove si scrive il codice: modalità mista (2026-11-12)
 - **Decisione:** il codice si scrive con **Claude Code sul PC di Alessandro** (Windows, `alleregni-asus`) dentro il clone del repo, con build, installazione via adb e logcat eseguiti direttamente. Pianificazione, design e checkpoint restano nelle chat del Progetto Claude.
@@ -99,3 +100,10 @@
 - **Motivo:** proposta di Alessandro; dà accesso diretto a entrambe le schermate.
 - **Non verificato:** che l'intent porti alla pagina *Suoni* di HyperOS (altrimenti si ripiega sulla home delle Impostazioni) e che il servizio di Accessibilità possa avviare Activity senza i blocchi sull'avvio dal background → spike 1.B.2 (g).
 - **Passo collegato:** 1.A.2 (M6), 1.B.2 (g), 1.C.1, 1.D.5
+
+## D-015 — compileSdk 37, targetSdk e minSdk 36 (2026-11-15)
+- **Decisione:** `compileSdk = 37` (`release(37)`), `targetSdk = 36`, `minSdk = 36`. Ogni passo di sviluppo si verifica anche con `gradlew lintDebug` senza errori (D-008 aggiornata).
+- **Contesto:** il wizard di Android Studio proponeva compileSdk/targetSdk 37. Alessandro aveva scelto di restare a 36/36 come da D-008, ma la build è fallita in `checkDebugAarMetadata`: `androidx.core` 1.19.1, incluso dal template, richiede compileSdk 37 o superiore.
+- **Alternative scartate:** compileSdk 36 abbassando le librerie (probabile catena di downgrade, perché anche altre librerie AndroidX dipendono da `core`); targetSdk 37 (all'arrivo di Android 17 sul tablet l'app riceverebbe i cambi di comportamento senza essere stata testata).
+- **Motivo:** compileSdk decide solo quali API il compilatore conosce, non il comportamento sul dispositivo; targetSdk 36 resta allineato al tablet (`sdk_full` = 36.0, verificato in 0.E.3). Il rischio di usare API di Android 17 assenti sul tablet è coperto dal controllo lint `NewApi`, che è un errore, purché lint venga eseguito.
+- **Passo collegato:** 0.A.3, 0.F.1, 1.D.8, 2.D.8

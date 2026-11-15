@@ -37,6 +37,7 @@ Valgono per **ogni** sessione: chat nel Progetto Claude "PIXEL CONTROLS" oppure 
   Tipi: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `chore`, `ci`, `style`, `perf`. Scope facoltativo (es. `volume`, `control-center`, `overlay`, `settings`).
 - Claude consegna file **completi**, non frammenti con "…resto invariato", salvo modifiche minime indicate con il punto esatto.
 - Ogni consegna di codice indica: file toccati, come compilare e installare, cosa verificare sul tablet.
+- Verifica minima prima di ogni commit di codice: `.\gradlew assembleDebug` e `.\gradlew lintDebug` senza errori. Si compila contro l'SDK 37 ma il tablet è su Android 16: lint (`NewApi`) è l'unico controllo contro le API assenti sul tablet (D-015).
 - Per gli errori Alessandro incolla l'errore di build completo, oppure il logcat filtrato: `adb logcat -s PixelControls:* AndroidRuntime:E`.
 
 ## 5. Checkpoint
