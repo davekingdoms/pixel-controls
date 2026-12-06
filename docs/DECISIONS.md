@@ -61,6 +61,7 @@
 - **Nota (API 36.1):** l'SDK 36.1 (Android 16 QPR2) è installato, ma la build del tablet (`BP2A.250605…`, giugno 2025) dovrebbe corrispondere ad Android 16 base, cioè API 36.0 (da verificare al passo 0.E.3 con `getprop`). Si compila contro **36**: con 36.1 il codice potrebbe usare API assenti sul tablet. Si rivaluta solo se il tablet riceve un aggiornamento a 36.1 o successivo.
 - **Passo collegato:** 0.A.3, 0.F.1
 - **Aggiornamento (2026-11-15):** `compileSdk` passa a **37**, vedi D-015. minSdk e targetSdk restano 36.
+- **Aggiornamento (2026-12-06):** il tablet è passato ad Android 17; minSdk e targetSdk passano a **37**, vedi D-017.
 
 ## D-009 — Dove si scrive il codice: modalità mista (2026-11-12)
 - **Decisione:** il codice si scrive con **Claude Code sul PC di Alessandro** (Windows, `alleregni-asus`) dentro il clone del repo, con build, installazione via adb e logcat eseguiti direttamente. Pianificazione, design e checkpoint restano nelle chat del Progetto Claude.
@@ -114,3 +115,11 @@
 - **Motivo:** app piccola, un solo dispositivo, un solo sviluppatore; la logica testabile senza tablet riduce i cicli build → installa → prova.
 - **Conseguenza:** lo spike 1.B.2 è esteso con (h) e con aggiunte a (d) ed (e) (approvato il 2026-12-06).
 - **Passo collegato:** 1.B.1, 1.B.2, 1.D.1–1.D.3
+
+## D-017 — Tablet su Android 17: minSdk, targetSdk e compileSdk 37 (2026-12-06)
+- **Contesto:** durante lo spike 1.B.2 il tablet è risultato aggiornato a **HyperOS 4 / Android 17** (`OS4.0.9.0.XPYEUXM`, build `CP2A.260605.016`, `sdk_full` = 37.0). D-008 prevedeva di rivalutare gli SDK in caso di aggiornamento.
+- **Decisione:** `minSdk = 37`, `targetSdk = 37`, `compileSdk = 37`.
+- **Alternative scartate:** restare a 36/36 (l'app girerebbe in compatibilità con Android 16 su un sistema 17, e i cambi di comportamento di Android 17 arriverebbero tutti insieme più avanti); targetSdk 37 con minSdk 36 (supporto ad Android 16 che non serve: non c'è più nessun dispositivo con Android 16).
+- **Motivo:** l'app esiste solo per il Pad 8 Pro (D-008), che ora è su Android 17. Con targetSdk 37 i cambi di comportamento si incontrano subito, durante lo sviluppo. Con minSdk uguale a compileSdk ogni API che compila esiste sul tablet, quindi il controllo lint `NewApi` di D-015 non è più l'unica protezione; `lintDebug` resta comunque obbligatorio.
+- **Conseguenze:** l'app non si installa su dispositivi con Android 16 o precedenti. Il rischio R-7 (Protezione avanzata di Android 17) diventa attuale.
+- **Passo collegato:** 0.A.3, 1.B.2, 1.D.1

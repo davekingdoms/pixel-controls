@@ -59,7 +59,8 @@ Un passo è `[x]` solo quando il suo **output** esiste (file nel Progetto/repo, 
 | R-4 | La striscia di attivazione non intercetta lo swipe prima della tendina HyperOS | **Bloccante per la Fase 2** | Spike 2.B.1 |
 | R-5 | Shizuku senza root va riavviato dopo ogni riavvio del tablet → toggle non funzionanti finché non lo si riattiva | Medio | Spike 2.B.2 (verificare l'avvio automatico via debug wireless), fallback in 2.D.5 |
 | R-6 | Un aggiornamento di HyperOS cambia il comportamento di gesti/tasti | Medio | Test di regressione dopo ogni aggiornamento (checklist in TEST.md) |
-| R-7 | Android 17: con la "Protezione avanzata" attiva, le app che non sono strumenti di accessibilità perdono l'API di Accessibilità | Basso (la modalità è disattivata di default) | Non attivare la Protezione avanzata; rivalutare all'aggiornamento ad Android 17 |
+| R-7 | Android 17: con la "Protezione avanzata" attiva, le app che non sono strumenti di accessibilità perdono l'API di Accessibilità | Medio: il tablet è su Android 17 dal 2026-12 (la modalità è disattivata di default) | Non attivare la Protezione avanzata; avviso nell'app di configurazione (1.B.4) |
+| R-8 | Il popup compare in più di 150 ms dal tasto (DoD D5): nello spike, con la finestra creata a ogni comparsa, 168–198 ms | Medio | Vista creata una sola volta (1.B.5), misura in 1.D.3 |
 
 ---
 
@@ -70,7 +71,7 @@ Obiettivo: Progetto Claude configurato, repo pronto, toolchain funzionante, "Hel
 ### 0.A Decisioni di base → `DECISIONS.md`
 - [x] **0.A.1** 🤝 Nome *Pixel Controls*, package `io.github.davekingdoms.pixelcontrols`, repo privato `davekingdoms/pixel-controls`, nessuna licenza per ora (D-004)
 - [x] **0.A.2** 🤝 Gestione del progetto: documenti nel Progetto Claude "PIXEL CONTROLS", codice su GitHub (D-005)
-- [x] **0.A.3** 🤝 Versioni: minSdk/targetSdk 36, solo Pad 8 Pro (D-008); compileSdk 37 (D-015)
+- [x] **0.A.3** 🤝 Versioni: minSdk/targetSdk 36, solo Pad 8 Pro (D-008); compileSdk 37 (D-015); dal 2026-12-06 minSdk/targetSdk 37 (D-017)
 - [x] **0.A.4** ⛔ 🤝 Dove si scrive il codice: modalità mista, codice con Claude Code sul PC, pianificazione nel Progetto (D-009)
 
 ### 0.B Progetto Claude
@@ -121,7 +122,7 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
 
 ### 1.B Ingegnerizzazione → `fase-1-volume/ENGINEERING.md`
 - [x] **1.B.1** 🤖 Architettura: pacchetti, componenti (AccessibilityService, host overlay, stato audio come `StateFlow`, impostazioni con DataStore), tag di log `PixelControls` (approvata il 2026-12-06, D-016)
-- [ ] **1.B.2** ⛔ 🤝 **Spike tecnico (R-2, R-3)**: app minima installata via adb che verifica su HyperOS:
+- [x] **1.B.2** ⛔ 🤝 **Spike tecnico (R-2, R-3)**: app minima installata via adb che verifica su HyperOS:
   (a) il servizio di Accessibilità si può attivare senza il blocco "impostazioni con restrizioni";
   (b) `onKeyEvent` riceve i tasti volume;
   (c) consumare l'evento impedisce il popup di sistema;
@@ -131,6 +132,7 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
   (g) *(non bloccante, D-014)* dal servizio/overlay si possono avviare un'Activity dell'app e `Settings.ACTION_SOUND_SETTINGS` (con `FLAG_ACTIVITY_NEW_TASK`) senza blocchi sull'avvio dal background, e l'intent porta alla pagina *Suoni* di HyperOS?
   (h) *(M3, aggiunto il 2026-12-06)* il broadcast non pubblico `android.media.VOLUME_CHANGED_ACTION`, registrato a runtime, arriva quando il volume cambia da un'altra app o dal pannello HyperOS?; valori min/max reali di ogni stream (media, chiamata, suoneria, notifiche, sveglia) sul Pad 8 Pro;
   Esito in ENGINEERING.md. **Se fallisce un punto tra (a) e (e), si rivede l'approccio prima di proseguire**; (f) e (g) influenzano solo le funzioni collegate; se fallisce (h), M3 usa il ripiego a polling descritto in ENGINEERING.md (1.B.1)
+  **Esito (2026-12-06, su HyperOS 4 / Android 17):** superato. Tutti i punti OK tranne le ripetizioni del tasto tenuto premuto, che non arrivano (alternativa approvata: timer nostro). Rinviati a 1.E.3: Focus Keyboard e avviso di volume alto con le cuffie. SDK portati a 37 (D-017). Codice nel branch `spike/1.B.2`, non unito
 - [ ] **1.B.3** 🤖 Manifest e permessi: XML del servizio (`canRequestFilterKeyEvents`, `flagRequestFilterKeyEvents`), accesso a Non disturbare (per suoneria/silenzioso), nessun permesso superfluo
 - [ ] **1.B.4** 🤖 Ciclo di vita e sopravvivenza su HyperOS (R-1): avvio automatico, batteria "Nessuna restrizione", rilevamento del servizio disattivato con avviso all'utente
 - [ ] **1.B.5** 🤖 Nota tecnica: Compose in una finestra overlay ospitata da un Service (`LifecycleOwner` e `SavedStateRegistryOwner` del ViewTree da impostare a mano)
@@ -155,7 +157,7 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
 ### 1.E Test e feedback → `fase-1-volume/TEST.md`
 - [ ] **1.E.1** 🤖 Checklist di test manuale (un caso per riga, esito OK/KO), compresa la sezione di regressione per gli aggiornamenti HyperOS (R-6)
 - [ ] **1.E.2** 👤 Test funzionali
-- [ ] **1.E.3** 👤 Test dei casi limite (da 1.A.3)
+- [ ] **1.E.3** 👤 Test dei casi limite (da 1.A.3), più i due punti rinviati dallo spike 1.B.2: tasti volume della Focus Keyboard (caso 11) e avviso di volume alto con le cuffie
 - [ ] **1.E.4** 👤 Test di sopravvivenza (R-1): 24 h di uso, riavvio, chiusura forzata
 - [ ] **1.E.5** 👤🤝 Feedback → `BACKLOG.md` (bug e miglioramenti con priorità)
 - [ ] **1.E.6** 🤖 Correzione dei bug P1/P2

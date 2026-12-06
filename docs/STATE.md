@@ -3,10 +3,11 @@
 > Aggiornato a ogni checkpoint. Leggere **per primo** a inizio sessione.
 
 ## Situazione
-- **Fase corrente:** **FASE 0 chiusa il 2026-11-15** (tag `fase-0-ok`, pubblicato su GitHub). **FASE 1:** sottofase 1.A chiusa; sottofase **1.B in corso**: 1.B.1 fatto (2026-12-06).
+- **Fase corrente:** **FASE 0 chiusa il 2026-11-15** (tag `fase-0-ok`, pubblicato su GitHub). **FASE 1:** sottofase 1.A chiusa; sottofase **1.B in corso**: 1.B.1 e 1.B.2 (spike superato) fatti il 2026-12-06.
 - Alessandro ha di nuovo il PC: tutti i passi sono possibili.
-- **Prossimo passo:** `1.B.2` ⛔ 🤝 spike tecnico, punti (a)–(h), da fare in **Claude Code sul PC** (D-009): servono build, adb e logcat. Avvio: nel clone `git pull`, tablet connesso (`adb devices`), poi `claude` e scrivere "riprendi". L'app di spike segue l'architettura di ENGINEERING.md solo dove serve: è codice usa e getta, da tenere in un branch `spike/1.B.2` o da rimuovere prima di 1.D.1 (decisione da prendere all'inizio dello spike).
-- **Ultimo aggiornamento:** 2026-12-06
+- **Prossimo passo:** `1.B.3` 🤖 manifest e permessi in ENGINEERING.md (solo documento: si può fare anche nella chat del Progetto). Poi 1.B.4 e 1.B.5; 1.B.5 deve scegliere come tenere il popup sotto i 150 ms (R-8).
+- **Spike 1.B.2:** codice nel branch `spike/1.B.2` su GitHub (archivio, mai da unire a `main`). Sul tablet è ancora installata l'app di spike con il suo servizio attivo: va bene così, verrà sostituita dalla prima build di 1.D. Se nel frattempo dà fastidio, si disattiva da Impostazioni → Accessibilità.
+- **Ultimo aggiornamento:** 2026-12-06 (sera, 1.B.2)
 
 ## Bloccanti aperti
 _Nessuno._
@@ -34,14 +35,15 @@ _Nessuno._
 | Git | 2.56.0.windows.4; `user.name` = davekingdoms; `user.email` = indirizzo noreply di GitHub (verificato il 2026-11-15) |
 | Claude Code | 2.1.325, installazione nativa in `C:\Users\aless\.local\bin\claude.exe` (cartella aggiunta a mano al Path utente); `claude doctor` ok; aggiornamenti automatici attivi |
 | Clone del repo | `C:\Users\aless\AndroidStudioProjects\pixel-controls` |
-| Tablet | Xiaomi Pad 8 Pro (piano), HyperOS 3, Android 16; **senza motore di vibrazione**; Alessandro possiede la Focus Keyboard |
-| Build Android | `BP2A.250605.031.A3`; `ro.build.version.sdk_full` = **36.0**; patch di sicurezza 2026-07-01 |
-| Versione HyperOS esatta | `3.0.305.0WPYEUXM.C09` (come riportata da Alessandro, 2026-11-12); `ro.build.version.incremental` = `OS3.0.305.0.WPYEUXM` |
+| Tablet | Xiaomi Pad 8 Pro (piano), **HyperOS 4, Android 17** (aggiornamento rilevato il 2026-12-06); **senza motore di vibrazione**; Alessandro possiede la Focus Keyboard (non disponibile il 2026-12-06) |
+| Build Android | `CP2A.260605.016`; `ro.build.version.sdk_full` = **37.0**; patch di sicurezza 2026-10-01 (rilevato il 2026-12-06; prima: `BP2A.250605.031.A3`, API 36.0) |
+| Versione HyperOS esatta | `ro.mi.os.version.incremental` = `OS4.0.9.0.XPYEUXM` (non beta, rilevato il 2026-12-06); prima `OS3.0.305.0.WPYEUXM` |
+| Altri servizi di Accessibilità attivi | `eu.toneiv.ubktouch` (non ha interferito nello spike; primo sospettato se i tasti non arrivano) |
 | Tablet: sviluppo | Opzioni sviluppatore, Debug USB, Debug wireless, Installa tramite USB e Debug USB (impostazioni di sicurezza) attivi; Shizuku installato e avviato via debug wireless (2026-11-12); PC abbinato via adb wireless (2026-11-15). Se il tablet non compare in `adb devices`: rileggere IP e porta in Debug wireless e `adb connect IP:PORTA` (non serve un nuovo abbinamento) |
 | Progetto Claude | PIXEL CONTROLS |
 | URL repo | https://github.com/davekingdoms/pixel-controls (privato, creato il 2026-11-12, branch `main`) |
 | Package name | io.github.davekingdoms.pixelcontrols |
-| minSdk / targetSdk / compileSdk | 36 / 36 / **37** (D-008, D-015) |
+| minSdk / targetSdk / compileSdk | **37 / 37 / 37** (D-017, dal 2026-12-06) |
 | Progetto Android | Template *Empty Activity* (Compose), Kotlin DSL, version catalog `gradle/libs.versions.toml`, modulo unico `app`, Java 11; `androidx.core` 1.19.1 |
 | Dove si scrive il codice | Claude Code sul PC, pianificazione nel Progetto (D-009) |
 
@@ -52,9 +54,10 @@ _Nessuno._
 - Screenshot di riferimento (Pixel Android 17 e HyperOS) nel repo in `docs/fase-1-volume/riferimenti/`: il Progetto contiene solo la loro descrizione in BRAINSTORM.md (lo strumento di Claude scrive solo testo; Alessandro può caricarli a mano nel Contesto del Progetto).
 - Il repo contiene il progetto Android generato dal template (commit `f9cabb8` + `464a466`), più `docs/`, `README.md`, `CLAUDE.md`. `MainActivity` mostra ancora "Hello Android!": diventerà l'app di configurazione (M9).
 - **Possibile divergenza Git sul PC:** il 2026-11-15 Alessandro aveva modificato in locale il commit `f9cabb8` mentre Claude pubblicava la correzione `464a466` con lo stesso contenuto. Se `git pull` segnala rami divergenti: `git fetch`, verificare che `git diff origin/main --stat` sia vuoto, poi `git reset --hard origin/main`. Mai `git push --force`.
-- Verifica di ogni commit di codice: `assembleDebug` + `lintDebug` senza errori (WORKFLOW §4, D-015).
+- Verifica di ogni commit di codice: `assembleDebug` + `lintDebug` senza errori (WORKFLOW §4, D-015, D-017).
+- In Claude Code sul PC Claude legge da solo il logcat del tablet via adb: ad Alessandro servono solo le azioni fisiche e cosa vede a schermo.
 - Lingue e commit: Conventional Commits in inglese con trailer `Refs:`; README e commenti al codice in inglese; docs e conversazione in italiano (D-007).
-- **Modalità didattica** (WORKFLOW §8): spiegare ogni passo e tecnologia nuovi. Già spiegati il 2026-11-12, da non ripetere: livelli di privilegio Android (app / shell / system / root), Shizuku, adb (client/server/adbd), Debug USB e wireless, blocchi Xiaomi "Installa tramite USB" e "Debug USB (impostazioni di sicurezza)", lettura della stringa di versione HyperOS. Il 2026-11-12 (sessione 1.A): QPR, Material 3 Expressive, Dynamic Color, stream audio di Android, MoSCoW, Definition of Done. Il 2026-11-13: Activity `MAIN`/`LAUNCHER` e icona nel launcher, intent, `FLAG_ACTIVITY_NEW_TASK` e limiti all'avvio di Activity dal background. Il 2026-11-15: Claude Code, PATH, abbinamento vs connessione adb, Gradle wrapper, version catalog, minSdk/compileSdk/targetSdk, controllo AAR metadata, lint `NewApi`, `robocopy`, `git reset --hard`. Il 2026-11-15/12-06 (1.B.1): `StateFlow`, flusso di dati unidirezionale e fonte di verità unica, dependency injection manuale vs Hilt, DataStore, API nascoste (`@hide`/`@UnsupportedAppUsage`).
+- **Modalità didattica** (WORKFLOW §8): spiegare ogni passo e tecnologia nuovi. Già spiegati il 2026-11-12, da non ripetere: livelli di privilegio Android (app / shell / system / root), Shizuku, adb (client/server/adbd), Debug USB e wireless, blocchi Xiaomi "Installa tramite USB" e "Debug USB (impostazioni di sicurezza)", lettura della stringa di versione HyperOS. Il 2026-11-12 (sessione 1.A): QPR, Material 3 Expressive, Dynamic Color, stream audio di Android, MoSCoW, Definition of Done. Il 2026-11-13: Activity `MAIN`/`LAUNCHER` e icona nel launcher, intent, `FLAG_ACTIVITY_NEW_TASK` e limiti all'avvio di Activity dal background. Il 2026-11-15: Claude Code, PATH, abbinamento vs connessione adb, Gradle wrapper, version catalog, minSdk/compileSdk/targetSdk, controllo AAR metadata, lint `NewApi`, `robocopy`, `git reset --hard`. Il 2026-11-15/12-06 (1.B.1): `StateFlow`, flusso di dati unidirezionale e fonte di verità unica, dependency injection manuale vs Hilt, DataStore, API nascoste (`@hide`/`@UnsupportedAppUsage`). Il 2026-12-06 (1.B.2): spike e branch usa e getta, filtro dei tasti di Accessibilità (`onKeyEvent`, consumare DOWN e UP), ripetizioni del tasto generate dall'`InputDispatcher` dopo il filtro, opzioni di consegna dei broadcast (`MOST_RECENT`, consegna ritardata), finestre `TYPE_ACCESSIBILITY_OVERLAY` senza permesso "mostra sopra altre app".
 
 ## Log sessioni
 | Data | Passi completati | Note |
@@ -65,3 +68,4 @@ _Nessuno._
 | 2026-11-13 | — (integrazioni a 1.A) | Correzioni al PLAN per allinearlo a 1.A: 1.C.1 (Dynamic Color, niente blur), 1.D.4–1.D.7 (niente vibrazione né aptica, stream di M6, impostazioni solo S4). Spike 1.B.2 esteso con (f) uscita audio e (g) avvio impostazioni, non bloccanti. App di configurazione in stile Impostazioni Pixel: M9, passo 1.C.3b (D-013). Pannello completo con due pulsanti, impostazioni di sistema e Pixel Controls (D-014). Decisione A/B/C su D-010 rimandata da Alessandro |
 | 2026-11-13 (sera) – 2026-11-15 | 0.D.4, 0.E.3, 0.F.1–0.F.4 | PC tornato; anticipo di 1.B/1.C superato. Claude Code installato (PATH sistemato a mano). adb wireless abbinato; tablet su API 36.0. Progetto Android creato dal template e copiato nel clone. Build fallita con compileSdk 36 (`androidx.core` 1.19.1 richiede 37) → compileSdk 37, targetSdk e minSdk 36, lint obbligatorio (D-015). targetSdk 37 rimasto nel primo commit, corretto in `464a466`. Hello world sul tablet. **Fase 0 chiusa, tag `fase-0-ok`**. Aperta: issue su GitHub (A/B/C) |
 | 2026-11-15 – 2026-12-06 | 1.B.1 | Tag `fase-0-ok` trovato già pubblicato da Alessandro. Architettura in ENGINEERING.md: un modulo e un processo, DI manuale, `AudioRepository` con `StateFlow` come fonte di verità unica, servizio sottile, `AudioPort` per i test (D-016). M3 senza API pubblica: `VOLUME_CHANGED_ACTION` con ripiego. Spike 1.B.2 esteso: (d) avviso volume alto con cuffie, (e) ripetizioni del tasto, (h) broadcast volume e min/max degli stream |
+| 2026-12-06 (Claude Code sul PC) | 1.B.2 | Tablet trovato aggiornato a HyperOS 4 / Android 17 → SDK 37/37/37 (D-017), R-7 ora attuale. Spike nel branch `spike/1.B.2`: (a)–(d), (f), (g), (h) OK; caso 1 e rotazione OK; ripetizioni del tasto tenuto premuto assenti → timer nostro; Focus Keyboard e avviso cuffie rinviati a 1.E.3. Media 0–160 (tasti a passi di 10). Broadcast del volume con ~0,5 s di ritardo. Tasto → disegno 168–198 ms con finestra creata ogni volta → nuovo rischio R-8 |

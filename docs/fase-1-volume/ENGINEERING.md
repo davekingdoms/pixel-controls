@@ -1,6 +1,6 @@
 # ENGINEERING — Fase 1: pannello del volume
 
-> Sottofase 1.B. Creato il 2026-11-15. Stato: **1.B.1 approvato** il 2026-12-06 (D-016, estensione dello spike 1.B.2 approvata). Prossimo: 1.B.2 spike.
+> Sottofase 1.B. Creato il 2026-11-15. Stato: **1.B.1 approvato** il 2026-12-06 (D-016); **1.B.2 spike superato** il 2026-12-06 (esito in fondo al documento, D-017). Prossimo: 1.B.3.
 > Requisiti di riferimento: `BRAINSTORM.md` (M1–M9, S1–S4, casi limite 1–13, DoD D1–D10).
 
 ---
@@ -92,7 +92,7 @@ Base: `io.github.davekingdoms.pixelcontrols`
 2. **Rilettura quando il popup compare**: ogni `show()` rilegge tutti i valori. Così lo stato è giusto almeno all'apertura.
 3. **Polling solo a popup visibile** (ogni ~250 ms): copre i cambi esterni mentre il popup è aperto, se la strada 1 fallisce. Non costa batteria, perché il popup resta aperto pochi secondi.
 
-Scelta: 1 + 2, con 3 come ripiego attivato solo se lo spike boccia la 1.
+Scelta: 1 + 2, con 3 come ripiego attivato solo se lo spike boccia la 1. **Spike (h): la strada 1 funziona** su HyperOS 4, ma il broadcast arriva con circa 0,5 s di ritardo e raggruppato (vedi esito). Se in 1.D.4 il ritardo a popup aperto risulta fastidioso, si aggiunge anche la 3.
 
 **`AudioPort`** è un'interfaccia che espone le poche chiamate di `AudioManager` che usiamo. In produzione `AndroidAudioPort` la implementa con `AudioManager`; nei test si usa un finto che simula volumi e massimi. Così `VolumeKeyHandler` e `StreamResolver` si testano senza il tablet.
 
@@ -101,7 +101,7 @@ Scelta: 1 + 2, con 3 come ripiego attivato solo se lo spike boccia la 1.
 2. Schermo spento (`PowerManager.isInteractive == false`) → `false`: il tasto lo gestisce HyperOS (caso 1).
 3. `ACTION_DOWN` → `StreamResolver` sceglie lo stream → `AudioRepository.adjust(stream, RAISE/LOWER)` → `adjustStreamVolume(stream, direzione, flags = 0)`. Con `flags = 0` il sistema non mostra la sua UI → rilettura del valore → `OverlayController.show()` o, se il popup è già aperto, `userActivity()`, che fa ripartire il timer.
 4. `ACTION_UP` → consumato anche lui (`true`), senza azioni. **Regola:** o si consumano sia DOWN sia UP, o nessuno dei due. Altrimenti il sistema riceve un UP senza DOWN.
-5. Tasto tenuto premuto (caso 9): gli `ACTION_DOWN` ripetuti (`repeatCount > 0`) ripetono il passo 3. **Non verificato** che il filtro di Accessibilità riceva le ripetizioni → spike 1.B.2 (e).
+5. Tasto tenuto premuto (caso 9): **lo spike ha mostrato che le ripetizioni non arrivano** (un solo `DOWN` con `repeatCount = 0`, poi l'`UP` al rilascio). La ripetizione la genera `VolumeKeyHandler`: al `DOWN` parte un timer (coroutine) che dopo ~400 ms ripete il passo 3 ogni ~100 ms; l'`UP` lo cancella. Valori esatti da tarare in 1.D.2. Per sicurezza il timer si ferma anche se l'`UP` non arriva entro un tempo massimo (es. 10 s) o se il servizio si scollega.
 
 **Vincolo di tempo:** `onKeyEvent` deve rispondere subito. Il sistema tiene fermo l'evento finché il servizio non risponde, e oltre un timeout lo inoltra comunque. Nel thread principale quindi niente I/O: solo chiamate `AudioManager`, che sono IPC brevi, e aggiornamenti di stato. Il tempo dal tasto al primo disegno viene misurato con un log (`key→draw`) per la DoD D5 (≤ 150 ms).
 
@@ -158,8 +158,48 @@ Il template fissa `lifecycle-runtime-ktx` 2.6.1 e `activity-compose` 1.8.0, vers
 ### Non verificato / da chiarire
 | Punto | Dove si verifica |
 |---|---|
-| Ricezione di `VOLUME_CHANGED_ACTION` su HyperOS 3 | Spike 1.B.2 (h) |
-| Valori min/max reali degli stream sul Pad 8 Pro (HyperOS potrebbe usare più scatti dei 15 standard per i media) | Spike 1.B.2 (h) |
-| Ripetizioni del tasto tenuto premuto nel filtro di Accessibilità | Spike 1.B.2 (e) |
-| `adjustStreamVolume` con `flags = 0` e cuffie collegate: compare comunque l'avviso di volume alto (EU/limite di esposizione)? | Spike 1.B.2 (d) |
+| ~~Ricezione di `VOLUME_CHANGED_ACTION`~~ | Verificato nello spike (h): arriva, ritardo ~0,5 s |
+| ~~Valori min/max reali degli stream~~ | Verificato nello spike (h): vedi tabella dell'esito |
+| ~~Ripetizioni del tasto tenuto premuto~~ | Verificato nello spike (e): non arrivano → timer nostro |
+| `adjustStreamVolume` con `flags = 0` e cuffie collegate: compare comunque l'avviso di volume alto (EU/limite di esposizione)? | Rinviato a 1.E.3 (non provato nello spike) |
+| Tasti volume della Focus Keyboard (caso 11) | Rinviato a 1.E.3 (tastiera non disponibile durante lo spike) |
+| Tempo tasto → primo disegno ≤ 150 ms (D5) con la finestra già creata | 1.B.5 (strategia) e 1.D.3 (misura) |
 | `AudioPlaybackCallback` segnala davvero la riproduzione di altre app su HyperOS (M7) | 1.D.4 (non bloccante: in alternativa `isMusicActive()`) |
+
+---
+
+## 1.B.2 Spike tecnico — esito (2026-12-06)
+
+**Superato.** Codice usa e getta nel branch `spike/1.B.2` (commit `03a8c39`, `848ab83`), mai unito a `main`: `SpikeAccessibilityService` con log su `PixelControls` e un pannello overlay minimo fatto di View classiche.
+
+**Ambiente reale:** il tablet nel frattempo è passato a **HyperOS 4 / Android 17** (`OS4.0.9.0.XPYEUXM`, build `CP2A.260605.016`, API 37.0). L'app di spike era compilata con targetSdk 36, quindi girava in compatibilità; i risultati valgono per il sistema attuale. Conseguenza sugli SDK: D-017.
+
+| Punto | Esito | Osservazioni |
+|---|---|---|
+| (a) Attivazione del servizio | ✅ | App installata via adb (`installerPackageName = null`): nessun blocco "impostazioni con restrizioni". Attivato a mano da Impostazioni → Accessibilità |
+| (b) `onKeyEvent` riceve i tasti volume | ✅ | Due dispositivi di input diversi: vol+ da `gpio-keys`, vol− da `pmic_resin` |
+| (c) Consumare l'evento sopprime il popup HyperOS | ✅ | Consumati sia `DOWN` sia `UP` |
+| (d) `adjustStreamVolume(..., flags = 0)` senza UI di sistema | ✅ | 5–15 ms dal timestamp del tasto alla rilettura del volume. Avviso di volume alto con le cuffie: **non provato** (1.E.3) |
+| (e) Schermo spento (caso 1) | ✅ | A schermo spento il servizio non riceve nessun evento; il tasto lo gestisce HyperOS, che è il comportamento voluto |
+| (e) Rotazione (caso 8) | ✅ | Con rotazione 0° e 90° i codici non vengono invertiti e il verso è corretto per Alessandro: nessuna correzione necessaria |
+| (e) Tasto tenuto premuto (caso 9) | ❌ → alternativa | Arriva un solo `DOWN` (`repeatCount = 0`) e l'`UP` al rilascio, anche dopo 5–6 s. Motivo: le ripetizioni le genera l'`InputDispatcher`, che sta *dopo* il filtro di Accessibilità; un evento consumato dal filtro non arriva mai al dispatcher. **Alternativa approvata:** ripetizione con un timer nostro (flusso del tasto, passo 5) |
+| (e) Focus Keyboard (caso 11) | ⏸ | Tastiera non disponibile; rinviato a 1.E.3 |
+| (f) Selettore dell'uscita audio (S3) | ✅ | `MediaRouter2.getInstance(context).showSystemOutputSwitcher()` (API pubblica, Android 14+) restituisce `true` e mostra il selettore di HyperOS |
+| (g) Avvio di Activity dal servizio (D-014) | ✅ | Nessun blocco sull'avvio dal background, anche con YouTube a schermo intero in primo piano. `Settings.ACTION_SOUND_SETTINGS` si risolve in `com.android.settings/.MiuiSoundSettingsActivity`, la pagina *Suoni* di HyperOS |
+| (h) `VOLUME_CHANGED_ACTION` | ✅ con ritardo | Arriva per i cambi dai tasti e dallo slider del Centro di controllo di HyperOS. Il sistema lo invia con `deliveryGroupPolicy = MOST_RECENT` e consegna ritardata per le app non in primo piano: si osservano circa **500 ms** di ritardo e raffiche raggruppate nell'ultimo valore. Arriva anche per gli stream alias (8, 9, `ACCESSIBILITY`): filtrare su `EXTRA_VOLUME_STREAM_TYPE`. Il volume impostato con `adb shell cmd media_session volume` non ha prodotto broadcast (comando poco affidabile qui, non indicativo) |
+
+**Intervalli degli stream** (`getStreamMinVolume` / `getStreamMaxVolume`):
+
+| Stream | Min | Max | Note |
+|---|---|---|---|
+| Media (`STREAM_MUSIC`) | 0 | 160 | I tasti con `ADJUST_RAISE/LOWER` si muovono di **10** (16 scatti); lo slider di HyperOS imposta valori a passi di **1**. Il nostro slider può usare tutti i 160 valori |
+| Chiamata (`STREAM_VOICE_CALL`) | 1 | 11 | |
+| Suoneria (`STREAM_RING`) | 0 | 16 | |
+| Notifiche (`STREAM_NOTIFICATION`) | 0 | 16 | |
+| Sveglia (`STREAM_ALARM`) | 1 | 15 | |
+
+**Tempo tasto → primo disegno (anteprima di D5):** **168–198 ms**, sopra la soglia di 150 ms. Lo spike però crea la vista e aggiunge la finestra a ogni comparsa, cioè il caso peggiore che l'architettura evita (vista creata una volta, poi solo mostrata/nascosta). La strategia si sceglie in 1.B.5 e si misura in 1.D.3; registrato come rischio R-8.
+
+**Altre osservazioni**
+- Sul tablet è attivo anche un altro servizio di Accessibilità, `eu.toneiv.ubktouch`. Durante lo spike non ha interferito; se in futuro i tasti non arrivano, è il primo sospettato.
+- Con Android 17 diventa attuale R-7 (Protezione avanzata): va lasciata disattivata.
