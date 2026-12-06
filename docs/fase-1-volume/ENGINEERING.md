@@ -1,6 +1,6 @@
 # ENGINEERING — Fase 1: pannello del volume
 
-> Sottofase 1.B. Creato il 2026-11-15. Stato: **1.B.1 approvato** il 2026-12-06 (D-016); **1.B.2 spike superato** il 2026-12-06 (esito in fondo al documento, D-017). Prossimo: 1.B.3.
+> Sottofase 1.B. Creato il 2026-11-15. Stato: **1.B.1 approvato** il 2026-12-06 (D-016); **1.B.2 spike superato** il 2026-12-06 (esito in fondo al documento, D-017). **1.B.3 approvato** il 2026-12-06 (manifest e permessi). Prossimo: 1.B.4.
 > Requisiti di riferimento: `BRAINSTORM.md` (M1–M9, S1–S4, casi limite 1–13, DoD D1–D10).
 
 ---
@@ -203,3 +203,101 @@ Il template fissa `lifecycle-runtime-ktx` 2.6.1 e `activity-compose` 1.8.0, vers
 **Altre osservazioni**
 - Sul tablet è attivo anche un altro servizio di Accessibilità, `eu.toneiv.ubktouch`. Durante lo spike non ha interferito; se in futuro i tasti non arrivano, è il primo sospettato.
 - Con Android 17 diventa attuale R-7 (Protezione avanzata): va lasciata disattivata.
+
+---
+
+## 1.B.3 Manifest e permessi
+
+### Principio
+Si chiede solo ciò che serve a un Must, e ogni permesso ha una riga che dice perché. Due permessi li concede Alessandro a mano nelle Impostazioni (Accessibilità e accesso a Non disturbare); gli altri o non servono o si decidono in 1.B.4.
+
+### Configurazione del servizio (`res/xml/accessibility_service.xml`)
+```xml
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFlags="flagRequestFilterKeyEvents"
+    android:canRequestFilterKeyEvents="true"
+    android:canRetrieveWindowContent="false"
+    android:isAccessibilityTool="false"
+    android:description="@string/accessibility_service_description"
+    android:settingsActivity="io.github.davekingdoms.pixelcontrols.MainActivity" />
+```
+
+| Attributo | Valore | Perché |
+|---|---|---|
+| `canRequestFilterKeyEvents` + `flagRequestFilterKeyEvents` | sì | Ricevere i tasti volume in `onKeyEvent` (M1). Verificato nello spike (b) |
+| `accessibilityEventTypes` | assente (nessun evento) | In Fase 1 non serve sapere cosa succede nelle finestre. Meno eventi = meno lavoro e meno batteria. La Fase 2 aggiungerà solo ciò che le serve (D-003) |
+| `canRetrieveWindowContent` | `false` | Non leggiamo il contenuto delle altre app. Nella finestra di conferma di Android sparisce la voce "Visualizzare e controllare lo schermo" e resta solo quella sui tasti |
+| `isAccessibilityTool` | `false` | Dichiarazione onesta: l'app non è uno strumento per persone con disabilità. Conseguenza: con la Protezione avanzata di Android 17 l'app perderebbe l'Accessibilità (R-7). Dichiarare `true` per aggirarla sarebbe falso, quindi non si fa |
+| `description` | stringa | Testo mostrato nella pagina del servizio in Impostazioni → Accessibilità. Testo e lingua in 1.C.3b |
+| `settingsActivity` | `MainActivity` | Nella pagina del servizio compare il collegamento "Impostazioni" che apre la nostra app di configurazione (M9) |
+
+Assenti di proposito: `flagRetrieveInteractiveWindows`, `flagRequestTouchExplorationMode`, gesti e `canPerformGestures` (non servono al volume; la Fase 2 li valuterà in 2.B.1).
+
+### Dichiarazioni nel manifest
+```xml
+<manifest ...>
+    <!-- Ringer mode "silent" (M4): needs Do Not Disturb access granted by the user. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+
+    <application
+        android:name=".PixelControlsApp"
+        ... >
+
+        <activity android:name=".MainActivity" android:exported="true" ...>
+            <!-- MAIN / LAUNCHER: launcher icon (M9, D-013) -->
+        </activity>
+
+        <service
+            android:name=".service.PixelControlsAccessibilityService"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service" />
+        </service>
+    </application>
+</manifest>
+```
+- `android:permission="BIND_ACCESSIBILITY_SERVICE"`: solo il sistema può collegarsi al servizio.
+- `android:exported="false"`: nessun'altra app può avviarlo. Il sistema riesce comunque a collegarsi perché gira come utente `system` (verificato nello spike, che usava la stessa impostazione).
+- `android:name=".PixelControlsApp"`: l'`Application` che crea l'`AppContainer` (D-016).
+- Nessun receiver nel manifest: `VOLUME_CHANGED_ACTION`, `RINGER_MODE_CHANGED_ACTION` e `ACTION_INTERRUPTION_FILTER_CHANGED` si registrano a runtime quando parte il servizio (1.B.1).
+
+### Permessi
+
+**Richiesti**
+
+| Permesso | Tipo | Come si ottiene | Serve a |
+|---|---|---|---|
+| Servizio di Accessibilità (`BIND_ACCESSIBILITY_SERVICE` sul servizio) | Concesso dall'utente | Impostazioni → Accessibilità → Pixel Controls; guidato dall'onboarding (M9) | Tutto: tasti (M1) e finestre overlay |
+| `ACCESS_NOTIFICATION_POLICY` | Dichiarato nel manifest + concesso dall'utente | Pagina "Accesso a Non disturbare" (`Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS`); guidato dall'onboarding | Passare a **silenzioso** (M4). Da Android 7 cambiare la modalità suoneria verso il silenzioso senza questo accesso lancia una `SecurityException`. Senza il permesso il resto funziona: il selettore della suoneria rimanda all'onboarding (caso 6) |
+
+**Non richiesti, con motivo**
+
+| Permesso | Perché non serve |
+|---|---|
+| `SYSTEM_ALERT_WINDOW` ("mostra sopra altre app") | Le finestre sono `TYPE_ACCESSIBILITY_OVERLAY`, concesse dal servizio stesso (verificato nello spike) |
+| `MODIFY_AUDIO_SETTINGS` | `adjustStreamVolume`/`setStreamVolume` non lo richiedono (verificato nello spike (d)); servirebbe per modalità audio e vivavoce, che non tocchiamo |
+| `RECEIVE_BOOT_COMPLETED` | Dopo un riavvio il sistema ricollega da solo i servizi di Accessibilità attivi. Da confermare in 1.E.4 (D6) |
+| `FOREGROUND_SERVICE` | Un servizio di Accessibilità collegato è già trattato come processo importante; nessun servizio in primo piano |
+| `INTERNET` | L'app non usa la rete. Nessun dato esce dal tablet |
+| `BLUETOOTH_CONNECT` | Il selettore dell'uscita audio è quello di sistema (spike (f)). Il nome del dispositivo attuale per il pannello completo dovrebbe arrivare da `AudioDeviceInfo` senza permessi: **non verificato** → 1.D.5 |
+| `QUERY_ALL_PACKAGES` | Gli intent verso le Impostazioni si risolvono senza (spike (g)). Eventuali pagine di HyperOS in altri pacchetti si dichiarano con `<queries>` mirati (1.B.4) |
+
+**Da decidere in 1.B.4 (sopravvivenza, R-1)**
+- `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`: permette di mostrare il dialogo di sistema per escludere l'app dall'ottimizzazione della batteria di Android. Su HyperOS l'impostazione che conta di solito è un'altra ("Risparmio batteria → Nessuna restrizione", gestita da Sicurezza): va capito se servono entrambe.
+- `POST_NOTIFICATIONS`: solo se l'avviso "servizio disattivato" (D6) diventa una notifica e non solo un messaggio nell'app di configurazione.
+
+### Avvio diretto (Direct Boot)
+Il servizio **non** è `directBootAware`. Dopo un riavvio, finché il tablet non viene sbloccato la prima volta, i tasti volume mostrano il pannello di HyperOS. È accettabile: renderlo compatibile obbligherebbe a tenere le impostazioni in una memoria separata, solo per i pochi secondi prima dello sblocco. Da annotare in TEST.md per non scambiarlo per un bug.
+
+### Non verificato
+| Punto | Dove si verifica |
+|---|---|
+| `setRingerMode(RINGER_MODE_SILENT)` con accesso a Non disturbare concesso funziona su HyperOS 4 senza effetti collaterali (es. attiva anche ND) | 1.D.4 |
+| `Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS` (Android 12+) con il nome del nostro servizio apre direttamente la sua pagina su HyperOS, invece dell'elenco | 1.D.7 |
+| Dopo un riavvio il servizio torna attivo da solo | 1.E.4 |
