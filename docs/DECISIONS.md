@@ -107,3 +107,10 @@
 - **Alternative scartate:** compileSdk 36 abbassando le librerie (probabile catena di downgrade, perché anche altre librerie AndroidX dipendono da `core`); targetSdk 37 (all'arrivo di Android 17 sul tablet l'app riceverebbe i cambi di comportamento senza essere stata testata).
 - **Motivo:** compileSdk decide solo quali API il compilatore conosce, non il comportamento sul dispositivo; targetSdk 36 resta allineato al tablet (`sdk_full` = 36.0, verificato in 0.E.3). Il rischio di usare API di Android 17 assenti sul tablet è coperto dal controllo lint `NewApi`, che è un errore, purché lint venga eseguito.
 - **Passo collegato:** 0.A.3, 0.F.1, 1.D.8, 2.D.8
+
+## D-016 — Impostazione dell'architettura (2026-12-06)
+- **Decisione:** un solo modulo Gradle (`app`) e un solo processo; dipendenze costruite a mano in un `AppContainer` creato dall'`Application`, senza librerie di dependency injection; stato audio con un'unica fonte di verità (`AudioRepository` → `StateFlow<AudioState>`) e flusso di dati unidirezionale; servizio di Accessibilità sottile, con la logica in classi Kotlin pure testabili tramite l'interfaccia `AudioPort`. Unica API non pubblica ammessa: il broadcast `android.media.VOLUME_CHANGED_ACTION` per M3, con ripiego (rilettura all'apertura del popup + polling solo a popup visibile). Dettagli in `fase-1-volume/ENGINEERING.md` (1.B.1).
+- **Alternative scartate:** progetto multi-modulo (utile a team grandi, qui solo costo di configurazione); Hilt o Koin (codice generato e build più lente per una decina di oggetti); solo polling per i cambi di volume esterni (più semplice ma meno reattivo e attivo anche quando non serve).
+- **Motivo:** app piccola, un solo dispositivo, un solo sviluppatore; la logica testabile senza tablet riduce i cicli build → installa → prova.
+- **Conseguenza:** lo spike 1.B.2 è esteso con (h) e con aggiunte a (d) ed (e) (approvato il 2026-12-06).
+- **Passo collegato:** 1.B.1, 1.B.2, 1.D.1–1.D.3

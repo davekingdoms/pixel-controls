@@ -120,16 +120,17 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
 - [x] **1.A.4** ⛔ 🤝 *Definition of Done* della Fase 1 (criteri misurabili di accettazione)
 
 ### 1.B Ingegnerizzazione → `fase-1-volume/ENGINEERING.md`
-- [ ] **1.B.1** 🤖 Architettura: pacchetti, componenti (AccessibilityService, host overlay, stato audio come `StateFlow`, impostazioni con DataStore), tag di log `PixelControls`
+- [x] **1.B.1** 🤖 Architettura: pacchetti, componenti (AccessibilityService, host overlay, stato audio come `StateFlow`, impostazioni con DataStore), tag di log `PixelControls` (approvata il 2026-12-06, D-016)
 - [ ] **1.B.2** ⛔ 🤝 **Spike tecnico (R-2, R-3)**: app minima installata via adb che verifica su HyperOS:
   (a) il servizio di Accessibilità si può attivare senza il blocco "impostazioni con restrizioni";
   (b) `onKeyEvent` riceve i tasti volume;
   (c) consumare l'evento impedisce il popup di sistema;
-  (d) `AudioManager.adjustStreamVolume(..., flags = 0)` cambia il volume senza UI di sistema;
-  (e) casi limite di 1.A.3: il servizio riceve i tasti a schermo spento? (caso 1); su/giù arrivano già invertiti in base alla rotazione? (caso 8); i tasti volume della Focus Keyboard arrivano a `onKeyEvent`? (caso 11);
+  (d) `AudioManager.adjustStreamVolume(..., flags = 0)` cambia il volume senza UI di sistema; con cuffie collegate compare comunque l'avviso di volume alto?;
+  (e) casi limite di 1.A.3: il servizio riceve i tasti a schermo spento? (caso 1); su/giù arrivano già invertiti in base alla rotazione? (caso 8); i tasti volume della Focus Keyboard arrivano a `onKeyEvent`? (caso 11); tenendo premuto il tasto arrivano gli `ACTION_DOWN` ripetuti (`repeatCount > 0`)? (caso 9);
   (f) *(non bloccante, S3)* un'app terza può aprire il selettore dell'uscita audio di HyperOS ("Media riprodotti su")?;
   (g) *(non bloccante, D-014)* dal servizio/overlay si possono avviare un'Activity dell'app e `Settings.ACTION_SOUND_SETTINGS` (con `FLAG_ACTIVITY_NEW_TASK`) senza blocchi sull'avvio dal background, e l'intent porta alla pagina *Suoni* di HyperOS?
-  Esito in ENGINEERING.md. **Se fallisce un punto tra (a) e (e), si rivede l'approccio prima di proseguire**; (f) e (g) influenzano solo le funzioni collegate
+  (h) *(M3, aggiunto il 2026-12-06)* il broadcast non pubblico `android.media.VOLUME_CHANGED_ACTION`, registrato a runtime, arriva quando il volume cambia da un'altra app o dal pannello HyperOS?; valori min/max reali di ogni stream (media, chiamata, suoneria, notifiche, sveglia) sul Pad 8 Pro;
+  Esito in ENGINEERING.md. **Se fallisce un punto tra (a) e (e), si rivede l'approccio prima di proseguire**; (f) e (g) influenzano solo le funzioni collegate; se fallisce (h), M3 usa il ripiego a polling descritto in ENGINEERING.md (1.B.1)
 - [ ] **1.B.3** 🤖 Manifest e permessi: XML del servizio (`canRequestFilterKeyEvents`, `flagRequestFilterKeyEvents`), accesso a Non disturbare (per suoneria/silenzioso), nessun permesso superfluo
 - [ ] **1.B.4** 🤖 Ciclo di vita e sopravvivenza su HyperOS (R-1): avvio automatico, batteria "Nessuna restrizione", rilevamento del servizio disattivato con avviso all'utente
 - [ ] **1.B.5** 🤖 Nota tecnica: Compose in una finestra overlay ospitata da un Service (`LifecycleOwner` e `SavedStateRegistryOwner` del ViewTree da impostare a mano)
