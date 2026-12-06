@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Pixel Controls</string>
+    <string name="spike_service_label">Pixel Controls (spike)</string>
+    <string name="spike_service_description">Test build: intercepts the volume keys and logs them. Spike 1.B.2.</string>
 </resources>
