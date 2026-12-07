@@ -130,6 +130,7 @@ Uno **stream** è uno dei volumi separati di Android: media, chiamata, suoneria,
 |---|---|
 | C1 | **Timer** per silenzioso e Non disturbare (da HyperOS) |
 | C2 | Pulsante **Non disturbare** nel popup (da HyperOS; il Pixel non ce l'ha) |
+| C3 | **Riattivazione con un tocco** del servizio dall'app di configurazione, se è stato concesso `WRITE_SECURE_SETTINGS` via adb (aggiunto il 2026-12-07, D-018) |
 
 ### Won't (Fase 1)
 - Blur (D-011).
@@ -167,7 +168,7 @@ _Approvata da Alessandro il 2026-11-12._ Si verifica al passo 1.E.7 prima del ta
 | D3 | Casi limite di 1.A.3 testati (escluso il 4, non gestito) | Righe in `TEST.md` tutte OK |
 | D4 | Con il servizio attivo il pannello HyperOS non compare mai | 24 h di uso normale, 0 comparse |
 | D5 | Il popup compare senza ritardi percepibili | Giudizio di Alessandro + logcat: pressione del tasto → primo disegno del popup ≤ 150 ms |
-| D6 | Dopo un riavvio il servizio torna attivo senza interventi; se HyperOS lo chiude, l'app lo rileva e avvisa (R-1) | Test 1.E.4 |
+| D6 | Dopo un riavvio il servizio torna attivo senza interventi; se HyperOS lo chiude, l'app lo rileva **all'apertura** e guida alla riattivazione (R-1; precisato il 2026-12-07, D-018) | Test 1.E.4 |
 | D7 | Consumo di batteria trascurabile | < 2% nelle statistiche batteria di HyperOS in 24 h |
 | D8 | Aspetto approvato nel confronto con gli screenshot del Pixel: popup, selettore suoneria, pannello completo; scuro e chiaro; verticale e orizzontale. App di configurazione approvata nel confronto con le Impostazioni del Pixel (D-013) | Approvazione di Alessandro |
 | D9 | Nessun bug P1/P2 aperto | `BACKLOG.md` |

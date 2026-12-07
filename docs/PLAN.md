@@ -134,7 +134,7 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
   Esito in ENGINEERING.md. **Se fallisce un punto tra (a) e (e), si rivede l'approccio prima di proseguire**; (f) e (g) influenzano solo le funzioni collegate; se fallisce (h), M3 usa il ripiego a polling descritto in ENGINEERING.md (1.B.1)
   **Esito (2026-12-06, su HyperOS 4 / Android 17):** superato. Tutti i punti OK tranne le ripetizioni del tasto tenuto premuto, che non arrivano (alternativa approvata: timer nostro). Rinviati a 1.E.3: Focus Keyboard e avviso di volume alto con le cuffie. SDK portati a 37 (D-017). Codice nel branch `spike/1.B.2`, non unito
 - [x] **1.B.3** 🤖 Manifest e permessi: XML del servizio (`canRequestFilterKeyEvents`, `flagRequestFilterKeyEvents`), accesso a Non disturbare (per suoneria/silenzioso), nessun permesso superfluo (approvato il 2026-12-06: due permessi concessi dall'utente, nessun accesso a Internet; batteria e notifiche rinviate a 1.B.4)
-- [ ] **1.B.4** 🤖 Ciclo di vita e sopravvivenza su HyperOS (R-1): avvio automatico, batteria "Nessuna restrizione", rilevamento del servizio disattivato con avviso all'utente
+- [x] **1.B.4** 🤖 Ciclo di vita e sopravvivenza su HyperOS (R-1): avvio automatico, batteria "Nessuna restrizione", rilevamento del servizio disattivato con avviso all'utente (approvato il 2026-12-07, D-018: il rischio vero è l'arresto forzato, che disattiva il servizio)
 - [ ] **1.B.5** 🤖 Nota tecnica: Compose in una finestra overlay ospitata da un Service (`LifecycleOwner` e `SavedStateRegistryOwner` del ViewTree da impostare a mano)
 
 ### 1.C Design → `fase-1-volume/DESIGN.md`
@@ -151,14 +151,14 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
 - [ ] **1.D.4** 🤖 Popup: slider dello stream attivo, pulsante modalità suoneria con espansione (solo suono/silenzioso, M4), icona "tune"/waveform (M7)
 - [ ] **1.D.5** 🤖 Pannello completo (M6): media, notifiche/suoneria, sveglia, più chiamata quando serve; pulsanti "impostazioni audio di sistema" e "Pixel Controls" + "Fine" (D-014)
 - [ ] **1.D.6** 🤖 Auto-chiusura (M5) e animazioni (niente feedback aptico: il tablet non vibra)
-- [ ] **1.D.7** 🤖 App di configurazione (M9, D-013, design 1.C.3b): icona nel launcher, onboarding dei permessi con link diretti alle pagine HyperOS, stato del servizio, impostazioni base (durata, posizione verticale, S4)
+- [ ] **1.D.7** 🤖 App di configurazione (M9, D-013, design 1.C.3b): icona nel launcher, onboarding dei permessi con link diretti alle pagine HyperOS, stato del servizio con diagnostica, impostazioni base (durata, posizione verticale, S4); se resta tempo C3 (riattivazione con un tocco, D-018)
 - [ ] **1.D.8** 👤 Dopo ogni passo: `gradlew assembleDebug`, `gradlew lintDebug` senza errori (in particolare `NewApi`, D-015), installazione sul tablet; esito in STATE.md
 
 ### 1.E Test e feedback → `fase-1-volume/TEST.md`
 - [ ] **1.E.1** 🤖 Checklist di test manuale (un caso per riga, esito OK/KO), compresa la sezione di regressione per gli aggiornamenti HyperOS (R-6)
 - [ ] **1.E.2** 👤 Test funzionali
 - [ ] **1.E.3** 👤 Test dei casi limite (da 1.A.3), più i due punti rinviati dallo spike 1.B.2: tasti volume della Focus Keyboard (caso 11) e avviso di volume alto con le cuffie
-- [ ] **1.E.4** 👤 Test di sopravvivenza (R-1): 24 h di uso, riavvio, chiusura forzata
+- [ ] **1.E.4** 👤 Test di sopravvivenza (R-1): 24 h di uso, riavvio, chiusura forzata; prove elencate in ENGINEERING.md §1.B.4 (Avvio automatico, "Cancella tutto" nelle recenti)
 - [ ] **1.E.5** 👤🤝 Feedback → `BACKLOG.md` (bug e miglioramenti con priorità)
 - [ ] **1.E.6** 🤖 Correzione dei bug P1/P2
 - [ ] **1.E.7** ⛔ 🤝 Verifica della Definition of Done, tag `v0.1-volume`, checkpoint di fine fase

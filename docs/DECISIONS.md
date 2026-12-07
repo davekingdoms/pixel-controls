@@ -123,3 +123,15 @@
 - **Motivo:** l'app esiste solo per il Pad 8 Pro (D-008), che ora è su Android 17. Con targetSdk 37 i cambi di comportamento si incontrano subito, durante lo sviluppo. Con minSdk uguale a compileSdk ogni API che compila esiste sul tablet, quindi il controllo lint `NewApi` di D-015 non è più l'unica protezione; `lintDebug` resta comunque obbligatorio.
 - **Conseguenze:** l'app non si installa su dispositivi con Android 16 o precedenti. Il rischio R-7 (Protezione avanzata di Android 17) diventa attuale.
 - **Passo collegato:** 0.A.3, 1.B.2, 1.D.1
+
+## D-018 — Sopravvivenza su HyperOS: niente permessi batteria e notifiche, D6 precisata, C3 (2026-12-07)
+- **Contesto:** verifica sul tablet (1.B.4): con il servizio collegato il processo ha priorità alta (`oom adj` 100) e una chiusura normale viene ignorata; un **arresto forzato** invece toglie il servizio dall'elenco di quelli attivi, finché l'utente non lo riattiva.
+- **Decisione:**
+  - nessun `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (il servizio non usa rete, job o allarmi) e nessun `POST_NOTIFICATIONS` in Fase 1 (dopo un arresto forzato nessun codice dell'app può partire);
+  - onboarding con 4 voci: Accessibilità e accesso a Non disturbare (rilevati dall'app), batteria "Nessuna restrizione" e Avvio automatico di HyperOS (non rilevabili: istruzione con collegamento e spunta);
+  - stato del servizio e diagnostica (collegamenti e scollegamenti) nell'app di configurazione;
+  - DoD **D6** precisata: l'app rileva il servizio disattivato **all'apertura** e guida alla riattivazione;
+  - nuovo requisito **C3**: riattivazione con un tocco se è stato concesso `WRITE_SECURE_SETTINGS` via adb (solo su tocco, mai in automatico; conserva gli altri servizi attivi).
+- **Alternative scartate:** notifica di avviso (non partirebbe nel caso che conta); lavoro periodico di controllo (cancellato anch'esso dall'arresto forzato); riattivazione automatica senza tocco (cambio silenzioso di un'impostazione di sicurezza).
+- **Motivo:** chiedere solo ciò che funziona davvero; il limite sull'avviso è di Android, non aggirabile senza root.
+- **Passo collegato:** 1.B.3, 1.B.4, 1.D.7, 1.E.4

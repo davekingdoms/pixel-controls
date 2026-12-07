@@ -1,6 +1,6 @@
 # ENGINEERING — Fase 1: pannello del volume
 
-> Sottofase 1.B. Creato il 2026-11-15. Stato: **1.B.1 approvato** il 2026-12-06 (D-016); **1.B.2 spike superato** il 2026-12-06 (esito in fondo al documento, D-017). **1.B.3 approvato** il 2026-12-06 (manifest e permessi). Prossimo: 1.B.4.
+> Sottofase 1.B. Creato il 2026-11-15. Stato: **1.B.1 approvato** il 2026-12-06 (D-016); **1.B.2 spike superato** il 2026-12-06 (esito in fondo al documento, D-017). **1.B.3 approvato** il 2026-12-06 (manifest e permessi); **1.B.4 approvato** il 2026-12-07 (D-018). Prossimo: 1.B.5.
 > Requisiti di riferimento: `BRAINSTORM.md` (M1–M9, S1–S4, casi limite 1–13, DoD D1–D10).
 
 ---
@@ -301,3 +301,80 @@ Il servizio **non** è `directBootAware`. Dopo un riavvio, finché il tablet non
 | `setRingerMode(RINGER_MODE_SILENT)` con accesso a Non disturbare concesso funziona su HyperOS 4 senza effetti collaterali (es. attiva anche ND) | 1.D.4 |
 | `Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS` (Android 12+) con il nome del nostro servizio apre direttamente la sua pagina su HyperOS, invece dell'elenco | 1.D.7 |
 | Dopo un riavvio il servizio torna attivo da solo | 1.E.4 |
+
+---
+
+## 1.B.4 Ciclo di vita e sopravvivenza su HyperOS (R-1)
+
+### Verifiche fatte sul tablet (2026-12-06, HyperOS 4, app di spike)
+| Prova | Risultato |
+|---|---|
+| Priorità del processo con il servizio collegato | `oom adj` = **100** (livello delle app visibili), `procState` 6. Android lo chiude per memoria solo in casi estremi |
+| `adb shell am kill` (chiusura "gentile" di un processo in background) | **Ignorata**: il processo resta vivo, perché non è considerato in background |
+| `adb shell am force-stop` (arresto forzato, come "Forza arresto" nelle info app) | Processo chiuso **e servizio tolto dall'elenco dei servizi attivi** (`enabled_accessibility_services`). È il comportamento di AOSP: un'app forzata all'arresto perde l'Accessibilità finché l'utente non la riattiva |
+| Riattivazione dopo l'arresto forzato | Il sistema avvia il processo e chiama `onServiceConnected` in ~1 s, senza aprire l'app |
+| Pagina "Avvio automatico" di HyperOS | Esiste: `com.miui.securitycenter/com.miui.permcenter.autostart.AutoStartManagementActivity` |
+| Pagina batteria per app di MIUI (`com.miui.powerkeeper/.ui.HiddenAppsConfigActivity`) | **Non esiste** su HyperOS 4 |
+| Pagina info app di HyperOS | Esiste: `com.miui.securitycenter/com.miui.appmanager.ApplicationsDetailsActivity` |
+| App nella lista bianca di Doze | No (non serve, vedi sotto) |
+
+**Conclusione:** il rischio vero non è la chiusura del processo, da cui Android ci ricollega da solo, ma tutto ciò che fa un **arresto forzato**: "Forza arresto", e forse la pulizia di HyperOS ("Cancella tutto" nelle recenti, pulizia della memoria a schermo spento). Se HyperOS forza l'arresto, il servizio resta **spento** finché non lo si riattiva. Se la pulizia di HyperOS colpisca davvero l'app non è verificato → 1.E.4.
+
+### Ciclo di vita del servizio
+| Callback | Cosa fa |
+|---|---|
+| `onServiceConnected` | Crea lo scope delle coroutine; avvia `AudioRepository` (receiver e callback); crea la `ComposeView` del popup (1.B.5); imposta `serviceConnected = true` nell'`AppContainer`; registra nel DataStore ora e contatore dei collegamenti (diagnostica) |
+| `onKeyEvent` | Vedi "Flusso di un tasto volume" |
+| `onConfigurationChanged` | Riposiziona le finestre aperte (caso 8) e aggiorna il tema chiaro/scuro (M8) |
+| `onInterrupt` | Nulla (non diamo feedback parlato o aptico) |
+| `onUnbind` / `onDestroy` | Ferma il timer di ripetizione dei tasti; rimuove le finestre; deregistra receiver e callback; cancella lo scope; `serviceConnected = false`; registra l'ora dello scollegamento |
+
+Non si chiama mai `disableSelf()`: spegnere il servizio resta una scelta dell'utente.
+
+### Riavvio del tablet
+Dopo il riavvio e il **primo sblocco** il sistema ricollega da solo i servizi di Accessibilità attivi: nessun `RECEIVE_BOOT_COMPLETED` (1.B.3). Prima del primo sblocco compare il pannello di HyperOS (niente Direct Boot, 1.B.3). Non è verificato se su HyperOS serva anche l'**Avvio automatico** perché il servizio torni dopo il riavvio → 1.E.4: riavvio con Avvio automatico spento e poi acceso.
+
+### Prevenzione: impostazioni consigliate (onboarding, M9)
+| # | Impostazione | Rilevabile dall'app? | Collegamento | Perché |
+|---|---|---|---|---|
+| 1 | Servizio di Accessibilità attivo | **Sì**: `AccessibilityManager.getEnabledAccessibilityServiceList` contiene il nostro componente | `Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS` (verifica in 1.D.7), ripiego `ACTION_ACCESSIBILITY_SETTINGS` | Indispensabile |
+| 2 | Accesso a Non disturbare | **Sì**: `NotificationManager.isNotificationPolicyAccessGranted` | `ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS` | Silenzioso (M4) |
+| 3 | Risparmio batteria: **Nessuna restrizione** | No (nessuna API pubblica) | Info app (`ACTION_APPLICATION_DETAILS_SETTINGS`): HyperOS apre la sua pagina con la voce "Risparmio batteria" | Riduce il rischio che la pulizia di HyperOS colpisca l'app |
+| 4 | **Avvio automatico** attivo | No | `AutoStartManagementActivity` (vedi sopra), ripiego info app | Possibile requisito per il ritorno dopo il riavvio (da verificare) |
+
+I punti 3 e 4 non si possono controllare, quindi l'app li mostra come istruzioni, con il collegamento e una spunta "fatto" che salva l'utente.
+
+**Permessi rinviati da 1.B.3, ora decisi**
+- `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`: **non si chiede.** L'esclusione da Doze serve ad app che usano rete, job o allarmi in background; il nostro servizio non usa nulla di questo e il processo ha già priorità alta. Su HyperOS conta l'impostazione del punto 3, che è un'altra cosa.
+- `POST_NOTIFICATIONS`: **non si chiede** in Fase 1. Una notifica "servizio disattivato" dovrebbe partire da codice nostro, ma dopo un arresto forzato Android non esegue più nulla dell'app (niente receiver, job o allarmi) finché l'utente non la apre: la notifica non partirebbe proprio nel caso che conta.
+
+### Rilevamento e avviso (DoD D6)
+- **Stato del servizio** nell'app di configurazione: *Attivo* (abilitato e collegato), *Abilitato ma non collegato* (transitorio, per esempio subito dopo un aggiornamento), *Disattivato*. Lo calcola `PermissionChecker` combinando l'elenco dei servizi abilitati con il `serviceConnected` dell'`AppContainer` (stesso processo).
+- Se è *Disattivato*: banner in cima alla schermata con il pulsante per riattivarlo.
+- **Diagnostica** (utile per 1.E.4): ultimo collegamento, ultimo scollegamento e numero di collegamenti dall'installazione, mostrati nella sezione di stato.
+- **Limite:** l'avviso compare **quando si apre l'app**. Dopo un arresto forzato l'unico segnale spontaneo è il ritorno del pannello di HyperOS. È un limite di Android, non dell'implementazione.
+
+### Riattivazione con un tocco (`WRITE_SECURE_SETTINGS`, C3, approvata il 2026-12-07)
+`WRITE_SECURE_SETTINGS` è un permesso che un'app normale non può chiedere, ma che si può concedere **una volta** da adb (`adb shell pm grant io.github.davekingdoms.pixelcontrols android.permission.WRITE_SECURE_SETTINGS`) o, in futuro, tramite Shizuku. Resta concesso anche dopo gli aggiornamenti dell'app, non dopo una disinstallazione. Con questo permesso l'app può riscrivere `enabled_accessibility_services` e riattivare il servizio da sola: è la stessa operazione fatta via adb nella verifica qui sopra.
+- **Uso proposto:** quando l'app di configurazione si apre e trova il servizio *Disattivato*, il banner offre "Riattiva" e lo riattiva subito, senza passare dalle Impostazioni. Mai in automatico, sempre con un tocco. Se il permesso non c'è, si torna al collegamento normale.
+- **Contro:** è un permesso potente (permette di cambiare qualsiasi impostazione "sicura"). L'app lo userebbe solo per aggiungere il proprio componente all'elenco, conservando gli altri servizi già attivi (es. `eu.toneiv.ubktouch`).
+- **Priorità:** Could (nuovo requisito C3), da fare in 1.D.7 solo se resta tempo.
+
+### Effetto sulla DoD D6
+D6 diceva "se HyperOS lo chiude, l'app lo rileva e avvisa". Precisata il 2026-12-07 (D-018): "l'app lo rileva **all'apertura** e guida alla riattivazione", perché un avviso spontaneo dopo un arresto forzato è impossibile senza root.
+
+### `<queries>` nel manifest
+Per verificare e aprire la pagina dell'Avvio automatico, il pacchetto di HyperOS va dichiarato come visibile all'app (visibilità dei pacchetti, Android 11+):
+```xml
+<queries>
+    <package android:name="com.miui.securitycenter" />
+</queries>
+```
+
+### Da verificare in 1.E.4
+| Prova | Attesa |
+|---|---|
+| Riavvio con Avvio automatico spento, poi acceso | Capire se l'Avvio automatico serve |
+| "Cancella tutto" nelle recenti con l'app di configurazione aperta | Il servizio resta attivo, oppure serve il blocco dell'app nelle recenti |
+| 24 h di uso con schermo spento a lungo (pulizia notturna di HyperOS) | Servizio ancora attivo al mattino; contatore dei collegamenti nella diagnostica |
+| "Forza arresto" dalle info app | Servizio disattivato → banner nell'app → riattivazione |
