@@ -1,6 +1,6 @@
 # Pixel Controls
 
-Google Pixel–style (Android 16) volume panel and control center for the **Xiaomi Pad 8 Pro** (HyperOS 3), no root required.
+Google Pixel–style (Android 17) volume panel and control center for the **Xiaomi Pad 8 Pro** (HyperOS 4, Android 17), no root required.
 
 ## How it works (in short)
 An AccessibilityService intercepts the volume keys and the swipe from the top edge, and shows its own panels in overlay windows. The original HyperOS panels stay in the system, covered by ours. System toggles (Wi-Fi, Bluetooth, airplane mode) go through Shizuku.

@@ -1,6 +1,6 @@
 # PLAN — Pixel Controls
 
-Pannello del volume e centro di controllo in stile Google Pixel (Android 16) per **Xiaomi Pad 8 Pro** (codename *piano*, HyperOS 3, Android 16), senza root.
+Pannello del volume e centro di controllo in stile Google Pixel (Android 17, D-011) per **Xiaomi Pad 8 Pro** (codename *piano*, HyperOS 4, Android 17 dal 2026-12, D-017), senza root.
 
 > **Piano di lavoro e checklist: è la fonte di verità sull'avanzamento.**
 > Stato corrente (prossimo passo, bloccanti, log delle sessioni) → `docs/STATE.md`
@@ -60,7 +60,7 @@ Un passo è `[x]` solo quando il suo **output** esiste (file nel Progetto/repo, 
 | R-5 | Shizuku senza root va riavviato dopo ogni riavvio del tablet → toggle non funzionanti finché non lo si riattiva | Medio | Spike 2.B.2 (verificare l'avvio automatico via debug wireless), fallback in 2.D.5 |
 | R-6 | Un aggiornamento di HyperOS cambia il comportamento di gesti/tasti | Medio | Test di regressione dopo ogni aggiornamento (checklist in TEST.md) |
 | R-7 | Android 17: con la "Protezione avanzata" attiva, le app che non sono strumenti di accessibilità perdono l'API di Accessibilità | Medio: il tablet è su Android 17 dal 2026-12 (la modalità è disattivata di default) | Non attivare la Protezione avanzata; avviso nell'app di configurazione (1.B.4) |
-| R-8 | Il popup compare in più di 150 ms dal tasto (DoD D5): nello spike, con la finestra creata a ogni comparsa, 168–198 ms | Medio | Vista creata una sola volta (1.B.5), misura in 1.D.3 |
+| R-8 | Il popup compare in ritardo. Misurato in 1.B.5: ~151 ms fissi del sistema prima di `onKeyEvent` (accettati, D-019); il nostro tratto 20–30 ms, tranne la prima comparsa dopo l'avvio (+~130 ms) | Basso | `ADD_REMOVE` con pre-riscaldamento (D-019), misura `service→draw` ≤ 50 ms in 1.D.3 |
 
 ---
 
@@ -120,7 +120,7 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
 - [x] **1.A.3** 🤝 Casi limite: schermo spento, chiamate/VoIP, cuffie Bluetooth, DND, app a schermo intero e giochi, rotazione, Focus Keyboard, secondo spazio, servizio chiuso da HyperOS
 - [x] **1.A.4** ⛔ 🤝 *Definition of Done* della Fase 1 (criteri misurabili di accettazione)
 
-### 1.B Ingegnerizzazione → `fase-1-volume/ENGINEERING.md`
+### 1.B Ingegnerizzazione → `fase-1-volume/ENGINEERING.md` (chiusa il 2026-12-13)
 - [x] **1.B.1** 🤖 Architettura: pacchetti, componenti (AccessibilityService, host overlay, stato audio come `StateFlow`, impostazioni con DataStore), tag di log `PixelControls` (approvata il 2026-12-06, D-016)
 - [x] **1.B.2** ⛔ 🤝 **Spike tecnico (R-2, R-3)**: app minima installata via adb che verifica su HyperOS:
   (a) il servizio di Accessibilità si può attivare senza il blocco "impostazioni con restrizioni";
@@ -135,7 +135,7 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
   **Esito (2026-12-06, su HyperOS 4 / Android 17):** superato. Tutti i punti OK tranne le ripetizioni del tasto tenuto premuto, che non arrivano (alternativa approvata: timer nostro). Rinviati a 1.E.3: Focus Keyboard e avviso di volume alto con le cuffie. SDK portati a 37 (D-017). Codice nel branch `spike/1.B.2`, non unito
 - [x] **1.B.3** 🤖 Manifest e permessi: XML del servizio (`canRequestFilterKeyEvents`, `flagRequestFilterKeyEvents`), accesso a Non disturbare (per suoneria/silenzioso), nessun permesso superfluo (approvato il 2026-12-06: due permessi concessi dall'utente, nessun accesso a Internet; batteria e notifiche rinviate a 1.B.4)
 - [x] **1.B.4** 🤖 Ciclo di vita e sopravvivenza su HyperOS (R-1): avvio automatico, batteria "Nessuna restrizione", rilevamento del servizio disattivato con avviso all'utente (approvato il 2026-12-07, D-018: il rischio vero è l'arresto forzato, che disattiva il servizio)
-- [ ] **1.B.5** 🤖 Nota tecnica: Compose in una finestra overlay ospitata da un Service (`LifecycleOwner` e `SavedStateRegistryOwner` del ViewTree da impostare a mano)
+- [x] **1.B.5** 🤖 Nota tecnica: Compose in una finestra overlay ospitata da un Service (`LifecycleOwner` e `SavedStateRegistryOwner` del ViewTree da impostare a mano) (approvata il 2026-12-13, D-019: misure di 4 strategie sul tablet, scelta `ADD_REMOVE` con pre-riscaldamento, D5 riformulata)
 
 ### 1.C Design → `fase-1-volume/DESIGN.md`
 - [ ] **1.C.1** 🤖 Specifiche visive: dimensioni in dp, raggi, colori (**Dynamic Color** come fonte primaria, M8; palette statica ricavata dal teal degli screenshot solo come fallback), tipografia, elevazione (**niente blur**, D-011); disposizione dei pulsanti in fondo al pannello completo (D-014)
@@ -147,7 +147,7 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
 ### 1.D Sviluppo (un commit per passo, Conventional Commits in inglese con trailer `Refs: 1.D.x`, D-007)
 - [ ] **1.D.1** 🤖 Struttura dei pacchetti, tema Compose, design token, logger
 - [ ] **1.D.2** ⛔ 🤖 AccessibilityService: intercettazione tasti volume + `AudioManager` (stream corretto: media, oppure chiamata se in chiamata)
-- [ ] **1.D.3** ⛔ 🤖 Host overlay per Compose (finestra `TYPE_ACCESSIBILITY_OVERLAY`)
+- [ ] **1.D.3** ⛔ 🤖 Host overlay per Compose (finestra `TYPE_ACCESSIBILITY_OVERLAY`), secondo ENGINEERING.md §1.B.5; verifiche: pre-riscaldamento, cambio di tema, `service→draw` ≤ 50 ms
 - [ ] **1.D.4** 🤖 Popup: slider dello stream attivo, pulsante modalità suoneria con espansione (solo suono/silenzioso, M4), icona "tune"/waveform (M7)
 - [ ] **1.D.5** 🤖 Pannello completo (M6): media, notifiche/suoneria, sveglia, più chiamata quando serve; pulsanti "impostazioni audio di sistema" e "Pixel Controls" + "Fine" (D-014)
 - [ ] **1.D.6** 🤖 Auto-chiusura (M5) e animazioni (niente feedback aptico: il tablet non vibra)

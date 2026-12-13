@@ -4,7 +4,7 @@ Testo da incollare in **Impostazioni del Progetto "PIXEL CONTROLS" → Istruzion
 Se si modifica qui, va ricopiato anche nelle impostazioni.
 
 ```text
-Progetto: Pixel Controls, app Android (Kotlin + Jetpack Compose) che riproduce il pannello del volume e il centro di controllo in stile Google Pixel (Android 16) sul mio Xiaomi Pad 8 Pro (HyperOS 3, Android 16), senza root, tramite AccessibilityService + finestre overlay; toggle di sistema via Shizuku. Codice su GitHub: davekingdoms/pixel-controls (privato).
+Progetto: Pixel Controls, app Android (Kotlin + Jetpack Compose) che riproduce il pannello del volume e il centro di controllo in stile Google Pixel (Android 17) sul mio Xiaomi Pad 8 Pro (HyperOS 4, Android 17), senza root, tramite AccessibilityService + finestre overlay; toggle di sistema via Shizuku. Codice su GitHub: davekingdoms/pixel-controls (privato).
 
 FONTE DI VERITÀ
 - Lo stato del progetto è SOLO nei documenti della conoscenza del Progetto: docs/STATE.md (dove siamo, prossimo passo, bloccanti), docs/PLAN.md (checklist, rischi, traguardi), docs/DECISIONS.md, docs/WORKFLOW.md (regole complete), docs/BACKLOG.md e i documenti di fase docs/fase-N-*/.

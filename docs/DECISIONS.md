@@ -135,3 +135,13 @@
 - **Alternative scartate:** notifica di avviso (non partirebbe nel caso che conta); lavoro periodico di controllo (cancellato anch'esso dall'arresto forzato); riattivazione automatica senza tocco (cambio silenzioso di un'impostazione di sicurezza).
 - **Motivo:** chiedere solo ciò che funziona davvero; il limite sull'avviso è di Android, non aggirabile senza root.
 - **Passo collegato:** 1.B.3, 1.B.4, 1.D.7, 1.E.4
+
+## D-019 — Popup Compose: finestra aggiunta e rimossa con pre-riscaldamento; D5 riformulata (2026-12-13)
+- **Contesto:** misure sul tablet (1.B.5, branch `spike/1.B.2`, commit `1dc0205`) di quattro strategie di comparsa del popup Compose. Tra il tasto e `onKeyEvent` passano sempre **151–155 ms**: un'attesa del sistema (probabilmente quella usata per le combinazioni di tasti, non verificato), uguale per volume su e giù e non riducibile dall'app. Dalla chiamata `show()` al primo disegno: `ADD_REMOVE` 12–17 ms (prima volta 144), `VISIBILITY` 10–22, `CONTENT` 20–33, `REBUILD` 33–39 (prima volta 114).
+- **Decisione:**
+  - una sola `ComposeView` per il popup, con `OverlayLifecycleOwner` (`LifecycleOwner` + `SavedStateRegistryOwner`) e `ViewCompositionStrategy.DisposeOnLifecycleDestroyed`; la finestra si aggiunge alla comparsa e si rimuove alla chiusura (**`ADD_REMOVE`**);
+  - **pre-riscaldamento** in `onServiceConnected` (aggancio invisibile e non toccabile fino al primo disegno), da verificare in 1.D.3; ripiego: finestra sempre agganciata (`VISIBILITY`);
+  - **D5 riformulata:** `onKeyEvent` → primo disegno (`service→draw`) ≤ 50 ms, anche alla prima comparsa; il tempo totale tasto → disegno si registra come riferimento (atteso 165–185 ms). R-8 abbassato a Basso.
+- **Alternative scartate:** `VISIBILITY` (stessa velocità, ma una finestra nostra resta agganciata per ore anche a popup chiuso); `CONTENT` (più lenta, stessi difetti); `REBUILD` (più lenta, prima comparsa molto lenta); mantenere D5 a 150 ms dal tasto (irraggiungibile: il sistema ne consuma da solo 151); disattivare le combinazioni di tasti di HyperOS (riguarderebbe solo volume giù, toglierebbe lo screenshot con i tasti e non è detto che basti).
+- **Motivo:** a popup chiuso nessuna finestra nostra sullo schermo, con la stessa velocità della strategia più rapida; la soglia di D5 deve misurare la parte che dipende dall'app.
+- **Passo collegato:** 1.A.4 (D5), 1.B.5, 1.D.3, 1.D.6

@@ -1,6 +1,6 @@
 # Istruzioni per Claude (Claude Code)
 
-Progetto **Pixel Controls**: app Android (Kotlin + Jetpack Compose) che riproduce il pannello del volume e il centro di controllo in stile Google Pixel (Android 16) su Xiaomi Pad 8 Pro (HyperOS 3, Android 16), senza root, tramite AccessibilityService + overlay; toggle di sistema via Shizuku.
+Progetto **Pixel Controls**: app Android (Kotlin + Jetpack Compose) che riproduce il pannello del volume e il centro di controllo in stile Google Pixel (Android 17) su Xiaomi Pad 8 Pro (HyperOS 4, Android 17), senza root, tramite AccessibilityService + overlay; toggle di sistema via Shizuku.
 
 ## Fonte di verità
 - I documenti originali sono nel **Progetto Claude "PIXEL CONTROLS"**; `docs/` in questo repo è una copia sincronizzata ai checkpoint.

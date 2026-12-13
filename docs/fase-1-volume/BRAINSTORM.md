@@ -167,7 +167,7 @@ _Approvata da Alessandro il 2026-11-12._ Si verifica al passo 1.E.7 prima del ta
 | D2 | Spike 1.B.2 (a)–(e) superato, oppure alternativa documentata in ENGINEERING.md per ogni punto fallito | Esito in ENGINEERING.md |
 | D3 | Casi limite di 1.A.3 testati (escluso il 4, non gestito) | Righe in `TEST.md` tutte OK |
 | D4 | Con il servizio attivo il pannello HyperOS non compare mai | 24 h di uso normale, 0 comparse |
-| D5 | Il popup compare senza ritardi percepibili | Giudizio di Alessandro + logcat: pressione del tasto → primo disegno del popup ≤ 150 ms |
+| D5 | Il popup compare senza ritardi percepibili | Giudizio di Alessandro + logcat: `onKeyEvent` → primo disegno del popup (`service→draw`) ≤ 50 ms, anche alla prima comparsa dopo l'avvio del servizio; tasto → disegno totale registrato come riferimento, atteso 165–185 ms (riformulato il 2026-12-13, D-019: il sistema trattiene i tasti ~151 ms prima di consegnarli al servizio) |
 | D6 | Dopo un riavvio il servizio torna attivo senza interventi; se HyperOS lo chiude, l'app lo rileva **all'apertura** e guida alla riattivazione (R-1; precisato il 2026-12-07, D-018) | Test 1.E.4 |
 | D7 | Consumo di batteria trascurabile | < 2% nelle statistiche batteria di HyperOS in 24 h |
 | D8 | Aspetto approvato nel confronto con gli screenshot del Pixel: popup, selettore suoneria, pannello completo; scuro e chiaro; verticale e orizzontale. App di configurazione approvata nel confronto con le Impostazioni del Pixel (D-013) | Approvazione di Alessandro |
