@@ -11,8 +11,8 @@ android {
 
     defaultConfig {
         applicationId = "io.github.davekingdoms.pixelcontrols"
-        minSdk = 36
-        targetSdk = 36
+        minSdk = 37
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 

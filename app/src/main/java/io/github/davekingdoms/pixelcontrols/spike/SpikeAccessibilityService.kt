@@ -53,6 +53,36 @@ class SpikeAccessibilityService : AccessibilityService() {
     private var panel: View? = null
     private var pendingKeyTime = 0L
 
+    // Spike 1.B.5: Compose popup; null strategy = legacy View panel from 1.B.2.
+    private lateinit var composeOverlay: SpikeComposeOverlay
+    private var useCompose = true
+    private var timeoutMs = PANEL_TIMEOUT_MS
+    private val composeHideRunnable = Runnable {
+        composeOverlay.hide()
+        afterHide()
+    }
+
+    // Cycle mode: after `cycleSize` fresh shows, switch to the next strategy.
+    private var cycleSize = 0
+    private var showsInRound = 0
+    private var currentStrategy = "ADD_REMOVE"
+
+    // adb shell am broadcast -a <SPIKE_CONFIG> --es strategy ADD_REMOVE --el timeout 1500
+    private val configReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            intent.getStringExtra("strategy")?.let { applyStrategy(it) }
+            if (intent.hasExtra("cycle")) {
+                cycleSize = intent.getIntExtra("cycle", 0)
+                showsInRound = 0
+                Log.i(TAG, "[1.B.5] cycle=$cycleSize shows per strategy, order=$CYCLE_ORDER")
+            }
+            if (intent.hasExtra("timeout")) {
+                timeoutMs = intent.getLongExtra("timeout", PANEL_TIMEOUT_MS)
+                Log.i(TAG, "[1.B.5] timeout=$timeoutMs ms")
+            }
+        }
+    }
+
     // Hidden (@hide) broadcast sent by AudioService on every volume change.
     private val volumeChangedReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -60,6 +90,33 @@ class SpikeAccessibilityService : AccessibilityService() {
             val value = intent.getIntExtra(EXTRA_VOLUME_VALUE, -1)
             val previous = intent.getIntExtra(EXTRA_PREV_VOLUME_VALUE, -1)
             Log.d(TAG, "(h) VOLUME_CHANGED stream=${streamName(stream)} $previous -> $value")
+        }
+    }
+
+    private fun applyStrategy(name: String) {
+        handler.removeCallbacks(composeHideRunnable)
+        if (useCompose) composeOverlay.hide() else hidePanel()
+        currentStrategy = name
+        showsInRound = 0
+        if (name == "VIEWS") {
+            useCompose = false
+            composeOverlay.destroy()
+            composeOverlay = SpikeComposeOverlay(this, windowManager)
+            Log.i(TAG, "[1.B.5] strategy=VIEWS (legacy panel)")
+        } else {
+            useCompose = true
+            composeOverlay.setStrategy(SpikeComposeOverlay.Strategy.valueOf(name))
+        }
+    }
+
+    private fun afterHide() {
+        if (cycleSize <= 0 || showsInRound < cycleSize) return
+        val next = CYCLE_ORDER.indexOf(currentStrategy) + 1
+        if (next >= CYCLE_ORDER.size) {
+            cycleSize = 0
+            Log.i(TAG, "[1.B.5] cycle finished")
+        } else {
+            applyStrategy(CYCLE_ORDER[next])
         }
     }
 
@@ -71,6 +128,9 @@ class SpikeAccessibilityService : AccessibilityService() {
         windowManager = getSystemService(WindowManager::class.java)
 
         Log.i(TAG, "(a) service connected")
+        composeOverlay = SpikeComposeOverlay(this, windowManager)
+        composeOverlay.prepare()
+        registerReceiver(configReceiver, IntentFilter(SPIKE_CONFIG_ACTION), RECEIVER_EXPORTED)
         logStreamRanges()
         Log.i(TAG, "audio mode=${audioManager.mode} ringerMode=${audioManager.ringerMode}")
 
@@ -89,6 +149,7 @@ class SpikeAccessibilityService : AccessibilityService() {
             else -> return false
         }
 
+        val receivedAt = SystemClock.uptimeMillis()
         val interactive = powerManager.isInteractive
         val rotation = displayManager.getDisplay(Display.DEFAULT_DISPLAY)?.rotation ?: -1
         val deviceName = InputDevice.getDevice(event.deviceId)?.name ?: "unknown"
@@ -110,8 +171,21 @@ class SpikeAccessibilityService : AccessibilityService() {
             // flags = 0: no FLAG_SHOW_UI, so the system should not draw its panel.
             audioManager.adjustStreamVolume(stream, direction, 0)
             val after = audioManager.getStreamVolume(stream)
-            Log.d(TAG, "(d) ${streamName(stream)} $before -> $after")
-            showPanel(event.eventTime)
+            Log.d(
+                TAG,
+                "(d) ${streamName(stream)} $before -> $after " +
+                    "(key->service ${receivedAt - event.eventTime} ms, " +
+                    "adjust ${SystemClock.uptimeMillis() - receivedAt} ms)",
+            )
+            val fresh = if (useCompose) !composeOverlay.isShown else panel == null
+            if (fresh) showsInRound++
+            if (useCompose) {
+                composeOverlay.show(event.eventTime, after)
+                handler.removeCallbacks(composeHideRunnable)
+                handler.postDelayed(composeHideRunnable, timeoutMs)
+            } else {
+                showPanel(event.eventTime)
+            }
         }
 
         // Consume both DOWN and UP, or neither: never leave the system an UP without a DOWN.
@@ -131,13 +205,15 @@ class SpikeAccessibilityService : AccessibilityService() {
             panel = view
         }
         handler.removeCallbacks(hideRunnable)
-        handler.postDelayed(hideRunnable, PANEL_TIMEOUT_MS)
+        handler.postDelayed(hideRunnable, timeoutMs)
     }
 
     private fun hidePanel() {
         handler.removeCallbacks(hideRunnable)
+        val wasShown = panel != null
         panel?.let { runCatching { windowManager.removeView(it) } }
         panel = null
+        if (wasShown && !useCompose) handler.post { afterHide() }
     }
 
     private fun buildPanel(): View {
@@ -209,6 +285,9 @@ class SpikeAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         hidePanel()
+        handler.removeCallbacks(composeHideRunnable)
+        if (::composeOverlay.isInitialized) composeOverlay.destroy()
+        runCatching { unregisterReceiver(configReceiver) }
         runCatching { unregisterReceiver(volumeChangedReceiver) }
         Log.i(TAG, "service destroyed")
         super.onDestroy()
@@ -247,6 +326,8 @@ class SpikeAccessibilityService : AccessibilityService() {
     private companion object {
         const val TAG = "PixelControls"
         const val PANEL_TIMEOUT_MS = 5_000L
+        val CYCLE_ORDER = listOf("VIEWS", "REBUILD", "ADD_REMOVE", "VISIBILITY", "CONTENT")
+        const val SPIKE_CONFIG_ACTION = "io.github.davekingdoms.pixelcontrols.SPIKE_CONFIG"
 
         // Not part of the public SDK: names copied from AOSP AudioManager.
         const val VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION"
