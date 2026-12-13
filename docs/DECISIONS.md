@@ -39,7 +39,7 @@
 - **Decisione:** i documenti di progetto vivono nella conoscenza del Progetto Claude "PIXEL CONTROLS" (originale) e sono copiati in `docs/` nel repo a ogni checkpoint. Il codice vive nel repo GitHub.
 - **Alternative scartate:** solo repo (ogni nuova chat dovrebbe collegarlo per leggere lo stato); solo Progetto (il codice ha bisogno di versionamento).
 - **Motivo:** ogni chat del Progetto vede i documenti in automatico; il codice resta versionato.
-- **Regola di conflitto:** per i documenti vale il Progetto, per il codice vale il repo.
+- **Regola di conflitto:** per i documenti vale il Progetto, per il codice vale il repo. *(Superata da D-020 il 2026-12-13: vale il repo per entrambi.)*
 - **Passo collegato:** 0.A.2, 0.B
 
 ## D-006 — Il repository lo crea Alessandro (2026-11-11)
@@ -145,3 +145,11 @@
 - **Alternative scartate:** `VISIBILITY` (stessa velocità, ma una finestra nostra resta agganciata per ore anche a popup chiuso); `CONTENT` (più lenta, stessi difetti); `REBUILD` (più lenta, prima comparsa molto lenta); mantenere D5 a 150 ms dal tasto (irraggiungibile: il sistema ne consuma da solo 151); disattivare le combinazioni di tasti di HyperOS (riguarderebbe solo volume giù, toglierebbe lo screenshot con i tasti e non è detto che basti).
 - **Motivo:** a popup chiuso nessuna finestra nostra sullo schermo, con la stessa velocità della strategia più rapida; la soglia di D5 deve misurare la parte che dipende dall'app.
 - **Passo collegato:** 1.A.4 (D5), 1.B.5, 1.D.3, 1.D.6
+
+## D-020 — Documenti: originale nel repo, conoscenza del Progetto sincronizzata da GitHub (2026-12-13)
+- **Contesto:** a ogni checkpoint Alessandro doveva sostituire a mano i file nella conoscenza del Progetto: nessuna sessione (né Claude Code né la chat del Progetto) ha uno strumento per scriverci.
+- **Decisione:** la conoscenza del Progetto si collega al repo con l'integrazione GitHub di claude.ai (`docs/` senza `riferimenti/`, più `README.md` e `CLAUDE.md`). L'originale dei documenti diventa `docs/` nel repo; al checkpoint si fa commit + push e Alessandro preme **Sincronizza**. Le istruzioni del Progetto restano manuali (si ricopiano da `docs/ISTRUZIONI_PROGETTO.md` solo quando cambiano). Modifica la regola di conflitto di D-005.
+- **Alternative scartate:** continuare a sostituire i file a mano (lavoro ripetitivo e rischio di copie disallineate).
+- **Motivo:** un'unica copia da modificare, versionata con la cronologia di Git.
+- **Da confermare:** che l'integrazione GitHub sia disponibile nel Progetto e offra la sincronizzazione; se non c'è, si torna alla sostituzione manuale (WORKFLOW §5 da ripristinare).
+- **Passo collegato:** 0.B, checkpoint

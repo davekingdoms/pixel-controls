@@ -4,7 +4,7 @@ Valgono per **ogni** sessione: chat nel Progetto Claude "PIXEL CONTROLS" oppure 
 
 ## 1. Fonte di verità
 - Lo stato del progetto vive **solo nei documenti**, mai nella memoria della chat.
-- I documenti originali sono nella **conoscenza del Progetto Claude**; il repo GitHub ne contiene una copia in `docs/`. Per i documenti vale il Progetto, per il codice vale il repo.
+- I documenti originali sono in **`docs/` nel repo GitHub**; la conoscenza del Progetto Claude ne è una copia **sincronizzata da GitHub** (D-020). Vale il repo, per i documenti e per il codice. Se la copia del Progetto è più vecchia del repo, si sincronizza prima di iniziare.
 - Ordine di lettura a inizio sessione:
   1. `docs/STATE.md` — dove siamo, prossimo passo, bloccanti
   2. `docs/PLAN.md` — checklist completa, rischi, traguardi
@@ -45,11 +45,11 @@ Un checkpoint consiste in:
 1. aggiornare `PLAN.md` (stato dei passi)
 2. aggiornare `STATE.md` (prossimo passo, bloccanti, voce nel log sessioni, file modificati, note per la prossima sessione)
 3. aggiornare `DECISIONS.md` / `BACKLOG.md` e i documenti di fase, se serve
-4. **salvare**, in quest'ordine di preferenza:
-   - nel Progetto Claude, se Claude ha lo strumento per scrivere i documenti del Progetto;
-   - altrimenti Claude fornisce i **file completi aggiornati** e Alessandro li sostituisce nella conoscenza del Progetto;
-   - in più, se il repo è collegato alla sessione: commit + push degli stessi file in `docs/` (es. `docs: checkpoint 0.C` + `Refs: 0.C`).
-5. dire esplicitamente cosa è stato salvato e dove.
+4. **salvare nel repo** (D-020):
+   - se la sessione può scrivere sul repo (Claude Code sul PC, oppure chat del Progetto con il repo collegato in scrittura): commit + push dei file in `docs/` (es. `docs: checkpoint 0.C` + `Refs: 0.C`);
+   - altrimenti Claude fornisce i **file completi aggiornati** e Alessandro li copia in `docs/` e fa commit + push;
+5. ricordare ad Alessandro di premere **Sincronizza** nella conoscenza del Progetto, così le prossime chat vedono i file nuovi. Se è cambiato `docs/ISTRUZIONI_PROGETTO.md`, va ricopiato anche nelle istruzioni del Progetto (quelle non si sincronizzano);
+6. dire esplicitamente cosa è stato salvato e dove.
 
 Quando fare un checkpoint:
 - alla fine di ogni **sottofase** (1.A, 1.B…)
