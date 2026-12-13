@@ -1,6 +1,6 @@
 # ENGINEERING — Fase 1: pannello del volume
 
-> Sottofase 1.B. Creato il 2026-11-15. Stato: **1.B.1 approvato** il 2026-12-06 (D-016); **1.B.2 spike superato** il 2026-12-06 (esito in fondo al documento, D-017). **1.B.3 approvato** il 2026-12-06 (manifest e permessi); **1.B.4 approvato** il 2026-12-07 (D-018). Prossimo: 1.B.5.
+> Sottofase 1.B. Creato il 2026-11-15. Stato: **1.B.1 approvato** il 2026-12-06 (D-016); **1.B.2 spike superato** il 2026-12-06 (esito in fondo al documento, D-017). **1.B.3 approvato** il 2026-12-06 (manifest e permessi); **1.B.4 approvato** il 2026-12-07 (D-018). **1.B.5 approvato** il 2026-12-13 (D-019). **Sottofase 1.B chiusa.**
 > Requisiti di riferimento: `BRAINSTORM.md` (M1–M9, S1–S4, casi limite 1–13, DoD D1–D10).
 
 ---
@@ -109,7 +109,7 @@ Scelta: 1 + 2, con 3 come ripiego attivato solo se lo spike boccia la 1. **Spike
 - Le finestre sono `TYPE_ACCESSIBILITY_OVERLAY`, create con il `WindowManager` del servizio. Non serve il permesso `SYSTEM_ALERT_WINDOW` ("mostra sopra altre app").
 - **Popup:** finestra `WRAP_CONTENT` sul bordo destro, `FLAG_NOT_FOCUSABLE` (non ruba il focus a giochi e app a schermo intero: caso 7), `FLAG_NOT_TOUCH_MODAL` + `FLAG_WATCH_OUTSIDE_TOUCH` (un tocco fuori arriva all'app sotto e a noi arriva solo `ACTION_OUTSIDE` per chiudere: caso 10).
 - **Pannello completo:** seconda finestra a tutto schermo con lo sfondo scurito; il tocco sullo sfondo chiude il pannello e non passa all'app sotto, come sul Pixel.
-- **Velocità di comparsa (D5):** la `ComposeView` del popup si crea una sola volta, in `onServiceConnected`, e poi si mostra e nasconde, invece di ricrearla a ogni tasto. La strategia esatta (finestra sempre agganciata e resa non toccabile, oppure aggiunta e rimossa) si decide in 1.B.5 e si misura in 1.D.3.
+- **Velocità di comparsa (D5):** la `ComposeView` del popup si crea una sola volta, in `onServiceConnected`; la finestra si aggiunge e si rimuove a ogni comparsa, con la composizione conservata e un pre-riscaldamento all'avvio (1.B.5).
 
 ### `OverlayController`: stati e auto-chiusura
 ```text
@@ -140,7 +140,7 @@ DataStore Preferences, chiavi iniziali (S4):
 ### Log
 - `object Logger` con tag unico `PixelControls`; filtro: `adb logcat -s PixelControls:* AndroidRuntime:E` (WORKFLOW §4).
 - Nella build debug si logga tutto; nella release solo `w`/`e`.
-- Log obbligatori: tasto ricevuto (codice, azione, `repeatCount`, consumato sì/no), stream scelto, volume prima/dopo, transizioni dell'`OverlayController`, `key→draw` in ms.
+- Log obbligatori: tasto ricevuto (codice, azione, `repeatCount`, consumato sì/no), stream scelto, volume prima/dopo, transizioni dell'`OverlayController`, `key→service` e `service→draw` in ms (1.B.5).
 
 ### Dipendenze da aggiungere (in 1.D.1)
 | Libreria | Perché |
@@ -163,7 +163,7 @@ Il template fissa `lifecycle-runtime-ktx` 2.6.1 e `activity-compose` 1.8.0, vers
 | ~~Ripetizioni del tasto tenuto premuto~~ | Verificato nello spike (e): non arrivano → timer nostro |
 | `adjustStreamVolume` con `flags = 0` e cuffie collegate: compare comunque l'avviso di volume alto (EU/limite di esposizione)? | Rinviato a 1.E.3 (non provato nello spike) |
 | Tasti volume della Focus Keyboard (caso 11) | Rinviato a 1.E.3 (tastiera non disponibile durante lo spike) |
-| Tempo tasto → primo disegno ≤ 150 ms (D5) con la finestra già creata | 1.B.5 (strategia) e 1.D.3 (misura) |
+| ~~Tempo tasto → primo disegno ≤ 150 ms (D5)~~ | Misurato in 1.B.5: il sistema impiega da solo ~151 ms prima di `onKeyEvent`; D5 riformulata (D-019) |
 | `AudioPlaybackCallback` segnala davvero la riproduzione di altre app su HyperOS (M7) | 1.D.4 (non bloccante: in alternativa `isMusicActive()`) |
 
 ---
@@ -198,7 +198,7 @@ Il template fissa `lifecycle-runtime-ktx` 2.6.1 e `activity-compose` 1.8.0, vers
 | Notifiche (`STREAM_NOTIFICATION`) | 0 | 16 | |
 | Sveglia (`STREAM_ALARM`) | 1 | 15 | |
 
-**Tempo tasto → primo disegno (anteprima di D5):** **168–198 ms**, sopra la soglia di 150 ms. Lo spike però crea la vista e aggiunge la finestra a ogni comparsa, cioè il caso peggiore che l'architettura evita (vista creata una volta, poi solo mostrata/nascosta). La strategia si sceglie in 1.B.5 e si misura in 1.D.3; registrato come rischio R-8.
+**Tempo tasto → primo disegno (anteprima di D5):** **168–198 ms**, sopra la soglia di 150 ms. Lo spike però crea la vista e aggiunge la finestra a ogni comparsa, cioè il caso peggiore che l'architettura evita (vista creata una volta, poi solo mostrata/nascosta). La strategia si sceglie in 1.B.5 e si misura in 1.D.3; registrato come rischio R-8. **Aggiornamento 1.B.5:** di questi, ~151 ms passano prima che l'evento arrivi al servizio.
 
 **Altre osservazioni**
 - Sul tablet è attivo anche un altro servizio di Accessibilità, `eu.toneiv.ubktouch`. Durante lo spike non ha interferito; se in futuro i tasti non arrivano, è il primo sospettato.
@@ -378,3 +378,70 @@ Per verificare e aprire la pagina dell'Avvio automatico, il pacchetto di HyperOS
 | "Cancella tutto" nelle recenti con l'app di configurazione aperta | Il servizio resta attivo, oppure serve il blocco dell'app nelle recenti |
 | 24 h di uso con schermo spento a lungo (pulizia notturna di HyperOS) | Servizio ancora attivo al mattino; contatore dei collegamenti nella diagnostica |
 | "Forza arresto" dalle info app | Servizio disattivato → banner nell'app → riattivazione |
+
+---
+
+## 1.B.5 Compose nella finestra overlay
+
+### Il problema
+In un'Activity, `setContent { }` funziona e basta, perché l'Activity mette nell'albero delle View tre "proprietari" che Compose cerca risalendo dalla `ComposeView`:
+- **`LifecycleOwner`**: dice a Compose quando l'interfaccia è attiva. Senza questo, la composizione non parte e si ottiene l'eccezione *ViewTreeLifecycleOwner not found*;
+- **`SavedStateRegistryOwner`**: serve a `rememberSaveable`. Anche questo è obbligatorio, perché `ComposeView` lo cerca all'aggancio;
+- `ViewModelStoreOwner`: serve solo a `viewModel()`. Nel popup non lo usiamo, perché lo stato arriva da `AudioRepository` (D-016).
+
+Un `AccessibilityService` non è un'Activity e non fornisce nessuno dei tre: bisogna crearli a mano.
+
+### `OverlayLifecycleOwner` (pacchetto `overlay`)
+Un'unica classe che implementa `SavedStateRegistryOwner` (che a sua volta estende `LifecycleOwner`), condivisa dalle due finestre:
+- contiene un `LifecycleRegistry` e un `SavedStateRegistryController`. Nello stato `INITIALIZED` chiama `performAttach()` e `performRestore(null)`: non c'è uno stato da ripristinare, perché il servizio non viene mai ricreato come un'Activity;
+- in `onServiceConnected` passa a **`RESUMED`** e ci resta finché il servizio è collegato: il popup nascosto non tiene lavoro in corso, quindi non serve scendere a `STARTED`/`CREATED` quando si nasconde;
+- in `onUnbind`/`onDestroy` passa a **`DESTROYED`**, dopo aver rimosso le finestre;
+- su ogni `ComposeView`, prima del primo `addView`: `setViewTreeLifecycleOwner(owner)` e `setViewTreeSavedStateRegistryOwner(owner)`.
+
+**Strategia di composizione.** Di default una `ComposeView` distrugge la composizione quando viene staccata dalla finestra. Noi invece stacchiamo il popup a ogni chiusura (vedi la scelta qui sotto), quindi impostiamo `ViewCompositionStrategy.DisposeOnLifecycleDestroyed(owner.lifecycle)`: la composizione sopravvive al `removeView` e si distrugge solo con il servizio.
+
+**Tema.** `MaterialTheme` con `dynamicLightColorScheme`/`dynamicDarkColorScheme(context)` (M8), con il contesto del servizio. Che il cambio chiaro/scuro arrivi al popup con le risorse del servizio aggiornate da `onConfigurationChanged` **non è verificato** → 1.D.3.
+
+### Misure sul tablet (2026-12-13, HyperOS 4, branch `spike/1.B.2`, commit `1dc0205`)
+Lo spike è stato esteso con un popup Compose (scheda Material 3 con slider, Dynamic Color) e quattro strategie di comparsa, che il servizio cicla da solo ogni 8 pressioni. Le misure vengono da tasti fisici, perché i tasti iniettati con `adb shell input keyevent` **non passano** dal filtro di Accessibilità. Tempi in ms, da `SystemClock.uptimeMillis()` e `KeyEvent.eventTime`; primo disegno = primo `OnDrawListener` dopo `show()`.
+
+| Strategia | Cosa fa | show → disegno | tasto → disegno |
+|---|---|---|---|
+| `VIEWS` | Pannello a View classiche di 1.B.2, finestra aggiunta a ogni comparsa | — | 169–209 |
+| `REBUILD` | `ComposeView` nuova e `addView` a ogni comparsa | 33–39 (prima volta **114**) | 191–213 (prima **272**) |
+| `ADD_REMOVE` | Una sola `ComposeView`, composizione conservata; `addView`/`removeView` | **12–17** (prima volta **144**) | 170–180 (prima **301**) |
+| `VISIBILITY` | Finestra sempre agganciata; vista `VISIBLE`/`GONE` + `FLAG_NOT_TOUCHABLE` | **10–22** | 168–182 |
+| `CONTENT` | Finestra sempre agganciata e visibile; Compose emette il contenuto o niente | 20–33 | 178–197 |
+
+Altri tempi, uguali per tutte le strategie:
+- **tasto → `onKeyEvent`: 151–155 ms, sempre**, sia volume su sia volume giù (88 pressioni);
+- `adjustStreamVolume` + rilettura: 2–26 ms, tipicamente 5–10;
+- `addView`: 4–10 ms; creazione della `ComposeView`: ≤ 1 ms (il lavoro vero avviene alla prima composizione, dopo l'aggancio).
+
+### Da dove vengono i 151 ms
+Il ritardo è troppo costante per essere lavoro: è un'**attesa** del sistema, prima che l'evento arrivi al nostro servizio. L'ipotesi più probabile è che il sistema, prima di passare l'evento ai servizi di Accessibilità, applichi lo stesso ritardo che usa per riconoscere le **combinazioni di tasti**. In AOSP è `COMBINE_KEY_DELAY_MILLIS` = 150 ms, applicato da `KeyboardInterceptor` tramite `interceptKeyBeforeDispatching`. Su questo tablet il `dumpsys window policy` mostra le combinazioni accensione + volume giù (screenshot) e i tasti volume con le regole "SingleKey" di HyperOS. Il meccanismo esatto **non è verificato**, ma la conseguenza sì: è un costo fisso che il nostro codice non può ridurre. Probabilmente vale anche per il pannello di HyperOS, ma non lo sappiamo: quel pannello viene avvisato da un'altra strada (`AudioService`) che forse non subisce l'attesa.
+
+Non si prova a toglierlo cambiando le combinazioni di HyperOS: riguarderebbe solo volume giù (volume su ha lo stesso ritardo), significherebbe perdere lo screenshot con i tasti e non è detto che basti.
+
+### Scelta: `ADD_REMOVE` con pre-riscaldamento
+- **Popup:** una sola `ComposeView`, creata in `onServiceConnected`; `addView` alla comparsa e `removeView` alla chiusura, con la composizione conservata.
+- **Pre-riscaldamento:** in `onServiceConnected` il popup viene agganciato una volta in modo invisibile (`LayoutParams.alpha = 0f`, `FLAG_NOT_TOUCHABLE`). Al primo disegno viene staccato. Così il costo della prima composizione (~130 ms in più) si paga all'avvio del servizio e non alla prima pressione. **Non verificato** → 1.D.3.
+- **Perché non `VISIBILITY`**, che è altrettanto veloce: la finestra resterebbe agganciata sempre, anche nascosta, per ore. È un oggetto in più nel `WindowManager` di cui tenere conto in rotazione, cambio di tema, schermo di blocco e modalità a schermo intero. Ogni chiusura richiederebbe comunque un `updateViewLayout` per i flag. Con `ADD_REMOVE`, a popup chiuso non esiste nessuna nostra finestra: non può intercettare tocchi né interferire con altre app. `VISIBILITY` resta il **ripiego** se il pre-riscaldamento non funziona.
+- **Perché non `CONTENT`:** è più lenta (la finestra deve ridimensionarsi a ogni comparsa) e ha gli stessi difetti di `VISIBILITY`.
+- **Animazioni** (1.C.2): l'entrata parte dopo `addView` (`AnimatedVisibility` con `MutableTransitionState` che parte da `false`). All'uscita l'`OverlayController` aspetta la fine dell'animazione (`transitionState.isIdle`) prima di chiamare `removeView`. La D5 misura il **primo disegno**, cioè il primo fotogramma dell'animazione.
+- **Pannello completo:** seconda `ComposeView` con lo stesso proprietario e la stessa strategia, ma senza pre-riscaldamento, perché si apre con un tocco e non con un tasto. Se in 1.D.5 l'apertura risulta lenta, si aggiunge.
+- **Misura permanente:** in 1.D.3 il log `key→draw` diventa due righe: `key→service` (attesa del sistema) e `service→draw` (il nostro tratto). Il `OnDrawListener` va **registrato di nuovo prima di ogni `addView`**: dopo uno stacco e un riaggancio, un listener aggiunto in precedenza resta sull'osservatore della vecchia finestra e non scatta più (errore trovato durante le misure).
+
+### Effetto su D5 e R-8 (approvato il 2026-12-13, D-019)
+- **D5** oggi dice "pressione del tasto → primo disegno ≤ 150 ms". Non è raggiungibile con nessuna strategia, perché il sistema da solo ne usa 151. Nuova formulazione: **"il nostro tratto, da `onKeyEvent` al primo disegno, ≤ 50 ms (logcat `service→draw`); tasto → disegno totale registrato come riferimento (atteso 165–185 ms)"**. Oggi il nostro tratto misura circa 20–30 ms (lettura del volume + show → disegno), quindi resta un margine per il popup vero, che è più complesso di quello dello spike.
+- **R-8** si ridimensiona: il rischio non è più la strategia di comparsa ma (a) l'attesa del sistema, accettata, e (b) il primo popup dopo l'avvio del servizio, coperto dal pre-riscaldamento e verificato in 1.D.3.
+
+### Altre osservazioni
+- Dopo `adb install -r` dell'app di spike il sistema ha ricollegato da solo il servizio in pochi secondi (processo avviato con motivo `bound-service`): un aggiornamento dell'app non disattiva l'Accessibilità, a differenza dell'arresto forzato (1.B.4).
+
+### Da verificare in 1.D.3
+| Punto | Attesa |
+|---|---|
+| Pre-riscaldamento con `alpha = 0f` | Primo popup dopo l'avvio con `service→draw` come i successivi (~15–30 ms) |
+| Cambio chiaro/scuro a popup nascosto | Il popup successivo usa il tema nuovo |
+| `service→draw` del popup vero (con animazione) | ≤ 50 ms |
