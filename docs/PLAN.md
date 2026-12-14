@@ -138,7 +138,7 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
 - [x] **1.B.5** 🤖 Nota tecnica: Compose in una finestra overlay ospitata da un Service (`LifecycleOwner` e `SavedStateRegistryOwner` del ViewTree da impostare a mano) (approvata il 2026-12-13, D-019: misure di 4 strategie sul tablet, scelta `ADD_REMOVE` con pre-riscaldamento, D5 riformulata)
 
 ### 1.C Design → `fase-1-volume/DESIGN.md`
-- [ ] **1.C.1** 🤖 Specifiche visive: dimensioni in dp, raggi, colori (**Dynamic Color** come fonte primaria, M8; palette statica ricavata dal teal degli screenshot solo come fallback), tipografia, elevazione (**niente blur**, D-011); disposizione dei pulsanti in fondo al pannello completo (D-014)
+- [x] **1.C.1** 🤖 Specifiche visive: dimensioni in dp, raggi, colori (**Dynamic Color** come fonte primaria, M8; palette statica ricavata dal teal degli screenshot solo come fallback), tipografia, elevazione (**niente blur**, D-011); disposizione dei pulsanti in fondo al pannello completo (D-014)
 - [ ] **1.C.2** 🤖 Mockup: collassato, espanso, chiaro/scuro, verticale/orizzontale
 - [ ] **1.C.3** 🤖 Movimento: comparsa, trascinamento del cursore, espansione, auto-chiusura (tempi e curve)
 - [ ] **1.C.3b** 🤖 App di configurazione (M9, D-013) in stile Impostazioni Pixel: onboarding dei permessi, stato del servizio, impostazioni (mockup chiaro/scuro)

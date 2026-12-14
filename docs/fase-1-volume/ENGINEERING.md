@@ -135,7 +135,7 @@ DataStore Preferences, chiavi iniziali (S4):
 | Chiave | Tipo | Default | Note |
 |---|---|---|---|
 | `auto_dismiss_ms` | Int | 3000 | Da confermare in 1.C.3 |
-| `popup_vertical_bias` | Float | da 1.C.1 | Posizione verticale del popup sul bordo destro |
+| `popup_vertical_bias` | Float | 0,5 (DESIGN.md 1.C.1) | Posizione verticale del popup sul bordo destro |
 
 ### Log
 - `object Logger` con tag unico `PixelControls`; filtro: `adb logcat -s PixelControls:* AndroidRuntime:E` (WORKFLOW §4).
