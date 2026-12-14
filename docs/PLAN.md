@@ -12,12 +12,12 @@ Pannello del volume e centro di controllo in stile Google Pixel (Android 17, D-0
 
 | Cosa | Dove | Ruolo |
 |---|---|---|
-| Documenti di progetto (`docs/*.md`) | **Progetto Claude "PIXEL CONTROLS"** → Conoscenza del progetto | **Originale.** Ogni chat del Progetto li legge in automatico |
-| Codice + copia dei documenti | GitHub `davekingdoms/pixel-controls` (privato) | Originale per il codice; i documenti in `docs/` sono una copia sincronizzata ai checkpoint |
+| Codice + documenti di progetto (`docs/*.md`) | GitHub `davekingdoms/pixel-controls` (privato), collegato al Progetto | **Originale** per codice e documenti (D-020). I thread del Progetto leggono `docs/` dal repo |
+| Copia dei documenti | Progetto Claude "PIXEL CONTROLS" → conoscenza (`knowledge/`) | Copia ricopiata a ogni checkpoint da chi fa commit + push (WORKFLOW §5) |
 | Istruzioni permanenti per Claude | Impostazioni del Progetto → Istruzioni (testo in `docs/ISTRUZIONI_PROGETTO.md`) | Caricate in ogni chat del Progetto |
 | Regole per Claude Code sul PC | `CLAUDE.md` nella radice del repo | Equivalente delle istruzioni del Progetto |
 
-**In caso di conflitto:** per i documenti vale il Progetto Claude, per il codice vale il repo.
+**In caso di conflitto:** vale il repo, per i documenti e per il codice (D-020).
 
 ---
 

@@ -4,7 +4,7 @@ Valgono per **ogni** sessione: chat nel Progetto Claude "PIXEL CONTROLS" oppure 
 
 ## 1. Fonte di verità
 - Lo stato del progetto vive **solo nei documenti**, mai nella memoria della chat.
-- I documenti originali sono in **`docs/` nel repo GitHub**; la conoscenza del Progetto Claude ne è una copia **sincronizzata da GitHub** (D-020). Vale il repo, per i documenti e per il codice. Se la copia del Progetto è più vecchia del repo, si sincronizza prima di iniziare.
+- I documenti originali sono in **`docs/` nel repo GitHub**, collegato al Progetto: i thread li leggono direttamente dal repo. La conoscenza del Progetto (`/mnt/project-files/knowledge/`) ne è una **copia ricopiata ai checkpoint** (D-020); non esiste una sincronizzazione automatica da GitHub. Vale il repo, per i documenti e per il codice. Se la copia del Progetto è più vecchia del repo, si legge il repo e si ricopia la copia prima di iniziare.
 - Ordine di lettura a inizio sessione:
   1. `docs/STATE.md` — dove siamo, prossimo passo, bloccanti
   2. `docs/PLAN.md` — checklist completa, rischi, traguardi
@@ -48,7 +48,7 @@ Un checkpoint consiste in:
 4. **salvare nel repo** (D-020):
    - se la sessione può scrivere sul repo (Claude Code sul PC, oppure chat del Progetto con il repo collegato in scrittura): commit + push dei file in `docs/` (es. `docs: checkpoint 0.C` + `Refs: 0.C`);
    - altrimenti Claude fornisce i **file completi aggiornati** e Alessandro li copia in `docs/` e fa commit + push;
-5. ricordare ad Alessandro di premere **Sincronizza** nella conoscenza del Progetto, così le prossime chat vedono i file nuovi. Se è cambiato `docs/ISTRUZIONI_PROGETTO.md`, va ricopiato anche nelle istruzioni del Progetto (quelle non si sincronizzano);
+5. **ricopiare la conoscenza del Progetto** (D-020): la sessione che ha fatto commit + push copia byte per byte i file cambiati in `/mnt/project-files/knowledge/` (`docs/…` → `knowledge/docs/…`, `README.md` e `CLAUDE.md` della radice → `knowledge/repo/`; `docs/fase-*/riferimenti/` escluso) e verifica che siano identici. Se la sessione non può scrivere lì (Claude Code sul PC), lo dice ad Alessandro: la copia la riallinea il primo thread del Progetto che parte. Se è cambiato `docs/ISTRUZIONI_PROGETTO.md`, ricordare ad Alessandro di ricopiarlo nelle istruzioni del Progetto (quelle restano manuali);
 6. dire esplicitamente cosa è stato salvato e dove.
 
 Quando fare un checkpoint:
