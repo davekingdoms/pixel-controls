@@ -152,3 +152,9 @@
 - **Alternative scartate:** sincronizzazione da GitHub con il pulsante **Sincronizza** (non esiste); sostituzione manuale da parte di Alessandro (lavoro ripetitivo e rischio di copie disallineate); eliminare la copia in `knowledge/` (è quella che il Progetto mostra senza aprire il repo).
 - **Motivo:** un'unica copia da modificare, versionata con Git; la copia nel Progetto la aggiorna Claude, non Alessandro.
 - **Passo collegato:** 0.B, checkpoint
+
+## D-021 — CI su GitHub Actions: build, lint e unit test (2026-12-15)
+- **Decisione:** un workflow `.github/workflows/ci.yml` esegue `assembleDebug`, `lintDebug` e `testDebugUnitTest` su `ubuntu-latest` con JDK 25 (Temurin, come `gradle-daemon-jvm.properties`) a ogni push su `main`, a ogni PR e a mano (`workflow_dispatch`). Carica i report di lint e test e l'APK di debug come artefatti (14 giorni). La piattaforma compileSdk 37 la scarica AGP se manca sul runner. Nuovo passo **1.D.0**, prima di 1.D.1. `gradlew` è stato reso eseguibile nel repo (era stato committato da Windows senza il permesso).
+- **Alternative scartate:** test strumentati su emulatore API 37 (immagine non verificata sui runner, job lento che consuma i minuti del repo privato; il banco vero resta il tablet); nessuna CI (le verifiche restano solo manuali sul PC).
+- **Motivo:** la logica è in classi Kotlin pure testabili senza dispositivo (D-016); la CI ripete in automatico la verifica minima di WORKFLOW §4 e controlla anche le PR aperte dai thread del Progetto, che non possono compilare in locale.
+- **Passo collegato:** 1.D.0, 1.D.8

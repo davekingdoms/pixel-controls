@@ -1,0 +1,70 @@
+# Continuous integration: build, lint and JVM unit tests on every push to main
+# and on every pull request. Instrumented tests are not run here: they need the
+# real tablet (HyperOS 4, Android 17) and are covered by the manual checklist.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or PR cancels the run still in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, lint and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      # gradle/gradle-daemon-jvm.properties pins the Gradle daemon to JDK 25,
+      # the same version as the JBR bundled with Android Studio on the dev PC.
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      # Caches the Gradle distribution and dependencies, and validates the
+      # wrapper checksum. Missing SDK platforms (compileSdk 37) are downloaded
+      # by the Android Gradle plugin on first use.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build the debug APK
+        run: ./gradlew assembleDebug
+
+      # Mandatory before every code commit (D-015, WORKFLOW §4).
+      - name: Run Android lint
+        run: ./gradlew lintDebug
+
+      - name: Run JVM unit tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Upload lint and test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          retention-days: 14
+
+      - name: Upload the debug APK
+        if: ${{ success() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
