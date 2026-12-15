@@ -37,7 +37,7 @@ Valgono per **ogni** sessione: chat nel Progetto Claude "PIXEL CONTROLS" oppure 
   Tipi: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `chore`, `ci`, `style`, `perf`. Scope facoltativo (es. `volume`, `control-center`, `overlay`, `settings`).
 - Claude consegna file **completi**, non frammenti con "…resto invariato", salvo modifiche minime indicate con il punto esatto.
 - Ogni consegna di codice indica: file toccati, come compilare e installare, cosa verificare sul tablet.
-- Verifica minima prima di ogni commit di codice: `.\gradlew assembleDebug` e `.\gradlew lintDebug` senza errori. Il tablet è su Android 17 e minSdk = compileSdk = 37 (D-017): ogni API che compila esiste sul tablet, ma `lintDebug` resta obbligatorio (D-015).
+- Verifica minima prima di ogni commit di codice: `.\gradlew assembleDebug` e `.\gradlew lintDebug` senza errori. Il tablet è su Android 17 e minSdk = compileSdk = 37 (D-017): ogni API che compila esiste sul tablet, ma `lintDebug` resta obbligatorio (D-015). Gli stessi controlli, più `testDebugUnitTest`, girano su GitHub Actions a ogni push su `main` e a ogni PR (D-021): una PR si unisce solo con la CI verde.
 - Per gli errori Alessandro incolla l'errore di build completo, oppure il logcat filtrato: `adb logcat -s PixelControls:* AndroidRuntime:E`.
 
 ## 5. Checkpoint
