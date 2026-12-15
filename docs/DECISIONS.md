@@ -158,3 +158,10 @@
 - **Alternative scartate:** test strumentati su emulatore API 37 (immagine non verificata sui runner, job lento che consuma i minuti del repo privato; il banco vero resta il tablet); nessuna CI (le verifiche restano solo manuali sul PC).
 - **Motivo:** la logica è in classi Kotlin pure testabili senza dispositivo (D-016); la CI ripete in automatico la verifica minima di WORKFLOW §4 e controlla anche le PR aperte dai thread del Progetto, che non possono compilare in locale.
 - **Passo collegato:** 1.D.0, 1.D.8
+
+## D-022 — Movimento del pannello: valori dal codice di SystemUI di Android 17 (2026-12-15)
+- **Contesto:** il passo 1.C.3 richiede tempi e curve. Non esistono video del Pixel di Alessandro e gli screenshot non dicono nulla del movimento.
+- **Decisione:** tempi, curve e molle del popup e del pannello completo si riprendono dal codice di SystemUI di Android 17 (mirror LineageOS `lineage-24.2`, ramo Google `26Q4-release`, licenza Apache 2.0), elencati in `fase-1-volume/DESIGN.md` §1.C.3. Si scostano solo le proposte segnate lì (pausa della chiusura automatica col dito giù, durate in S4), da approvare in 1.C.4.
+- **Alternative scartate:** misurare da una registrazione dello schermo del Pixel (possibile, ma più lenta e meno precisa del codice; resta utile per il confronto a occhio in 1.C.4); usare solo i token generici di Material 3 (il pannello volume ha valori suoi, es. 150 ms del pannello completo, elastico ai bordi).
+- **Motivo:** è la fonte più precisa disponibile e coerente con D-011 (riferimento: Pixel con Android 17). Android 17 ha cambiato la comparsa rispetto ad Android 16 (molla al posto della dissolvenza di 300 ms), quindi conta la versione.
+- **Passo collegato:** 1.C.3

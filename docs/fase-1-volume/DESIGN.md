@@ -1,6 +1,6 @@
 # DESIGN — Fase 1: pannello del volume
 
-> Sottofase 1.C. Creato il 2026-12-14 (passo 1.C.1). Stato: **1.C.1 e 1.C.2 fatti**; 1.C.3 (movimento) e 1.C.3b (app di configurazione) da fare. Tutto è soggetto all'approvazione di 1.C.4.
+> Sottofase 1.C. Creato il 2026-12-14 (passo 1.C.1). Stato: **1.C.1, 1.C.2 e 1.C.3 fatti**; 1.C.3b (app di configurazione) da fare. Tutto è soggetto all'approvazione di 1.C.4.
 
 ---
 
@@ -153,8 +153,9 @@ Gli altri ruoli si generano dalla stessa sorgente in 1.D.1 (`material-color-util
 | HyperOS 4 genera le palette `system_accent*` dallo sfondo | 1.D.1, log di 3 colori con 2 sfondi |
 | Densità del Pad 8 Pro e altezza disponibile (lo slider da 254 dp entra in entrambi gli orientamenti) | 1.D.1 (`wm density`), 1.D.4 |
 | Valori AOSP 2025 invariati in Android 17 | Già confrontati con gli screenshot; nessuna azione |
-| Ordine dei pulsanti del selettore suoneria | Proposta in 1.C.2 (ordine fisso); comportamento del Pixel non verificato, scelta in 1.C.4 |
-| Icona dello stream a volume zero | Proposta in 1.C.2 (variante barrata); scelta in 1.C.4 |
+| Ordine dei pulsanti del selettore suoneria | Proposta in 1.C.2 (ordine fisso). In 1.C.3 il codice di Android 17 mostra ordine fisso da aperto e la modalità attiva nella posizione del pulsante chiuso (lettura del codice, non provato su un Pixel); scelta in 1.C.4 |
+| Icona dello stream a volume zero | Proposta in 1.C.2 (variante barrata). **Confermata dal codice di Android 17** in 1.C.3 (icone `*_mute` a livello 0); resta da approvare in 1.C.4 |
+| Icona dello stream dentro il riempimento | Proposta in 1.C.2. **Confermata dal codice di Android 17** in 1.C.3 (l'icona passa nel riempimento quando il binario vuoto non la contiene) |
 | Android 17 sul Pixel usa Google Sans Flex; peso del font nell'APK | 1.C.4 (scelta), 1.D.1 (peso) |
 | Altezza dei pulsanti (36 dp misurati vs 40 dp M3) | Proposta in 1.C.2 (36 dp); scelta in 1.C.4 |
 | Tema chiaro, ombra, scrim in chiaro | Mockup in 1.C.2; scelta in 1.C.4 |
@@ -185,3 +186,68 @@ Gli altri ruoli si generano dalla stessa sorgente in 1.D.1 (`material-color-util
   - Variante C a icone: l'icona di Pixel Controls (`graphic_eq`) è provvisoria; l'icona dell'app non è ancora disegnata.
 - **Osservazioni:** in tema chiaro il contrasto tra binario (`surfaceContainerHighest`) e contenitore (T95) è molto basso, più che in scuro; il contenitore T95 sopra un'app chiara si stacca solo con l'ombra. Da giudicare in 1.C.4.
 - **Punti di 1.C.1 ancora aperti per 1.C.4:** pulsanti con testo (D-014), Google Sans Flex (le tavole lo usano già), tema chiaro, ombra.
+
+---
+
+## 1.C.3 Movimento
+
+### Metodo e fonti
+- **Fonte primaria: il codice di SystemUI di Android 17**, letto nel mirror pubblico di LineageOS (`LineageOS/android_frameworks_base`, ramo `lineage-24.2`, commit `008444ab`, unione del ramo Google `26Q4-release` del 2026-11-02). Il popup volume di Android 17 vive in `packages/SystemUI/src/com/android/systemui/volume/dialog/`, il pannello completo in `volume/panel/` e `volume/ui/navigation/`. Il codice AOSP è sotto licenza Apache 2.0: i valori si possono riprendere.
+- Non ci sono video del Pixel di Alessandro: tempi e curve **non** sono misurati a schermo. Si assume che il Pixel usi il codice AOSP senza modifiche (stessa ipotesi di 1.C.1, che sugli screenshot ha retto).
+- Confronto con la versione precedente (mirror AOSP di marzo 2025, Android 16 in sviluppo): la comparsa era una dissolvenza di 300 ms con curva logaritmica; Android 17 l'ha sostituita con una **molla**. Valgono i valori di Android 17.
+- Le molle sono definite come in Android: rigidità (`stiffness`) e smorzamento (`dampingRatio`, 1 = nessun rimbalzo). In Compose si scrivono `spring(dampingRatio, stiffness)`. Diverse coincidono con i token di `MotionScheme` di Material 3 (verificati nel codice di androidx).
+- **Prototipo interattivo:** `mockup/movimento.html` (in scala, palette di fallback, tema scuro e chiaro). Ha un rallentatore 5× per giudicare le curve e mostra il tempo rimasto prima della chiusura automatica. Copia pubblicata come Artifact privato di Alessandro: https://claude.ai/artifact/B7Dvw7HR3v8zxY5TYWMRqX (si apre anche dal tablet).
+
+### Valori
+| Movimento | Valore | Fonte |
+|---|---|---|
+| **Comparsa del popup** | Molla **stiffness 700, damping 0,9** su una frazione 0 → 1. Il popup entra da destra traslando di tutta la sua larghezza (contenitore + margine dal bordo: 68 dp); è **opaco dal primo fotogramma** (nessuna dissolvenza). Avanzamento: 7% a 16 ms, 40% a 50 ms, 79% a 100 ms, 99% a 200 ms; rimbalzo 0,2% (invisibile). Uguale in verticale e in orizzontale | `VolumeDialogViewBinder` (`SPRING_STIFFNESS`, `applyAnimationProgress`); = `MotionScheme.standard()` *defaultSpatial* |
+| **Chiusura del popup** | Stessa molla verso 0: esce a destra, resta opaco finché non è fuori. La finestra si toglie a fine animazione (`removeView`, ENGINEERING §1.B.5) | idem |
+| Tasto premuto durante la chiusura | La molla cambia destinazione e il popup torna indietro senza scatti (stessa molla, velocità conservata); la finestra non viene tolta | idem (`conflate` + stessa `SpringAnimation`) |
+| **Chiusura automatica (M5)** | **3000 ms** dall'ultima interazione; il timer riparte a ogni tasto, a ogni cambio di valore trascinando e a ogni tocco sul selettore. Il valore passa da `AccessibilityManager.getRecommendedTimeoutMillis(3000, FLAG_CONTENT_CONTROLS)`, che lo allunga se l'utente ha impostato un tempo di reazione più lungo nelle impostazioni di Accessibilità | `VolumeDialogVisibilityInteractor` (`defaultTimeout = 3.seconds`) |
+| Tocco fuori dal popup | Chiusura immediata con la molla di chiusura | `VolumeDialog.onTouchEvent` (`ACTION_OUTSIDE`) |
+| **Valore del cursore da tasto o da fuori** | Molla **stiffness 1500, damping 1** (`Spring.StiffnessMedium`, nessun rimbalzo), da dove si trova, conservando la velocità se arriva un altro passo | `volume/ui/compose/slider/Slider.kt` |
+| **Trascinamento** | Il cursore segue il dito **senza animazione**; un tocco sul binario porta subito il valore lì. Dopo il rilascio, gli aggiornamenti che arrivano da fuori vengono ignorati per **1000 ms** (evita che il broadcast in ritardo, ~0,5 s, faccia tornare indietro il cursore: spike 1.B.2 (h)); in più un filtro di 100 ms a fine trascinamento | `VolumeDialogSliderViewModel` (`VOLUME_UPDATE_GRACE_PERIOD`), `Slider.kt` (`debounceDuration`) |
+| **Maniglia premuta** | Spessore 4 → **2 dp** finché il dito è giù, senza animazione | `SliderDefaults.Thumb` di Material 3, usato da Android 17 |
+| **Elastico ai bordi** | Se il cursore è già al minimo o al massimo e il dito continua, tutto il popup segue il dito a **1/3** della distanza, con curva `cubic-bezier(0.15, 0, 0.2, 1)`, fino a **56 dp**. Al rilascio torna a posto con molla **800 / 0,6** (rimbalzo ~10%). Solo il popup principale; una pillola aggiuntiva (S1) si sposta da sola | `VolumeDialogOverscrollViewModel`, `…OverscrollViewBinder`; `volume_dialog_slider_max_deviation` = 56 dp |
+| **Icona dello stream nel riempimento** | Quando il binario vuoto non contiene più l'icona, l'icona sul binario sparisce in **50 ms** e quella nel riempimento (colore `onPrimary`, subito oltre lo spazio della maniglia) appare in **100 ms dopo 33 ms**; al contrario lo stesso | `SliderIcon.kt`, `VolumeDialogSliderTrack.kt` |
+| Icona a volume zero | Cambio istantaneo alla variante barrata | `VolumeDialogSliderIconProvider` |
+| **Selettore suoneria: apertura** | Il contenitore cresce verso l'alto in **400 ms** con curva `cubic-bezier(0.05, 0.7, 0.1, 1)` (M3 *emphasized decelerate*); lo slider resta fermo | `volume_dialog_ringer_drawer_motion_scene.xml`, `anim/volume_dialog_ringer_open.xml` |
+| **Selettore suoneria: scelta e chiusura** | Il pulsante scelto diventa cerchio (raggio 12 → 20 dp) con molla **800 / 0,6** e cambia colore con molla **3800 / 1**; quello lasciato fa il contrario. Il selettore si richiude in **400 ms** con `cubic-bezier(0.2, 0, 0, 1)` (M3 *emphasized*). I tocchi entro 400 ms dal precedente vengono ignorati | `VolumeDialogRingerViewBinder`, `anim/volume_dialog_ringer_close.xml`, `VolumeDialogRingerDrawerViewModel` (`DRAWER_STATE_ANIMATION_DURATION`); 800/0,6 = *fastSpatial* e 3800/1 = *fastEffects* di `MotionScheme.expressive()` |
+| **Popup → pannello completo** ("tune") | Il popup si chiude con la sua molla e, insieme, il pannello entra | `VolumeDialogSettingsButtonInteractor` |
+| **Pannello completo: apertura** | **150 ms**: sale da una distanza pari al **20% dell'altezza dello schermo** e passa da trasparente a opaco, curva `cubic-bezier(0.4, 0, 1, 1)` (*fast out linear in*). Lo scrim compare nello stesso tempo | Tema `Theme.SystemUI.BottomSheet` → `Animation.Design.BottomSheetDialog` di Material Components (`bottom_sheet_slide_duration` = 150) |
+| **Pannello completo: chiusura** | **150 ms** al contrario, curva `cubic-bezier(0.4, 0, 0.2, 1)` (*fast out slow in*); si chiude con "Fine", tocco sullo scrim, tasto Indietro | idem |
+| Pannello completo: chiusura automatica e trascinamento | **Nessuna**: resta aperto finché l'utente non lo chiude, e non si trascina verso il basso (risolve la domanda aperta di ENGINEERING §`OverlayController`) | `VolumeNavigator` (`isDraggable = false`), nessun timer nel pannello |
+| Waveform (M7) | Animazione Lottie di 5 barre: entrata **300 ms**, ciclo **2017 ms** ripetuto finché c'è audio, uscita **517 ms**; ogni passaggio aspetta la fine del ciclo in corso | `VolumeDialogSettingsButtonViewModel`, `res/raw/audio_bars_{in,playing,out}.json` |
+| Pillole aggiuntive (S1) | Compaiono e spariscono **senza animazione** | `VolumeDialogSlidersViewBinder` |
+| Rotazione, cambio di tema | Nessuna animazione: il popup si ridispone subito | — |
+
+### Proposte (da approvare in 1.C.4)
+- **Pausa della chiusura automatica col dito giù** (P). In Android 17 il timer riparte solo quando il valore cambia: se tieni il dito fermo sul cursore per 3 s, il popup si chiude sotto il dito. Proposta: timer fermo finché il dito è sul popup, poi 3 s dal rilascio. Nel prototipo si confrontano le due varianti ("Come Pixel" / "Pausa col dito").
+- **Waveform: riuso dei file Lottie di AOSP** (P). I tre file JSON sono Apache 2.0 e pesano ~30 KB; servono la libreria `lottie-compose` (Apache 2.0, qualche centinaio di KB nell'APK) e la nota di licenza. Fedeltà identica al Pixel. Alternativa: 5 barre disegnate in Compose con gli stessi tempi, nessuna dipendenza ma resa solo simile (il prototipo usa questa imitazione).
+- **Durata della chiusura automatica in S4:** 3 s (predefinita, come il Pixel), 5 s, 10 s. Il valore scelto passa comunque da `getRecommendedTimeoutMillis` (vedi Valori).
+- **"Rimuovi animazioni" di Android** (Opzioni sviluppatore / Accessibilità): Compose scala tempi e molle con la scala delle animazioni del sistema; con scala 0 il popup compare e sparisce di colpo. Da rispettare; **non verificato** che valga anche per una `ComposeView` in una finestra overlay di un Service → verifica in 1.D.6.
+
+### In Compose (per 1.D.4–1.D.6)
+- Popup: un `Animatable(0f)` per la frazione di comparsa, animato con `spring(0.9f, 700f)`; `graphicsLayer { translationX = (1 - f) * larghezza }`. La finestra si toglie quando la frazione arriva a 0 (sostituisce `AnimatedVisibility` citato in ENGINEERING §1.B.5: con un `Animatable` la stessa molla serve per entrata, uscita e inversione). Il **primo disegno** (D5) resta il primo fotogramma dell'animazione.
+- Elastico: `graphicsLayer { translationY }` di tutto il contenitore; durante il gesto `snapTo`, al rilascio `animateTo(0f, spring(0.6f, 800f))`.
+- Curve a tempo: `tween(durata, easing = CubicBezierEasing(…))` con i valori della tabella.
+- Molle: preferire i token quando coincidono (`MotionScheme.standard().defaultSpatialSpec()` = 700/0,9; `expressive()` *fastSpatial* = 800/0,6, *fastEffects* = 3800/1); scriverle a mano negli altri casi (1500/1).
+- Ripetizione del tasto tenuto premuto: invariata (timer nostro, 400 ms poi ogni 100 ms, ENGINEERING §1.B.1); ogni passo riparte la molla del valore senza azzerare la velocità.
+
+### Effetto sulla percezione della velocità (D5)
+Con la molla di Android 17, al primo fotogramma (16 ms) il popup è entrato solo del 7% (~5 dp): è *disegnato* subito ma si *vede* davvero dopo 30–50 ms. È lo stesso comportamento del Pixel, quindi si accetta. La D5 continua a misurare il primo disegno (`service→draw`). Se in 1.E il popup sembra lento, l'alternativa è una traslazione più corta (es. 24 dp) con la stessa molla, da decidere allora.
+
+### Non verificato (1.C.3)
+| Cosa | Quando si verifica |
+|---|---|
+| Il Pixel di Alessandro usa i valori AOSP senza modifiche | 1.C.4: confronto a occhio tra il prototipo e il Pixel |
+| "Rimuovi animazioni" rispettato dalla `ComposeView` nella finestra overlay | 1.D.6 |
+| Peso reale di `lottie-compose` nell'APK (se si sceglie il riuso) | 1.D.4 |
+| Fluidità delle molle sul Pad 8 Pro (frequenza dello schermo, eventuali scatti) | 1.D.6 (logcat dei fotogrammi persi o profilo GPU) |
+
+### Fonti (1.C.3)
+- Codice di SystemUI di Android 17: [LineageOS/android_frameworks_base, ramo lineage-24.2](https://github.com/LineageOS/android_frameworks_base/tree/lineage-24.2/packages/SystemUI/src/com/android/systemui/volume/dialog) (file citati nella tabella).
+- Android 16 in sviluppo, per il confronto: [aosp-mirror/platform_frameworks_base](https://github.com/aosp-mirror/platform_frameworks_base) (marzo 2025).
+- Token di movimento di Material 3: `StandardMotionTokens.kt` e `ExpressiveMotionTokens.kt` in [androidx/androidx](https://github.com/androidx/androidx/tree/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens); maniglia premuta: `Slider.kt` (`ThumbContent`) nello stesso repository.
+- Animazione del bottom sheet: `design_bottom_sheet_slide_in.xml` / `_out.xml` e `integers.xml` in [material-components-android](https://github.com/material-components/material-components-android/tree/master/lib/java/com/google/android/material/bottomsheet/res).
