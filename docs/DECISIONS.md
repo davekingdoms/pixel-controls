@@ -153,6 +153,12 @@
 - **Motivo:** un'unica copia da modificare, versionata con Git; la copia nel Progetto la aggiorna Claude, non Alessandro.
 - **Passo collegato:** 0.B, checkpoint
 
+## D-021 — CI su GitHub Actions: build, lint e unit test (2026-12-15)
+- **Decisione:** un workflow `.github/workflows/ci.yml` esegue `assembleDebug`, `lintDebug` e `testDebugUnitTest` su `ubuntu-latest` con JDK 25 (Temurin, come `gradle-daemon-jvm.properties`) a ogni push su `main`, a ogni PR e a mano (`workflow_dispatch`). Carica i report di lint e test e l'APK di debug come artefatti (14 giorni). La piattaforma compileSdk 37 la scarica AGP se manca sul runner. Nuovo passo **1.D.0**, prima di 1.D.1. `gradlew` è stato reso eseguibile nel repo (era stato committato da Windows senza il permesso).
+- **Alternative scartate:** test strumentati su emulatore API 37 (immagine non verificata sui runner, job lento che consuma i minuti del repo privato; il banco vero resta il tablet); nessuna CI (le verifiche restano solo manuali sul PC).
+- **Motivo:** la logica è in classi Kotlin pure testabili senza dispositivo (D-016); la CI ripete in automatico la verifica minima di WORKFLOW §4 e controlla anche le PR aperte dai thread del Progetto, che non possono compilare in locale.
+- **Passo collegato:** 1.D.0, 1.D.8
+
 ## D-022 — Movimento del pannello: valori dal codice di SystemUI di Android 17 (2026-12-15)
 - **Contesto:** il passo 1.C.3 richiede tempi e curve. Non esistono video del Pixel di Alessandro e gli screenshot non dicono nulla del movimento.
 - **Decisione:** tempi, curve e molle del popup e del pannello completo si riprendono dal codice di SystemUI di Android 17 (mirror LineageOS `lineage-24.2`, ramo Google `26Q4-release`, licenza Apache 2.0), elencati in `fase-1-volume/DESIGN.md` §1.C.3. Si scostano solo le proposte segnate lì (pausa della chiusura automatica col dito giù, durate in S4), da approvare in 1.C.4.
