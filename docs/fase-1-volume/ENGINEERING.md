@@ -120,7 +120,7 @@ Hidden ──tasto──▶ Popup ──tocco pulsante suoneria──▶ RingerE
    └────────────────────────────────────────────────────┘
 ```
 - Timer di auto-chiusura (M5): una coroutine che si cancella e si riavvia a ogni interazione (tasto, trascinamento, tocco). Durata da `Settings.autoDismissMs` (S4).
-- Il pannello completo non si chiude da solo (da confermare nel design 1.C.3).
+- Il pannello completo non si chiude da solo (confermato in 1.C.3: Android 17 non ha un timer nel pannello). La durata del popup passa da `AccessibilityManager.getRecommendedTimeoutMillis(autoDismissMs, FLAG_CONTENT_CONTROLS)` (DESIGN.md 1.C.3).
 - Rotazione (caso 8): il controller ricalcola la posizione della finestra quando il servizio riceve `onConfigurationChanged`.
 
 ### Concorrenza e ciclo di vita
@@ -134,7 +134,7 @@ DataStore Preferences, chiavi iniziali (S4):
 
 | Chiave | Tipo | Default | Note |
 |---|---|---|---|
-| `auto_dismiss_ms` | Int | 3000 | Da confermare in 1.C.3 |
+| `auto_dismiss_ms` | Int | 3000 | Confermato in 1.C.3 (valore di Android 17); scelte proposte in S4: 3, 5, 10 s |
 | `popup_vertical_bias` | Float | 0,5 (DESIGN.md 1.C.1) | Posizione verticale del popup sul bordo destro |
 
 ### Log
@@ -428,7 +428,7 @@ Non si prova a toglierlo cambiando le combinazioni di HyperOS: riguarderebbe sol
 - **Pre-riscaldamento:** in `onServiceConnected` il popup viene agganciato una volta in modo invisibile (`LayoutParams.alpha = 0f`, `FLAG_NOT_TOUCHABLE`). Al primo disegno viene staccato. Così il costo della prima composizione (~130 ms in più) si paga all'avvio del servizio e non alla prima pressione. **Non verificato** → 1.D.3.
 - **Perché non `VISIBILITY`**, che è altrettanto veloce: la finestra resterebbe agganciata sempre, anche nascosta, per ore. È un oggetto in più nel `WindowManager` di cui tenere conto in rotazione, cambio di tema, schermo di blocco e modalità a schermo intero. Ogni chiusura richiederebbe comunque un `updateViewLayout` per i flag. Con `ADD_REMOVE`, a popup chiuso non esiste nessuna nostra finestra: non può intercettare tocchi né interferire con altre app. `VISIBILITY` resta il **ripiego** se il pre-riscaldamento non funziona.
 - **Perché non `CONTENT`:** è più lenta (la finestra deve ridimensionarsi a ogni comparsa) e ha gli stessi difetti di `VISIBILITY`.
-- **Animazioni** (1.C.2): l'entrata parte dopo `addView` (`AnimatedVisibility` con `MutableTransitionState` che parte da `false`). All'uscita l'`OverlayController` aspetta la fine dell'animazione (`transitionState.isIdle`) prima di chiamare `removeView`. La D5 misura il **primo disegno**, cioè il primo fotogramma dell'animazione.
+- **Animazioni** (1.C.2; precisato in 1.C.3): l'entrata parte dopo `addView`. All'uscita l'`OverlayController` aspetta la fine dell'animazione prima di chiamare `removeView`. In 1.C.3 (DESIGN.md) il meccanismo diventa un `Animatable` con la molla di Android 17 al posto di `AnimatedVisibility`: la stessa molla serve per entrata, uscita e inversione se arriva un tasto durante la chiusura. La D5 misura il **primo disegno**, cioè il primo fotogramma dell'animazione.
 - **Pannello completo:** seconda `ComposeView` con lo stesso proprietario e la stessa strategia, ma senza pre-riscaldamento, perché si apre con un tocco e non con un tasto. Se in 1.D.5 l'apertura risulta lenta, si aggiunge.
 - **Misura permanente:** in 1.D.3 il log `key→draw` diventa due righe: `key→service` (attesa del sistema) e `service→draw` (il nostro tratto). Il `OnDrawListener` va **registrato di nuovo prima di ogni `addView`**: dopo uno stacco e un riaggancio, un listener aggiunto in precedenza resta sull'osservatore della vecchia finestra e non scatta più (errore trovato durante le misure).
 
