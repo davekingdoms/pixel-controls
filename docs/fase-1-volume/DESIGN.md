@@ -1,6 +1,6 @@
 # DESIGN — Fase 1: pannello del volume
 
-> Sottofase 1.C. Creato il 2026-12-14 (passo 1.C.1). Stato: **1.C.1 fatto**; 1.C.2 (mockup), 1.C.3 (movimento) e 1.C.3b (app di configurazione) da fare. Tutto è soggetto all'approvazione di 1.C.4.
+> Sottofase 1.C. Creato il 2026-12-14 (passo 1.C.1). Stato: **1.C.1 e 1.C.2 fatti**; 1.C.3 (movimento) e 1.C.3b (app di configurazione) da fare. Tutto è soggetto all'approvazione di 1.C.4.
 
 ---
 
@@ -153,14 +153,35 @@ Gli altri ruoli si generano dalla stessa sorgente in 1.D.1 (`material-color-util
 | HyperOS 4 genera le palette `system_accent*` dallo sfondo | 1.D.1, log di 3 colori con 2 sfondi |
 | Densità del Pad 8 Pro e altezza disponibile (lo slider da 254 dp entra in entrambi gli orientamenti) | 1.D.1 (`wm density`), 1.D.4 |
 | Valori AOSP 2025 invariati in Android 17 | Già confrontati con gli screenshot; nessuna azione |
-| Ordine dei pulsanti del selettore suoneria | 1.C.2 / 1.C.3 |
-| Icona dello stream a volume zero | 1.C.2 |
+| Ordine dei pulsanti del selettore suoneria | Proposta in 1.C.2 (ordine fisso); comportamento del Pixel non verificato, scelta in 1.C.4 |
+| Icona dello stream a volume zero | Proposta in 1.C.2 (variante barrata); scelta in 1.C.4 |
 | Android 17 sul Pixel usa Google Sans Flex; peso del font nell'APK | 1.C.4 (scelta), 1.D.1 (peso) |
-| Altezza dei pulsanti (36 dp misurati vs 40 dp M3) | 1.C.2 |
-| Tema chiaro, ombra, scrim in chiaro | 1.C.2 (mockup), 1.C.4 |
+| Altezza dei pulsanti (36 dp misurati vs 40 dp M3) | Proposta in 1.C.2 (36 dp); scelta in 1.C.4 |
+| Tema chiaro, ombra, scrim in chiaro | Mockup in 1.C.2; scelta in 1.C.4 |
 
 ### Fonti
 - Screenshot in `riferimenti/` (misure con script Python sui file originali, 2026-12-14).
 - Dimensioni di SystemUI (flag `volume_redesign`), dal fork pubblico di `frameworks/base` di /e/OS: [Limit Volume Dialog window width](https://gitlab.e.foundation/e/os/android_frameworks_base/-/commit/560c8cd00160d14c7945a3d0c5ec4290608c175f), [Make ConstraintLayout the root of the VolumeDialog](https://gitlab.e.foundation/e/os/android_frameworks_base/-/commit/b5a4375e1891a2b97d29247a9d69da283965cb58), [Make substitutable top and bottom section](https://gitlab.e.foundation/e/os/android_frameworks_base/-/commit/018d972e37b406bf996b31d66dfc684e772b6841), [Make Volume Dialog fullscreen](https://gitlab.e.foundation/e/os/android_frameworks_base/-/commit/d762d7be3b3e2399e7c86f40d4ec01e5d7b2cee8) (`trackHeight` 40 dp, `thumbHeight` 52 dp).
 - Palette: `@material/material-color-utilities` 0.4.0 (npm), `SchemeTonalSpot`, specifica 2025.
 - Google Sans Flex open source: [9to5Google, 2025-11-18](https://9to5google.com/2025/11/18/google-sans-flex-font-available/).
+
+---
+
+## 1.C.2 Mockup
+
+- **Dove:** `mockup/index.html` (pagina HTML autonoma, si apre nel browser; carica Google Sans Flex e Material Symbols Rounded da Google Fonts, serve la rete). Copia pubblicata come Artifact privato di Alessandro: https://claude.ai/artifact/5e7vDuQBkJUwzmR6Dp5hXW (si apre anche dal tablet).
+- **Come è fatto:** 1 px = 1 dp, misure e colori di 1.C.1, **palette statica di fallback** (con Dynamic Color i toni seguiranno lo sfondo). Schermo del tablet **assunto** a 1280 × 854 dp: densità reale da misurare in 1.D.1. Sfondo e barre di sistema sono segnaposto.
+- **Tavole:**
+  1. popup collassato: scuro/chiaro × orizzontale/verticale;
+  2. dettagli del popup (ritagli 1:1): selettore suoneria aperto (suono; silenzioso con le due varianti di ordine; chiaro), volume zero, volume al massimo, più stream (S1) in scuro e chiaro;
+  3. pannello completo: scuro/chiaro × orizzontale/verticale; la tavola verticale scura mostra 4 righe durante una chiamata;
+  4. pulsanti in fondo: A testo 36 dp, B testo 40 dp, C icone 36 dp, A in chiaro;
+  5. ombra in tema chiaro sopra un'app chiara: con, senza; scuro con ombra.
+- **Proposte nuove emerse nei mockup** (da approvare in 1.C.4):
+  - **Ordine del selettore suoneria fisso:** silenzioso sopra, suono sotto; la modalità attiva è il cerchio, l'altra il quadrato arrotondato. Alternativa disegnata: modalità attiva sempre in basso.
+  - **Icona a volume zero barrata:** `music_off`, `notifications_off`, `phone_disabled`, `alarm_off`.
+  - **Icona dello stream quando il riempimento la coprirebbe** (binario vuoto più corto di 40 dp): scende dentro il riempimento, 8 dp sotto il suo bordo, colore `onPrimary`; nello slider orizzontale si sposta a 8 dp dal bordo destro del riempimento. Comportamento del Pixel non verificato.
+  - **Pulsanti 36 dp** (come il Pixel, D-011), area di tocco 48 dp.
+  - Variante C a icone: l'icona di Pixel Controls (`graphic_eq`) è provvisoria; l'icona dell'app non è ancora disegnata.
+- **Osservazioni:** in tema chiaro il contrasto tra binario (`surfaceContainerHighest`) e contenitore (T95) è molto basso, più che in scuro; il contenitore T95 sopra un'app chiara si stacca solo con l'ombra. Da giudicare in 1.C.4.
+- **Punti di 1.C.1 ancora aperti per 1.C.4:** pulsanti con testo (D-014), Google Sans Flex (le tavole lo usano già), tema chiaro, ombra.
