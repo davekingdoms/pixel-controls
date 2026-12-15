@@ -153,7 +153,7 @@
 - **Motivo:** un'unica copia da modificare, versionata con Git; la copia nel Progetto la aggiorna Claude, non Alessandro.
 - **Passo collegato:** 0.B, checkpoint
 
-## D-021 — Movimento del pannello: valori dal codice di SystemUI di Android 17 (2026-12-15)
+## D-022 — Movimento del pannello: valori dal codice di SystemUI di Android 17 (2026-12-15)
 - **Contesto:** il passo 1.C.3 richiede tempi e curve. Non esistono video del Pixel di Alessandro e gli screenshot non dicono nulla del movimento.
 - **Decisione:** tempi, curve e molle del popup e del pannello completo si riprendono dal codice di SystemUI di Android 17 (mirror LineageOS `lineage-24.2`, ramo Google `26Q4-release`, licenza Apache 2.0), elencati in `fase-1-volume/DESIGN.md` §1.C.3. Si scostano solo le proposte segnate lì (pausa della chiusura automatica col dito giù, durate in S4), da approvare in 1.C.4.
 - **Alternative scartate:** misurare da una registrazione dello schermo del Pixel (possibile, ma più lenta e meno precisa del codice; resta utile per il confronto a occhio in 1.C.4); usare solo i token generici di Material 3 (il pannello volume ha valori suoi, es. 150 ms del pannello completo, elastico ai bordi).
