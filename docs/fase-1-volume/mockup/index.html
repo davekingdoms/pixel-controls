@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup del pannello volume</title>
+<meta name="claude:search" content="Mockup del pannello del volume di Pixel Controls in stile Pixel per un tablet Android: popup collassato, selettore della suoneria, più stream e pannello completo, in tema chiaro e scuro, in orizzontale e in verticale. Ogni schermata è disegnata in scala con le misure in dp delle specifiche e ha una didascalia con i punti da giudicare. Simile a una tavola di design di un'interfaccia di sistema.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;700&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block">
+<style>
+/* Page chrome. Mockup frames below use 1 CSS px = 1 dp, scaled to fit. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f8,#0f1415);--ink:light-dark(#151c1e,#e3eaec);--mut:light-dark(#4e5a5d,#9fabae);--line:light-dark(#d6dfe1,#263033);--acc:light-dark(#1c6873,#9dcfd8);--card:light-dark(#ffffff,#161d1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Google Sans Flex",system-ui,sans-serif;overflow-x:clip}
+header,section{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding-top:36px;padding-bottom:8px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:700}
+h2{font-size:24px;line-height:1.2;margin:48px 0 6px}
+p{max-width:70ch;margin:0 0 10px}
+.mut{color:var(--mut);font-size:14px}
+.grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--min,520px)),1fr));align-items:start;margin-top:16px}
+figure{margin:0}
+figcaption{font-size:15px;margin-top:10px}
+figcaption b{display:block;font-size:16px}
+.fit{width:100%;overflow:hidden;border-radius:14px;border:1px solid var(--line)}
+.dev{transform-origin:0 0;position:relative;overflow:hidden}
+.open{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:20px}
+.open ol{margin:6px 0 0;padding-left:22px}
+.open li{margin:6px 0}
+.tag{color:var(--acc);font-weight:500}
+footer{max-width:1240px;margin:56px auto 40px;padding:0 20px}
+
+/* Device mockup primitives (dp) */
+.ms{font-family:"Material Symbols Rounded";font-size:24px;line-height:1;width:24px;height:24px;display:inline-block;overflow:hidden;font-variation-settings:"FILL" 0,"wght" 400,"opsz" 24;user-select:none}
+.ms.f{font-variation-settings:"FILL" 1,"wght" 400,"opsz" 24}
+.wall{position:absolute;inset:0}
+.sb{position:absolute;left:0;right:0;top:0;height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font:500 14px "Google Sans Flex",sans-serif}
+.sb span.ms{font-size:18px;width:18px;height:18px}
+.nav{position:absolute;bottom:8px;left:50%;width:108px;height:4px;margin-left:-54px;border-radius:2px}
+.scrim{position:absolute;inset:0}
+.pop{position:absolute;display:flex;align-items:flex-end;gap:8px}
+.cont{width:60px;border-radius:30px;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.btn40{width:40px;height:40px;display:grid;place-items:center;border-radius:20px}
+.btn40.sq{border-radius:12px}
+.vs{position:relative;width:52px;height:254px}
+.vs>*,.hs>*{position:absolute}
+.hs{position:relative;height:52px}
+.sheet{position:absolute;bottom:0;left:50%;border-radius:48px 48px 0 0;padding:24px 24px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.lab{font:400 16px/24px "Google Sans Flex",sans-serif;height:24px;margin-bottom:2px}
+.row{height:84px}
+.out{display:flex;justify-content:space-between;align-items:flex-start;padding-top:4px}
+.out small{display:block;font:400 14px/20px "Google Sans Flex",sans-serif}
+.out div div{font:400 16px/24px "Google Sans Flex",sans-serif}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:8px}
+.foot>div{display:flex;gap:8px}
+.pb{border-radius:999px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;font:500 14px/20px "Google Sans Flex",sans-serif;white-space:nowrap}
+.pb.ic{padding:0;justify-content:center}
+.note{position:absolute;font:500 13px/1.3 "Google Sans Flex",sans-serif;padding:4px 8px;border-radius:6px;background:#ffd54f;color:#1a1300}
+</style>
+</head>
+<body>
+<header>
+<h1>Pannello del volume: mockup 1.C.2</h1>
+<p>Le schermate sono disegnate in scala, <b>1 px = 1 dp</b>, con le misure e i colori di <code>DESIGN.md</code> (1.C.1) e la <b>palette statica di fallback</b> (sorgente <code>#9DCFD8</code>). Con Dynamic Color i toni seguiranno lo sfondo del tablet.</p>
+<p class="mut">Schermo del tablet assunto a 1280 × 854 dp (orizzontale) e 854 × 1280 dp (verticale): la densità reale del Pad 8 Pro non è ancora misurata (1.D.1). Barre di sistema stilizzate; lo sfondo dietro il pannello è un segnaposto.</p>
+<div class="open">
+<b>Da decidere in 1.C.4</b> (proposta di Claude per ognuno; niente è ancora approvato)
+<ol>
+<li><span class="tag">Pulsanti in fondo al pannello completo:</span> testo ("Impostazioni", "Pixel Controls", "Fine") o icone. Proposta: <b>testo</b> (§4).</li>
+<li><span class="tag">Altezza dei pulsanti:</span> 36 dp misurati sul Pixel o 40 dp standard M3. Proposta: <b>36 dp</b>, perché gli screenshot prevalgono (D-011) e l'area di tocco resta 48 dp (§4).</li>
+<li><span class="tag">Tema chiaro:</span> ricavato per simmetria dei toni, senza screenshot (§1, §3).</li>
+<li><span class="tag">Ombra di livello 2:</span> sì o no (§5).</li>
+<li><span class="tag">Ordine del selettore suoneria:</span> ordine fisso (silenzioso sopra, suono sotto) o modalità attiva sempre in basso. Proposta: <b>ordine fisso</b>, come l'elenco del Pixel; comportamento del Pixel non verificato (§2).</li>
+<li><span class="tag">Icona a volume zero:</span> variante barrata. Proposta: <b>sì</b> (§2).</li>
+<li><span class="tag">Carattere Google Sans Flex</span> nell'app: queste tavole lo usano già (§3, §4).</li>
+</ol>
+</div>
+</header>
+
+<section>
+<h2>1. Popup collassato</h2>
+<p>Bordo destro, centrato in verticale, a 8 dp dal bordo. Contenitore 60 × 374 dp, slider 254 dp. Media al 45%.</p>
+<div class="grid" id="g1"></div>
+</section>
+
+<section>
+<h2>2. Dettagli del popup</h2>
+<p>Ritagli 1:1 attorno al popup (orizzontale).</p>
+<div class="grid" id="g2" style="--min:240px"></div>
+</section>
+
+<section>
+<h2>3. Pannello completo</h2>
+<p>Foglio ancorato in basso, largo al massimo 800 dp, angoli superiori 48 dp, scrim 60% (scuro) / 40% (chiaro). Stream: media, notifiche, sveglia; la riga della chiamata compare solo durante una chiamata.</p>
+<div class="grid" id="g3"></div>
+</section>
+
+<section>
+<h2>4. Varianti dei pulsanti in fondo</h2>
+<p>Ritagli 1:1 della parte bassa del foglio, tema scuro.</p>
+<div class="grid" id="g4" style="--min:420px"></div>
+</section>
+
+<section>
+<h2>5. Ombra in tema chiaro</h2>
+<p>Popup sopra un'app chiara: con l'ombra di livello 2 il contenitore si stacca dallo sfondo; senza, si distingue solo per il colore. In tema scuro l'ombra è quasi invisibile.</p>
+<div class="grid" id="g5" style="--min:240px"></div>
+</section>
+
+<footer class="mut">Pixel Controls, passo 1.C.2. Sorgente: <code>docs/fase-1-volume/mockup/index.html</code> nel repo.</footer>
+
+<script>
+{
+const T={
+ dark:{cont:'#00363D',pri:'#9DCFD8',onP:'#0E474F',trk:'#1E2729',onS:'#DDE7E9',onSV:'#A2ADAF',scrim:.6,bar:'#E8EEF0',
+  wall:'#121617',b1:'#0b5a63',b2:'#0e6f79',b3:'#083f46',app:'#1a2123',app2:'#232c2e'},
+ light:{cont:'#D0F8FF',pri:'#1C6873',onP:'#ECFCFF',trk:'#DAE4E6',onS:'#2A3436',onSV:'#576163',scrim:.4,bar:'#1b2224',
+  wall:'#eef3f4',b1:'#9ed3dc',b2:'#b9e2e8',b3:'#cfe9ed',app:'#ffffff',app2:'#e9eff0'}
+};
+const SH='0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15)';
+const ic=(n,c,f)=>`<span class="ms${f?' f':''}" style="color:${c}">${n}</span>`;
+
+// Vertical slider: track 40 dp inside a 52 dp box, handle 52x4 with 6 dp gaps.
+function vslider(t,v,icon,L=254){
+ const u=L-16,fh=Math.round(v*u),top=L-fh-16,c=T[t];
+ // Icon 8 dp from the top of the track; if the track part is too short, 8 dp inside the fill top.
+ const iconOnTrack=top>=40,iconTop=iconOnTrack?8:L-fh+8;
+ let h='';
+ if(top>0)h+=`<div style="left:6px;top:0;width:40px;height:${top}px;background:${c.trk};border-radius:12px 12px 2px 2px"></div>`;
+ if(fh>0)h+=`<div style="left:6px;bottom:0;width:40px;height:${fh}px;background:${c.pri};border-radius:${Math.min(2,fh/2)}px ${Math.min(2,fh/2)}px 12px 12px"></div>`;
+ h+=`<div style="left:0;bottom:${fh+6}px;width:52px;height:4px;border-radius:2px;background:${c.pri}"></div>`;
+ h+=`<div style="left:14px;top:${iconTop}px">${ic(icon,iconOnTrack?c.pri:c.onP,1)}</div>`;
+ return `<div class="vs" style="height:${L}px">${h}</div>`;
+}
+// Horizontal slider: same grammar rotated, icon at the right end.
+function hslider(t,v,icon,W){
+ const u=W-16,fw=Math.round(v*u),rest=W-fw-16,c=T[t];
+ let h='';
+ if(fw>0)h+=`<div style="top:6px;left:0;height:40px;width:${fw}px;background:${c.pri};border-radius:12px ${Math.min(2,fw/2)}px ${Math.min(2,fw/2)}px 12px"></div>`;
+ h+=`<div style="top:0;left:${fw+6}px;width:4px;height:52px;border-radius:2px;background:${c.pri}"></div>`;
+ if(rest>0)h+=`<div style="top:6px;right:0;height:40px;width:${rest}px;background:${c.trk};border-radius:2px 12px 12px 2px"></div>`;
+ h+=`<div style="${rest>=40?'right:8px':`left:${fw-32}px`};top:14px">${ic(icon,rest>=40?c.pri:c.onP,1)}</div>`;
+ return `<div class="hs" style="width:${W}px">${h}</div>`;
+}
+const zeroIcon={music_note:'music_off',notifications:'notifications_off',call:'phone_disabled',alarm:'alarm_off'};
+const sIcon=(i,v)=>v===0&&zeroIcon[i]?zeroIcon[i]:i;
+
+// Popup. o: {v, icon, mode:'sound'|'silent', open:false, order:'fixed'|'active', extra:[{v,icon}], shadow}
+function popup(t,o){
+ const c=T[t],shadow=o.shadow===false?'none':SH;
+ const modes={sound:'notifications_active',silent:'notifications_off'};
+ let ring='';
+ if(o.open){
+  let list=o.order==='active'?[o.mode==='sound'?'silent':'sound',o.mode]:['silent','sound'];
+  ring=list.map(m=>m===o.mode
+   ?`<div class="btn40" style="background:${c.pri}">${ic(modes[m],c.onP)}</div>`
+   :`<div class="btn40 sq" style="background:${c.trk}">${ic(modes[m],c.onS)}</div>`).join('');
+ }else ring=`<div class="btn40" style="background:${c.pri}">${ic(modes[o.mode||'sound'],c.onP)}</div>`;
+ const main=`<div class="cont" style="background:${c.cont};box-shadow:${shadow}">${ring}${vslider(t,o.v,sIcon(o.icon||'music_note',o.v))}<div class="btn40">${ic('tune',c.pri)}</div></div>`;
+ const extra=(o.extra||[]).map(e=>`<div class="cont" style="background:${c.cont};box-shadow:${shadow};width:60px;margin-bottom:50px;align-items:center">${vslider(t,e.v,sIcon(e.icon,e.v))}</div>`).join('');
+ return {html:extra+main,h:20+(o.open?100:40)+10+254+10+40};
+}
+
+function wallpaper(t,W,H,app){
+ const c=T[t];
+ if(app){ // a light settings-like app as background
+  let rows='';for(let i=0;i<9;i++)rows+=`<div style="position:absolute;left:24px;right:24px;top:${96+i*76}px;height:64px;border-radius:20px;background:${c.app}"></div>`;
+  return `<div class="wall" style="background:${c.app2}"><div style="position:absolute;left:24px;right:24px;top:40px;height:44px;border-radius:22px;background:${c.app}"></div>${rows}</div>`;
+ }
+ const d=Math.max(W,H);
+ return `<svg class="wall" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="background:${c.wall}">
+ <g transform="rotate(-38 ${W/2} ${H/2})"><rect x="${W/2-d*.9}" y="${H*.15}" width="${d*1.4}" height="${d*.32}" rx="${d*.16}" fill="${c.b3}"/>
+ <rect x="${W/2-d*.6}" y="${H*.44}" width="${d*1.5}" height="${d*.3}" rx="${d*.15}" fill="${c.b1}"/>
+ <rect x="${W/2-d*.2}" y="${H*.1}" width="${d}" height="${d*.18}" rx="${d*.09}" fill="${c.b2}"/></g></svg>`;
+}
+function chrome(t){const c=T[t];return `<div class="sb" style="color:${c.bar}"><span>10:24</span><span>${ic('wifi',c.bar,1)} ${ic('battery_5_bar',c.bar,1)}</span></div><div class="nav" style="background:${c.bar}"></div>`}
+
+function screen(t,W,H,inner,app){return {W,H,html:wallpaper(t,W,H,app)+chrome(t)+inner}}
+function popupScreen(t,W,H,o,app){
+ const p=popup(t,o);
+ const top=Math.round(32+(H-32-24-p.h)/2);
+ return screen(t,W,H,`<div class="pop" style="right:8px;top:${top}px">${p.html}</div>`,app);
+}
+function sheet(t,W,H,o={}){
+ const c=T[t],sw=Math.min(W-48,800),cw=(sw-48-24)/2,bh=o.bh||36;
+ const streams=o.streams||[['Contenuti multimediali',.45,'music_note'],['Notifiche',.6,'notifications'],['Sveglia',.7,'alarm']];
+ const rows=streams.map(s=>`<div class="row"><div class="lab" style="color:${c.onS}">${s[0]}</div>${hslider(t,s[1],sIcon(s[2],s[1]),cw)}</div>`).join('');
+ const out=`<div class="out"><div><small style="color:${c.onSV}">Media riprodotti su</small><div style="color:${c.onS}">Questo tablet</div></div>${ic('tablet',c.pri)}</div>`;
+ const ob=(txt,icn)=>icn
+  ?`<span class="pb ic" style="height:${bh}px;width:${bh}px;border:1px solid ${c.pri};color:${c.onS}">${ic(icn,c.onS)}</span>`
+  :`<span class="pb" style="height:${bh}px;border:1px solid ${c.pri};color:${c.onS}">${txt}</span>`;
+ const left=o.icons?ob('','settings')+ob('','graphic_eq'):ob('Impostazioni')+ob('Pixel Controls');
+ const foot=`<div class="foot" style="height:48px"><div>${left}</div><span class="pb" style="height:${bh}px;background:${c.pri};color:${c.onP}">Fine</span></div>`;
+ const body=`<div class="sheet" style="width:${sw}px;margin-left:${-sw/2}px;background:${c.cont};box-shadow:${o.shadow===false?'none':SH};padding-bottom:${24+16}px"><div class="cols"><div>${rows}</div>${out}</div>${foot}</div>`;
+ return body;
+}
+function sheetScreen(t,W,H,o){
+ const c=T[t];
+ return {W,H,html:wallpaper(t,W,H,true)+chrome(t)+`<div class="scrim" style="background:rgba(0,0,0,${c.scrim})"></div>`+sheet(t,W,H,o)+`<div class="nav" style="background:${c.onS}"></div>`};
+}
+// Crop: render a full screen, keep only a window of it.
+function crop(s,x,y,w,h){return {W:w,H:h,html:`<div style="position:absolute;left:${-x}px;top:${-y}px;width:${s.W}px;height:${s.H}px">${s.html}</div>`}}
+
+function fig(s,title,cap){
+ return `<figure><div class="fit" style="max-width:${s.W+2}px"><div class="dev" data-w="${s.W}" data-h="${s.H}" style="width:${s.W}px;height:${s.H}px">${s.html}</div></div><figcaption><b>${title}</b>${cap}</figcaption></figure>`;
+}
+const L=[1280,854],P=[854,1280];
+const media={v:.45,icon:'music_note',mode:'sound'};
+
+document.getElementById('g1').innerHTML=[
+ fig(popupScreen('dark',...L,media),'Scuro, orizzontale','Contenitore primario T20, binario poco più scuro come sul Pixel.'),
+ fig(popupScreen('light',...L,media),'Chiaro, orizzontale','Contenitore T95, riempimento T40. Da giudicare: il contrasto tra binario e contenitore è basso.'),
+ fig(popupScreen('dark',...P,media),'Scuro, verticale','Stessa posizione e stesse misure: lo slider da 254 dp entra con ampio margine.'),
+ fig(popupScreen('light',...P,media),'Chiaro, verticale','')
+].join('');
+
+const cp=(t,o,lbl,cap)=>{const s=popupScreen(t,...L,o);return fig(crop(s,s.W-(o.extra?220:150),110,o.extra?220:150,634),lbl,cap)};
+document.getElementById('g2').innerHTML=[
+ cp('dark',{...media,open:true},'Selettore aperto, suono','Il contenitore cresce di 50 dp verso l\'alto: solo suono e silenzioso (M4).'),
+ cp('dark',{...media,open:true,mode:'silent'},'Silenzioso, ordine fisso','Proposta: silenzioso sopra, suono sotto, sempre.'),
+ cp('dark',{...media,open:true,mode:'silent',order:'active'},'Silenzioso, attiva in basso','Alternativa: la modalità attiva prende il posto del pulsante chiuso.'),
+ cp('light',{...media,open:true},'Selettore aperto, chiaro',''),
+ cp('dark',{...media,v:0},'Volume zero','Icona barrata (music_off) sul binario vuoto.'),
+ cp('dark',{...media,v:1},'Volume al massimo','Proposta: quando il binario vuoto è più corto di 40 dp, l\'icona scende dentro il riempimento, in colore onPrimary. Comportamento del Pixel non verificato.'),
+ cp('dark',{v:.6,icon:'call',mode:'sound',extra:[{v:.45,icon:'music_note'}]},'Più stream (S1)','Chiamata nel contenitore principale, media in una pillola a sinistra, slider allineati in basso.'),
+ cp('light',{v:.6,icon:'call',mode:'sound',extra:[{v:.45,icon:'music_note'}]},'Più stream, chiaro','')
+].join('');
+
+const call=[['Contenuti multimediali',.45,'music_note'],['Chiamata',.3,'call'],['Notifiche',.6,'notifications'],['Sveglia',.7,'alarm']];
+document.getElementById('g3').innerHTML=[
+ fig(sheetScreen('dark',...L,{}),'Scuro, orizzontale','Due colonne da 364 dp, 84 dp tra le righe.'),
+ fig(sheetScreen('light',...L,{}),'Chiaro, orizzontale','Scrim al 40%. Da giudicare il contenitore T95 sopra un\'app chiara.'),
+ fig(sheetScreen('dark',...P,{streams:call}),'Scuro, verticale, durante una chiamata','Foglio largo 800 dp (limite massimo); 4 righe, nessuno scorrimento.'),
+ fig(sheetScreen('light',...P,{}),'Chiaro, verticale','')
+].join('');
+
+const fc=(o,t)=>{const s=sheetScreen(t||'dark',...L,o);const x=(s.W-800)/2;return crop(s,x,s.H-110,800,110)};
+document.getElementById('g4').innerHTML=[
+ fig(fc({}),'A. Testo, 36 dp (proposta)','Come il Pixel; distingue impostazioni di sistema e app.'),
+ fig(fc({bh:40}),'B. Testo, 40 dp','Standard M3: un po\' più pesante del riferimento.'),
+ fig(fc({icons:true}),'C. Icone, 36 dp','Ingranaggio = impostazioni audio di sistema; onda = Pixel Controls (icona provvisoria). Meno chiaro senza etichetta.'),
+ fig(fc({},'light'),'A in chiaro','')
+].join('');
+
+const sp=(sh,t)=>{const s=popupScreen(t||'light',...L,{...media,shadow:sh},true);return crop(s,s.W-150,110,150,634)};
+document.getElementById('g5').innerHTML=[
+ fig(sp(true),'Chiaro, con ombra (proposta)',''),
+ fig(sp(false),'Chiaro, senza ombra',''),
+ fig(sp(true,'dark'),'Scuro, con ombra','')
+].join('');
+
+// Scale every frame to its figure width.
+const fit=()=>{for(const d of document.querySelectorAll('.dev')){const w=d.parentNode.clientWidth,k=Math.min(1,w/d.dataset.w);d.style.transform=`scale(${k})`;d.parentNode.style.height=d.dataset.h*k+'px'}};
+const ro=new ResizeObserver(fit);for(const f of document.querySelectorAll('.fit'))ro.observe(f);
+fit();
+}
+</script>
+</body>
+</html>

@@ -3,11 +3,11 @@
 > Aggiornato a ogni checkpoint. Leggere **per primo** a inizio sessione.
 
 ## Situazione
-- **Fase corrente:** **FASE 0 chiusa il 2026-11-15** (tag `fase-0-ok`, pubblicato su GitHub). **FASE 1:** sottofasi 1.A e **1.B chiuse** (1.B.5 approvato il 2026-12-13, D-019); sottofase **1.C Design** in corso (1.C.1 fatto il 2026-12-14).
+- **Fase corrente:** **FASE 0 chiusa il 2026-11-15** (tag `fase-0-ok`, pubblicato su GitHub). **FASE 1:** sottofasi 1.A e **1.B chiuse** (1.B.5 approvato il 2026-12-13, D-019); sottofase **1.C Design** in corso (1.C.1 fatto il 2026-12-14, 1.C.2 il 2026-12-15).
 - Alessandro ha di nuovo il PC: tutti i passi sono possibili.
-- **Prossimo passo:** `1.C.2` 🤖 mockup del pannello (collassato, espanso, chiaro/scuro, verticale/orizzontale) secondo `fase-1-volume/DESIGN.md`. In `DESIGN.md` restano proposte da approvare in 1.C.4: pulsanti con testo in fondo al pannello completo (D-014), carattere Google Sans Flex, tema chiaro, ombra.
+- **Prossimo passo:** `1.C.3` 🤖 movimento del pannello (comparsa, trascinamento del cursore, espansione, auto-chiusura: tempi e curve) in `fase-1-volume/DESIGN.md`. Mockup di 1.C.2 in `fase-1-volume/mockup/index.html` (anche come Artifact, link in DESIGN.md). Da approvare in 1.C.4: pulsanti con testo (D-014), Google Sans Flex, tema chiaro, ombra, più le proposte di 1.C.2 (ordine fisso del selettore suoneria, icona barrata a volume zero, icona dentro il riempimento a volume alto, pulsanti 36 dp).
 - **Spike 1.B.2 (esteso in 1.B.5):** codice nel branch `spike/1.B.2` su GitHub (archivio, mai da unire a `main`; ultimo commit `1dc0205`). Sul tablet è ancora installata l'app di spike con il suo servizio attivo (popup Compose, strategia `CONTENT` lasciata dall'ultimo ciclo, chiusura dopo 1,5 s): va bene così, verrà sostituita dalla prima build di 1.D. Se nel frattempo dà fastidio, si disattiva da Impostazioni → Accessibilità.
-- **Ultimo aggiornamento:** 2026-12-14 (1.C.1: specifiche visive in `fase-1-volume/DESIGN.md`)
+- **Ultimo aggiornamento:** 2026-12-15 (1.C.2: mockup in `fase-1-volume/mockup/`)
 
 ## Bloccanti aperti
 _Nessuno._
@@ -75,3 +75,4 @@ _Nessuno._
 | 2026-12-13 (Claude Code sul PC) | 1.B.5 | Spike esteso con popup Compose e 4 strategie, misurate con i tasti fisici (`1dc0205` su `spike/1.B.2`). Scoperta: ~151 ms fissi del sistema tra tasto e `onKeyEvent`, quindi D5 "≤ 150 ms dal tasto" irraggiungibile. Scelta `ADD_REMOVE` con pre-riscaldamento, D5 riformulata (`service→draw` ≤ 50 ms), R-8 abbassato (D-019). Dopo `adb install -r` il servizio si ricollega da solo. Allineati a HyperOS 4 / Android 17 README, CLAUDE.md, ISTRUZIONI_PROGETTO, PLAN e WORKFLOW. **Sottofase 1.B chiusa** |
 | 2026-12-14 (thread del Progetto) | — | Verificato che la conoscenza del Progetto non si sincronizza da GitHub. Corretta D-020 e WORKFLOW §5 (ricopia di `knowledge/` a ogni checkpoint da chi fa commit + push); allineati ISTRUZIONI_PROGETTO, PROMPT_RIPRESA, PLAN, CLAUDE.md. 1.C.1 non iniziato |
 | 2026-12-14 (thread del Progetto) | 1.C.1 | Specifiche visive in `DESIGN.md`: misure dagli screenshot, scala 1 dp ≈ 2,24 px ricavata dai valori AOSP di SystemUI (contenitore 60 dp, slider 254 × 40 dp, maniglia 52 × 4 dp) e confermata dalle misure. Colori: ruoli M3 + contenitore = primario T20/T95 (`system_accent1_800`/`_50`); fallback statico Tonal Spot da `#9DCFD8`. Proposte per 1.C.4: pulsanti con testo (D-014), Google Sans Flex, tema chiaro, ombra livello 2 |
+| 2026-12-15 (thread del Progetto) | 1.C.2 | Mockup HTML in scala (1 px = 1 dp, palette di fallback, schermo assunto 1280 × 854 dp) in `fase-1-volume/mockup/index.html`, pubblicato anche come Artifact privato. Nuove proposte per 1.C.4: ordine fisso del selettore suoneria, icona barrata a zero, icona dentro il riempimento a volume alto, pulsanti 36 dp. Osservato: contrasto binario/contenitore molto basso in tema chiaro |
