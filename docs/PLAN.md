@@ -145,7 +145,7 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
 - [ ] **1.C.4** ⛔ 👤 Approvazione del design di pannello e app di configurazione (modifiche registrate in DECISIONS.md); si può fare sul tablet, non serve il PC
 
 ### 1.D Sviluppo (un commit per passo, Conventional Commits in inglese con trailer `Refs: 1.D.x`, D-007)
-- [ ] **1.D.0** 🤖 CI su GitHub Actions (`.github/workflows/ci.yml`): `assembleDebug`, `lintDebug` e `testDebugUnitTest` a ogni push su `main` e a ogni PR; report e APK di debug come artefatti (D-021). Fatto quando la prima esecuzione è verde
+- [x] **1.D.0** 🤖 CI su GitHub Actions (`.github/workflows/ci.yml`): `assembleDebug`, `lintDebug` e `testDebugUnitTest` a ogni push su `main` e a ogni PR; report e APK di debug come artefatti (D-021). Prima esecuzione verde il 2026-12-15 (PR #2, circa 5 min)
 - [ ] **1.D.1** 🤖 Struttura dei pacchetti, tema Compose, design token, logger
 - [ ] **1.D.2** ⛔ 🤖 AccessibilityService: intercettazione tasti volume + `AudioManager` (stream corretto: media, oppure chiamata se in chiamata)
 - [ ] **1.D.3** ⛔ 🤖 Host overlay per Compose (finestra `TYPE_ACCESSIBILITY_OVERLAY`), secondo ENGINEERING.md §1.B.5; verifiche: pre-riscaldamento, cambio di tema, `service→draw` ≤ 50 ms
