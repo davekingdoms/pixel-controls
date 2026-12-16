@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup dell'app di configurazione</title>
+<meta name="claude:search" content="Mockup dell'app di configurazione di Pixel Controls in stile Impostazioni Pixel per un tablet Android: stato del servizio, configurazione guidata dei permessi, impostazioni del pannello del volume, diagnostica, finestre di dialogo e icona dell'app, in tema chiaro e scuro, in orizzontale e in verticale. Ogni schermata è disegnata in scala con le misure in dp e ha una didascalia con i punti da giudicare.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;700&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block">
+<style>
+/* Page chrome. Mockup frames below use 1 CSS px = 1 dp, scaled to fit. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f8,#0f1415);--ink:light-dark(#151c1e,#e3eaec);--mut:light-dark(#4e5a5d,#9fabae);--line:light-dark(#d6dfe1,#263033);--acc:light-dark(#1c6873,#9dcfd8);--card:light-dark(#ffffff,#161d1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Google Sans Flex",system-ui,sans-serif;overflow-x:clip}
+header,section{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding-top:36px;padding-bottom:8px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:700}
+h2{font-size:24px;line-height:1.2;margin:48px 0 6px}
+p{max-width:70ch;margin:0 0 10px}
+.mut{color:var(--mut);font-size:14px}
+.grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--min,520px)),1fr));align-items:start;margin-top:16px}
+figure{margin:0}
+figcaption{font-size:15px;margin-top:10px}
+figcaption b{display:block;font-size:16px}
+.fit{width:100%;overflow:hidden;border-radius:14px;border:1px solid var(--line)}
+.dev{transform-origin:0 0;position:relative;overflow:hidden}
+.open{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:20px}
+.open ol{margin:6px 0 0;padding-left:22px}
+.open li{margin:6px 0}
+.tag{color:var(--acc);font-weight:500}
+footer{max-width:1240px;margin:56px auto 40px;padding:0 20px}
+
+/* Device primitives (dp) */
+.ms{font-family:"Material Symbols Rounded";font-size:24px;line-height:1;width:24px;height:24px;display:inline-block;overflow:hidden;font-variation-settings:"FILL" 0,"wght" 400,"opsz" 24;user-select:none;flex:none}
+.ms.f{font-variation-settings:"FILL" 1,"wght" 400,"opsz" 24}
+.scr{position:absolute;inset:0;font-family:"Google Sans Flex",sans-serif}
+.sb{height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font:500 14px "Google Sans Flex",sans-serif}
+.sb span.ms{font-size:18px;width:18px;height:18px}
+.nav{position:absolute;bottom:8px;left:50%;width:108px;height:4px;margin-left:-54px;border-radius:2px}
+.col{margin:0 auto}
+.big{height:136px;display:flex;align-items:flex-end;padding:0 8px 32px;font:400 36px/44px "Google Sans Flex",sans-serif}
+.small{height:72px;display:flex;align-items:center;gap:20px;font:400 24px/32px "Google Sans Flex",sans-serif}
+.back{width:40px;height:40px;border-radius:20px;display:grid;place-items:center}
+.hdr{font:500 14px/20px "Google Sans Flex",sans-serif;padding:24px 16px 8px;display:flex;justify-content:space-between}
+.grp{display:flex;flex-direction:column;gap:2px}
+.it{display:flex;align-items:center;gap:16px;padding:16px;min-height:72px}
+.it .tx{flex:1}
+.it .t{font:500 16px/24px "Google Sans Flex",sans-serif}
+.it .s{font:400 14px/20px "Google Sans Flex",sans-serif}
+.pill{height:32px;padding:0 14px;border-radius:16px;display:inline-flex;align-items:center;font:500 14px/20px "Google Sans Flex",sans-serif;white-space:nowrap}
+.pb{height:40px;padding:0 20px;border-radius:20px;display:inline-flex;align-items:center;gap:8px;font:500 14px/20px "Google Sans Flex",sans-serif;white-space:nowrap}
+.hero{border-radius:28px;padding:20px;display:flex;gap:16px;align-items:center;margin-top:8px}
+.hero .ic{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;flex:none}
+.hero .t{font:400 22px/28px "Google Sans Flex",sans-serif}
+.hero .s{font:400 14px/20px "Google Sans Flex",sans-serif;margin-top:2px}
+.chk{width:18px;height:18px;border-radius:2px;display:grid;place-items:center;margin:11px}
+.dlg{position:absolute;border-radius:28px;padding:24px;font-family:"Google Sans Flex",sans-serif}
+.dlg h3{margin:0 0 16px;font:400 24px/32px "Google Sans Flex",sans-serif}
+.dlg p{margin:0;font:400 14px/20px "Google Sans Flex",sans-serif;max-width:none}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+.radio{display:flex;align-items:center;gap:16px;height:48px;font:400 16px/24px "Google Sans Flex",sans-serif}
+.rb{width:20px;height:20px;border-radius:10px;display:grid;place-items:center;margin:0 2px}
+.foot{display:flex;gap:16px;padding:16px;font:400 14px/20px "Google Sans Flex",sans-serif}
+</style>
+</head>
+<body>
+<header>
+<h1>App di configurazione: mockup 1.C.3b</h1>
+<p>Schermate in scala, <b>1 px = 1 dp</b>, con la <b>palette statica di fallback</b> di <code>DESIGN.md</code> (sorgente <code>#9DCFD8</code>, schema Tonal Spot 2025). Struttura, misure e testi sono in <code>DESIGN.md</code> §1.C.3b. Riferimento visivo: <code>pixel-impostazioni-suoni.jpg</code> (Impostazioni del Pixel con Android 17), da cui vengono sfondo, colore delle schede, angoli, spaziature e pulsante Indietro.</p>
+<p class="mut">Schermo assunto a 1280 × 854 dp (orizzontale) e 854 × 1280 dp (verticale), come in 1.C.2: densità reale da misurare in 1.D.1. Testi in italiano (la lingua del tablet); orari e numeri della diagnostica sono di esempio.</p>
+<div class="open">
+<b>Da decidere in 1.C.4</b> (proposta di Claude per ognuno; niente è ancora approvato)
+<ol>
+<li><span class="tag">Una sola pagina principale</span> con stato, configurazione e impostazioni, più la sottopagina Diagnostica; niente procedura guidata a schermate separate al primo avvio (§1, §2).</li>
+<li><span class="tag">Scheda di stato in cima</span> con pulsante <b>Attiva</b> (o <b>Riattiva</b> con C3) invece di un interruttore: l'app non può accendere da sola il servizio senza <code>WRITE_SECURE_SETTINGS</code> (§1, §2).</li>
+<li><span class="tag">Configurazione che si riduce a una riga</span> quando le 4 voci sono a posto (§1).</li>
+<li><span class="tag">Pulsante "Prova"</span> che mostra il popup con le impostazioni attuali, per regolare la posizione verticale (§1).</li>
+<li><span class="tag">Colonna larga al massimo 720 dp</span>, centrata, in entrambi gli orientamenti; niente doppio riquadro come le Impostazioni del Pixel Tablet (§1, §2).</li>
+<li><span class="tag">Finestra di spiegazione</span> prima di aprire le impostazioni di Accessibilità (§3).</li>
+<li><span class="tag">Lingua:</span> stringhe di base in inglese più la traduzione italiana (§1.C.3b in DESIGN.md).</li>
+<li><span class="tag">Icona dell'app</span> (§5).</li>
+</ol>
+</div>
+</header>
+
+<section>
+<h2>1. Pagina principale, tutto configurato</h2>
+<p>Barra del titolo che si riduce scorrendo: titolo a 36 sp, poi 22 sp (valori di SettingsLib di Android 17). Sfondo <code>surfaceContainer</code>, schede <code>surfaceBright</code>: gli stessi ruoli misurati sullo screenshot del Pixel. Gruppi con angoli esterni di 20 dp e interni di 4 dp, 2 dp tra le voci: misurati e confermati dal codice di SettingsLib.</p>
+<div class="grid" id="g1"></div>
+</section>
+
+<section>
+<h2>2. Primo avvio e servizio disattivato</h2>
+<p>Stesse schermate in verticale. Le voci 1 e 2 le rileva l'app; la 3 e la 4 non sono rilevabili e si spuntano a mano (D-018).</p>
+<div class="grid" id="g2"></div>
+</section>
+
+<section>
+<h2>3. Finestre di dialogo</h2>
+<p>Dialoghi Material 3: angoli 28 dp, contenitore <code>surfaceContainerHigh</code>, scrim 32%. Ritagli 1:1 attorno al dialogo.</p>
+<div class="grid" id="g3" style="--min:380px"></div>
+</section>
+
+<section>
+<h2>4. Diagnostica</h2>
+<p>Sottopagina con il pulsante Indietro a cerchio (40 dp, <code>surfaceContainerHighest</code>) e il titolo a 24 sp, come nello screenshot. Serve soprattutto ai test di sopravvivenza (1.E.4).</p>
+<div class="grid" id="g4"></div>
+</section>
+
+<section>
+<h2>5. Icona dell'app</h2>
+<p>Icona adattiva (tela di 108 dp, di cui il launcher mostra i 72 centrali; forma entro la zona sicura di 66 dp): la pillola del popup con riempimento e maniglia. Variante monocromatica per le icone a tema (Lawnchair le supporta). Mostrata con le maschere tonda e a quadrato arrotondato, a 48 dp e ingrandita.</p>
+<div class="grid" id="g5" style="--min:240px"></div>
+</section>
+
+<footer class="mut">Pixel Controls, passo 1.C.3b. Sorgente: <code>docs/fase-1-volume/mockup/configurazione.html</code> nel repo.</footer>
+
+<script>
+{
+// Static fallback palette, Tonal Spot 2025 from #9DCFD8 (material-color-utilities 0.4.0).
+const T={
+ dark:{bg:'#131B1C',card:'#242E30',hiC:'#1E2729',dlg:'#192122',onS:'#DDE7E9',onSV:'#A2ADAF',pri:'#9DCFD8',onP:'#0E474F',
+  pc:'#265961',onPC:'#B9ECF5',sc:'#273F43',onSC:'#AAC4C9',err:'#FA746F',onErr:'#490006',ec:'#871F21',onEC:'#FF9993',outV:'#404A4C',bar:'#E8EEF0'},
+ light:{bg:'#E8EFF1',card:'#F6FAFB',hiC:'#DAE4E6',dlg:'#E1EAEB',onS:'#2A3436',onSV:'#576163',pri:'#1C6873',onP:'#ECFCFF',
+  pc:'#A9EEFA',onPC:'#015B65',sc:'#CDE7EC',onSC:'#3E565A',err:'#A83836',onErr:'#FFF7F6',ec:'#FA746F',onEC:'#6E0A12',outV:'#A9B4B6',bar:'#1b2224'}
+};
+const ic=(n,c,f,sz)=>`<span class="ms${f?' f':''}" style="color:${c}${sz?`;font-size:${sz}px;width:${sz}px;height:${sz}px`:''}">${n}</span>`;
+
+function statusBar(c){return `<div class="sb" style="color:${c.onS}"><span>9:41</span><span style="display:flex;gap:6px">${ic('wifi',c.onS,1)}${ic('battery_full',c.onS,1)}</span></div>`}
+
+// One group of list items: 20 dp outer corners, 4 dp inner corners, 2 dp gaps.
+function group(c,items){
+ const n=items.length;
+ return `<div class="grp">${items.map((h,i)=>{
+  const tr=i===0?20:4,br=i===n-1?20:4;
+  return `<div style="background:${c.card};border-radius:${tr}px ${tr}px ${br}px ${br}px">${h}</div>`}).join('')}</div>`;
+}
+function item(c,o){
+ const lead=o.icon?ic(o.icon,c.onSV):'';
+ return `<div class="it">${lead}<div class="tx"><div class="t" style="color:${c.onS}">${o.t}</div>${o.s?`<div class="s" style="color:${c.onSV}">${o.s}</div>`:''}</div>${o.tr||''}</div>`;
+}
+const header=(c,t,r)=>`<div class="hdr" style="color:${c.pri}"><span>${t}</span>${r?`<span style="color:${c.onSV};font-weight:400">${r}</span>`:''}</div>`;
+const done=c=>ic('check_circle',c.pri,1);
+const openBtn=(c,t)=>`<span class="pill" style="background:${c.sc};color:${c.onSC}">${t||'Apri'}</span>`;
+const chev=c=>ic('chevron_right',c.onSV);
+const check=(c,on)=>on?`<span class="chk" style="background:${c.pri}">${ic('check',c.onP,0,16)}</span>`:`<span class="chk" style="border:2px solid ${c.onSV}"></span>`;
+
+// Pixel-style horizontal slider: 16 dp track, 4 x 44 dp handle, 6 dp gaps.
+function slider(c,v,W){
+ const u=W-16,f=Math.round(u*v);
+ return `<div style="position:relative;height:44px;width:${W}px">
+  <div style="position:absolute;left:0;top:14px;width:${f}px;height:16px;border-radius:8px 2px 2px 8px;background:${c.pri}"></div>
+  <div style="position:absolute;left:${f+6}px;top:0;width:4px;height:44px;border-radius:2px;background:${c.pri}"></div>
+  <div style="position:absolute;left:${f+16}px;top:14px;right:0;height:16px;border-radius:2px 8px 8px 2px;background:${c.hiC}"></div></div>`;
+}
+
+function hero(c,state){
+ if(state==='on')return `<div class="hero" style="background:${c.pc}">
+  <div class="ic" style="background:${c.pri}">${ic('check',c.onP)}</div>
+  <div style="flex:1"><div class="t" style="color:${c.onPC}">Pixel Controls è attivo</div>
+  <div class="s" style="color:${c.onPC};opacity:.85">I tasti volume aprono il pannello in stile Pixel</div></div>
+  <span class="pb" style="background:${c.pri};color:${c.onP}">${ic('play_arrow',c.onP,1,20)}Prova</span></div>`;
+ const c3=state==='off-c3';
+ return `<div class="hero" style="background:${c.ec}">
+  <div class="ic" style="background:${c.err}">${ic('priority_high',c.onErr)}</div>
+  <div style="flex:1"><div class="t" style="color:${c.onEC}">Pannello del volume disattivato</div>
+  <div class="s" style="color:${c.onEC};opacity:.9">${c3?'Il servizio è stato disattivato, per esempio da un arresto forzato. Puoi riattivarlo con un tocco':'I tasti volume aprono il pannello di HyperOS. Attiva Pixel Controls nelle impostazioni di Accessibilità'}</div></div>
+  <span class="pb" style="background:${c.err};color:${c.onErr}">${c3?'Riattiva':'Attiva'}</span></div>`;
+}
+
+function setupItems(c,s){
+ return [
+  item(c,{icon:'accessibility_new',t:'Accessibilità',s:s.acc?'Attiva: Pixel Controls riceve i tasti volume':'Necessaria per ricevere i tasti volume',tr:s.acc?done(c):openBtn(c,'Attiva')}),
+  item(c,{icon:'do_not_disturb_on',t:'Accesso a Non disturbare',s:s.dnd?'Concesso: la modalità silenziosa funziona':'Serve per passare alla modalità silenziosa',tr:s.dnd?done(c):openBtn(c,'Concedi')}),
+  item(c,{icon:'battery_full',t:'Batteria: Nessuna restrizione',s:'Info app → Risparmio batteria → Nessuna restrizione. Spunta quando hai fatto',tr:`${openBtn(c)}${check(c,s.bat)}`}),
+  item(c,{icon:'restart_alt',t:'Avvio automatico',s:'Attiva Pixel Controls nell\'elenco di HyperOS. Spunta quando hai fatto',tr:`${openBtn(c)}${check(c,s.auto)}`})
+ ];
+}
+
+function panelItems(c,sw){
+ return [
+  item(c,{icon:'timer',t:'Chiusura automatica',s:'Dopo 3 secondi',tr:''}),
+  `<div class="it" style="align-items:flex-start">${ic('height',c.onSV)}<div class="tx"><div class="t" style="color:${c.onS}">Posizione verticale</div>
+   <div style="margin-top:4px">${slider(c,.5,sw)}</div>
+   <div class="s" style="color:${c.onSV};display:flex;justify-content:space-between"><span>In alto</span><span>Al centro</span><span>In basso</span></div></div></div>`
+ ];
+}
+
+// Main page. o: {state, setup:{acc,dnd,bat,auto}, collapsed}
+function mainScreen(t,W,H,o){
+ const c=T[t],cw=Math.min(720,W-32),sw=cw-16-24-16-16;
+ const s=o.setup,n=[s.acc,s.dnd,s.bat,s.auto].filter(Boolean).length;
+ let h=statusBar(c);
+ h+=`<div class="col" style="width:${cw}px">`;
+ h+=`<div class="big" style="color:${c.onS}">Pixel Controls</div>`;
+ h+=hero(c,o.state);
+ if(n===4&&o.collapsed){
+  h+=header(c,'Configurazione');
+  h+=group(c,[item(c,{icon:'task_alt',t:'Configurazione completata',s:'4 di 4 · tocca per rivedere',tr:ic('expand_more',c.onSV)})]);
+ }else{
+  h+=header(c,'Configurazione',`${n} di 4`);
+  h+=group(c,setupItems(c,s));
+ }
+ h+=header(c,'Pannello del volume');
+ h+=group(c,panelItems(c,sw));
+ h+=header(c,'Informazioni');
+ h+=group(c,[item(c,{icon:'monitor_heart',t:'Diagnostica',s:'Collegamenti del servizio e verifiche',tr:chev(c)}),item(c,{icon:'info',t:'Versione',s:'0.1.0'})]);
+ h+=`<div style="height:24px"></div></div>`;
+ return {W,H,html:`<div class="scr" style="background:${c.bg}">${h}<div class="nav" style="background:${c.bar}"></div></div>`};
+}
+
+function diagScreen(t,W,H,o){
+ const c=T[t],cw=Math.min(720,W-32);
+ let h=statusBar(c);
+ h+=`<div class="col" style="width:${cw}px"><div class="small" style="color:${c.onS}"><div class="back" style="background:${c.hiC}">${ic('arrow_back',c.onS)}</div>Diagnostica</div>`;
+ h+=header(c,'Servizio');
+ h+=group(c,[
+  item(c,{t:'Stato',s:'Attivo e collegato'}),
+  item(c,{t:'Ultimo collegamento',s:'Oggi, 08:12'}),
+  item(c,{t:'Ultimo scollegamento',s:'Ieri, 23:47'}),
+  item(c,{t:'Collegamenti dall\'installazione',s:'14'})
+ ]);
+ h+=header(c,'Verifiche');
+ h+=group(c,[
+  item(c,{t:'Colori dinamici',s:o.dyn?'Dal sistema: seguono lo sfondo':'Palette statica: il sistema non fornisce colori dallo sfondo'}),
+  item(c,{t:'Riattivazione con un tocco',s:o.c3?'Disponibile: permesso WRITE_SECURE_SETTINGS concesso':'Non disponibile. Per attivarla, dal PC: adb shell pm grant io.github.davekingdoms.pixelcontrols android.permission.WRITE_SECURE_SETTINGS',tr:o.c3?done(c):ic('content_copy',c.onSV)})
+ ]);
+ h+=`<div class="foot" style="color:${c.onSV}">${ic('info',c.onSV)}<div>Con la Protezione avanzata di Android attiva, il sistema toglie l'Accessibilità alle app che non sono strumenti di accessibilità, compresa Pixel Controls. Lasciala disattivata.</div></div>`;
+ h+=`</div>`;
+ return {W,H,html:`<div class="scr" style="background:${c.bg}">${h}<div class="nav" style="background:${c.bar}"></div></div>`};
+}
+
+// Dialog on top of a dimmed main page.
+function dialogScreen(t,W,H,kind){
+ const c=T[t],base=mainScreen(t,W,H,{state:'off',setup:{acc:false,dnd:true,bat:false,auto:false}});
+ const dw=kind==='acc'?440:360;
+ let d='';
+ if(kind==='acc'){
+  d=`<div style="text-align:center;margin-bottom:16px">${ic('accessibility_new',c.pri)}</div>
+  <h3 style="color:${c.onS};text-align:center">Attivare Pixel Controls?</h3>
+  <p style="color:${c.onSV}">Nella pagina che si apre tocca <b>Pixel Controls</b> e attiva l'interruttore. HyperOS può chiedere una conferma: accettala.</p>
+  <p style="color:${c.onSV};margin-top:12px">Pixel Controls usa l'Accessibilità solo per ricevere i tasti volume: non legge lo schermo e non ha accesso a Internet.</p>
+  <div class="acts"><span class="pb" style="color:${c.pri};padding:0 12px">Annulla</span><span class="pb" style="background:${c.pri};color:${c.onP}">Apri impostazioni</span></div>`;
+ }else{
+  const r=(l,on)=>`<div class="radio" style="color:${c.onS}"><span class="rb" style="border:2px solid ${on?c.pri:c.onSV}">${on?`<span style="width:10px;height:10px;border-radius:5px;background:${c.pri}"></span>`:''}</span>${l}</div>`;
+  d=`<h3 style="color:${c.onS}">Chiusura automatica</h3>${r('3 secondi (predefinito)',true)}${r('5 secondi')}${r('10 secondi')}
+  <div class="acts" style="margin-top:16px"><span class="pb" style="color:${c.pri};padding:0 12px">Annulla</span></div>`;
+ }
+ const dh=kind==='acc'?330:300;
+ const x=(W-dw)/2,y=(H-dh)/2;
+ return {W,H,crop:{x:x-24,y:y-24,w:dw+48,h:dh+48},html:base.html.replace(/<\/div>$/,'')+
+  `<div style="position:absolute;inset:0;background:rgba(0,0,0,.32)"></div><div class="dlg" style="left:${x}px;top:${y}px;width:${dw}px;background:${c.dlg}">${d}</div></div>`};
+}
+
+function fig(s,title,cap,crop){
+ const r=crop||{x:0,y:0,w:s.W,h:s.H};
+ return `<figure><div class="fit"><div class="dev" data-w="${r.w}" data-h="${r.h}" style="width:${r.w}px;height:${r.h}px"><div style="position:absolute;left:${-r.x}px;top:${-r.y}px;width:${s.W}px;height:${s.H}px">${s.html}</div></div></div><figcaption><b>${title}</b>${cap}</figcaption></figure>`;
+}
+
+const L=[1280,854],P=[854,1280];
+const all={acc:true,dnd:true,bat:true,auto:true};
+const first={acc:false,dnd:false,bat:false,auto:false};
+document.getElementById('g1').innerHTML=[
+ fig(mainScreen('dark',...L,{state:'on',setup:all,collapsed:true}),'Scuro, orizzontale','Colonna di 720 dp centrata. "Prova" mostra il popup con le impostazioni correnti. La configurazione completata occupa una riga.'),
+ fig(mainScreen('light',...L,{state:'on',setup:all,collapsed:true}),'Chiaro, orizzontale','Schede quasi bianche su grigio azzurro: stessi ruoli dello scuro, tema chiaro non verificato su un Pixel.')
+].join('');
+document.getElementById('g2').innerHTML=[
+ fig(mainScreen('dark',...P,{state:'off',setup:first}),'Primo avvio, scuro, verticale','Scheda di stato su errorContainer. "Attiva" apre prima la spiegazione (§3), poi la pagina di Accessibilità.'),
+ fig(mainScreen('light',...P,{state:'off-c3',setup:{acc:false,dnd:true,bat:true,auto:false}}),'Servizio disattivato con C3, chiaro, verticale','Dopo un arresto forzato, se è stato concesso WRITE_SECURE_SETTINGS: "Riattiva" funziona con un tocco (Could C3, D-018).')
+].join('');
+const d1=dialogScreen('dark',...L,'acc'),d2=dialogScreen('light',...L,'acc'),d3=dialogScreen('dark',...L,'dur');
+document.getElementById('g3').innerHTML=[
+ fig(d1,'Prima dell\'Accessibilità, scuro','Spiega cosa fare nella pagina di HyperOS e cosa l\'app non fa.',d1.crop),
+ fig(d2,'Prima dell\'Accessibilità, chiaro','',d2.crop),
+ fig(d3,'Chiusura automatica, scuro','Scelta immediata al tocco, come nelle Impostazioni del Pixel; resta solo "Annulla".',d3.crop)
+].join('');
+document.getElementById('g4').innerHTML=[
+ fig(diagScreen('dark',...L,{dyn:true,c3:false}),'Scuro, orizzontale','Riattivazione con un tocco non disponibile: il comando adb si copia con l\'icona a destra.'),
+ fig(diagScreen('light',...L,{dyn:false,c3:true}),'Chiaro, orizzontale','Esempio con palette statica (se HyperOS non fornisce i colori dallo sfondo, verifica di 1.D.1) e C3 disponibile.')
+].join('');
+
+// App icon: adaptive 108 dp canvas, foreground drawn in the 66 dp safe zone.
+function iconSvg(mode,mask,size){
+ const bg=mode==='mono'?'#DAE4E6':'#1C6873',pill=mode==='mono'?'#2A3436':'#D0F8FF',fill=mode==='mono'?'#2A3436':'#9DCFD8',trk=mode==='mono'?'#DAE4E6':'#00363D',hd=mode==='mono'?'#2A3436':'#9DCFD8';
+ // Launchers show the central 72 dp of the 108 dp canvas through their mask.
+ const clip=mask==='circle'?'<circle cx="54" cy="54" r="36"/>':'<rect x="18" y="18" width="72" height="72" rx="20"/>';
+ const id='m'+Math.random().toString(36).slice(2);
+ return `<svg width="${size}" height="${size}" viewBox="18 18 72 72"><defs><clipPath id="${id}">${clip}</clipPath></defs><g clip-path="url(#${id})">
+ <rect width="108" height="108" fill="${bg}"/>
+ <rect x="42" y="30" width="24" height="48" rx="12" fill="${pill}"/>
+ <rect x="47" y="35" width="14" height="38" rx="5" fill="${trk}"/>
+ <rect x="47" y="56" width="14" height="17" rx="5" fill="${fill}"/>
+ <rect x="44" y="51" width="20" height="3" rx="1.5" fill="${hd}"/></g></svg>`;
+}
+const icoFig=(mode,title,cap)=>`<figure><div class="fit" style="display:flex;gap:24px;align-items:center;justify-content:center;padding:24px;background:${mode==='mono'?'#E8EFF1':'#131B1C'}">${iconSvg(mode,'circle',48)}${iconSvg(mode,'squircle',48)}${iconSvg(mode,'circle',144)}</div><figcaption><b>${title}</b>${cap}</figcaption></figure>`;
+document.getElementById('g5').innerHTML=[
+ icoFig('color','A colori','Sfondo primary chiaro (T40), pillola T95, binario T20, riempimento e maniglia T80: i colori del popup in tema chiaro su fondo scuro.'),
+ icoFig('mono','Monocromatica (icone a tema)','Stessa forma in un solo colore; il launcher la tinge con Dynamic Color.')
+].join('');
+
+// Scale every frame to its figure width.
+const fit=()=>{for(const d of document.querySelectorAll('.dev')){const w=d.parentNode.clientWidth,k=Math.min(1,w/d.dataset.w);d.style.transform=`scale(${k})`;d.parentNode.style.height=d.dataset.h*k+'px'}};
+const ro=new ResizeObserver(fit);for(const f of document.querySelectorAll('.fit'))ro.observe(f);
+fit();
+}
+</script>
+</body>
+</html>
