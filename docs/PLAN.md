@@ -141,7 +141,7 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
 - [x] **1.C.1** 🤖 Specifiche visive: dimensioni in dp, raggi, colori (**Dynamic Color** come fonte primaria, M8; palette statica ricavata dal teal degli screenshot solo come fallback), tipografia, elevazione (**niente blur**, D-011); disposizione dei pulsanti in fondo al pannello completo (D-014)
 - [x] **1.C.2** 🤖 Mockup: collassato, espanso, chiaro/scuro, verticale/orizzontale (`fase-1-volume/mockup/index.html`, 2026-12-15)
 - [x] **1.C.3** 🤖 Movimento: comparsa, trascinamento del cursore, espansione, auto-chiusura (tempi e curve) (valori dal codice di Android 17, D-022; prototipo `fase-1-volume/mockup/movimento.html`, 2026-12-15)
-- [ ] **1.C.3b** 🤖 App di configurazione (M9, D-013) in stile Impostazioni Pixel: onboarding dei permessi, stato del servizio, impostazioni (mockup chiaro/scuro)
+- [x] **1.C.3b** 🤖 App di configurazione (M9, D-013) in stile Impostazioni Pixel: onboarding dei permessi, stato del servizio, impostazioni (mockup chiaro/scuro) (`fase-1-volume/DESIGN.md` §1.C.3b, mockup `fase-1-volume/mockup/configurazione.html`, 2026-12-16)
 - [ ] **1.C.4** ⛔ 👤 Approvazione del design di pannello e app di configurazione (modifiche registrate in DECISIONS.md); si può fare sul tablet, non serve il PC
 
 ### 1.D Sviluppo (un commit per passo, Conventional Commits in inglese con trailer `Refs: 1.D.x`, D-007)

@@ -1,6 +1,6 @@
 # DESIGN — Fase 1: pannello del volume
 
-> Sottofase 1.C. Creato il 2026-12-14 (passo 1.C.1). Stato: **1.C.1, 1.C.2 e 1.C.3 fatti**; 1.C.3b (app di configurazione) da fare. Tutto è soggetto all'approvazione di 1.C.4.
+> Sottofase 1.C. Creato il 2026-12-14 (passo 1.C.1). Stato: **1.C.1, 1.C.2, 1.C.3 e 1.C.3b fatti**; prossimo 1.C.4 (approvazione). Tutto è soggetto all'approvazione di 1.C.4.
 
 ---
 
@@ -251,3 +251,141 @@ Con la molla di Android 17, al primo fotogramma (16 ms) il popup è entrato solo
 - Android 16 in sviluppo, per il confronto: [aosp-mirror/platform_frameworks_base](https://github.com/aosp-mirror/platform_frameworks_base) (marzo 2025).
 - Token di movimento di Material 3: `StandardMotionTokens.kt` e `ExpressiveMotionTokens.kt` in [androidx/androidx](https://github.com/androidx/androidx/tree/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens); maniglia premuta: `Slider.kt` (`ThumbContent`) nello stesso repository.
 - Animazione del bottom sheet: `design_bottom_sheet_slide_in.xml` / `_out.xml` e `integers.xml` in [material-components-android](https://github.com/material-components/material-components-android/tree/master/lib/java/com/google/android/material/bottomsheet/res).
+
+---
+
+## 1.C.3b App di configurazione (M9, D-013)
+
+### Metodo e fonti
+- **Riferimento visivo:** `riferimenti/pixel-impostazioni-suoni.jpg` (Impostazioni del Pixel di Alessandro, Android 17, tema scuro), misurato con la stessa scala di 1.C.1 (1 dp ≈ 2,24 px).
+- **Conferma dal codice:** SettingsLib di Android 17 (mirror LineageOS `lineage-24.2`, `packages/SettingsLib/SettingsTheme/res/*-v36/` e `CollapsingToolbarBaseActivity/res/values-v36/`), la libreria che dà l'aspetto all'app Impostazioni. Sfondo, colore delle schede, angoli, tipografia e barra del titolo combaciano con le misure.
+- **Mockup:** `mockup/configurazione.html`, copia pubblicata come Artifact privato di Alessandro: https://claude.ai/artifact/XSfWiDGmtGAQn9p928wuCE (1 px = 1 dp, palette statica di fallback, stesso schermo assunto di 1.C.2: 1280 × 854 dp). Tavole: pagina principale configurata (scuro/chiaro, orizzontale), primo avvio e servizio disattivato con C3 (scuro/chiaro, verticale), dialoghi, Diagnostica, icona.
+- Legenda delle fonti come in 1.C.1: **AOSP+S** valore del codice confermato dallo screenshot; **AOSP** solo codice; **M3** standard Material 3; **P** proposta di Claude.
+
+### Struttura
+Due schermate e due dialoghi, nessuna navigazione profonda.
+
+| Schermata | Contenuto |
+|---|---|
+| **Pagina principale** (si apre dall'icona e dal collegamento "Impostazioni" nella pagina del servizio in Accessibilità, `settingsActivity`, ENGINEERING §1.B.3) | Barra del titolo "Pixel Controls" → **scheda di stato** → gruppo **Configurazione** (4 voci di D-018) → gruppo **Pannello del volume** (S4) → gruppo **Informazioni** (Diagnostica, Versione) |
+| **Diagnostica** | Gruppo **Servizio** (stato, ultimo collegamento, ultimo scollegamento, numero di collegamenti: ENGINEERING §1.B.4) → gruppo **Verifiche** (colori dinamici, riattivazione con un tocco C3) → nota sulla Protezione avanzata (R-7) |
+| Dialogo **"Attivare Pixel Controls?"** | Prima di aprire le impostazioni di Accessibilità: cosa fare nella pagina di HyperOS e cosa l'app non fa |
+| Dialogo **Chiusura automatica** | Scelta tra 3 s (predefinito), 5 s, 10 s (proposta di 1.C.3) |
+
+**Niente procedura guidata separata al primo avvio (P).** Il gruppo Configurazione *è* l'onboarding: al primo avvio mostra le 4 voci da fare, dopo resta come promemoria e si riduce a una riga ("Configurazione completata · 4 di 4", tocco per riaprirla). Una procedura a schermate successive andrebbe comunque rifatta come elenco per D6 (servizio disattivato più tardi): una sola schermata copre entrambi i casi.
+
+### Scheda di stato
+In cima, sotto il titolo; angoli 28 dp, padding 20 dp, icona in un cerchio di 48 dp, titolo 22 sp, testo 14 sp, pulsante pieno 40 dp a destra (P, forma da `SettingsLibEntityHeader`/M3).
+
+| Stato (ENGINEERING §1.B.4) | Colori | Testo | Pulsante |
+|---|---|---|---|
+| *Attivo* | `primaryContainer` / `onPrimaryContainer`, cerchio `primary` con spunta | "Pixel Controls è attivo" · "I tasti volume aprono il pannello in stile Pixel" | **Prova**: mostra il popup con le impostazioni attuali (P; utile per regolare la posizione verticale). Possibile perché app e servizio sono nello stesso processo (D-016) |
+| *Abilitato ma non collegato* | `secondaryContainer` / `onSecondaryContainer`, indicatore di attesa | "Avvio del servizio…" | nessuno |
+| *Disattivato* | `errorContainer` / `onErrorContainer`, cerchio `error` con "!" | "Pannello del volume disattivato" · "I tasti volume aprono il pannello di HyperOS. Attiva Pixel Controls nelle impostazioni di Accessibilità" | **Attiva**: dialogo di spiegazione, poi pagina di Accessibilità |
+| *Disattivato* con C3 disponibile | come sopra | "…per esempio da un arresto forzato. Puoi riattivarlo con un tocco" | **Riattiva**: scrive `enabled_accessibility_services` (C3, D-018), mai in automatico |
+
+Pulsante e non interruttore: un interruttore "Usa Pixel Controls" (come gli interruttori principali delle Impostazioni) farebbe pensare che l'app possa accendere e spegnere il servizio da sola, ma senza C3 non può.
+
+### Gruppo Configurazione (onboarding, D-018)
+Intestazione "Configurazione" con il conteggio a destra ("2 di 4"). Ogni voce: icona a sinistra, titolo, descrizione, azione a destra.
+
+| # | Voce | Descrizione (da fare / fatta) | A destra | Collegamento (ENGINEERING §1.B.4) |
+|---|---|---|---|---|
+| 1 | Accessibilità | "Necessaria per ricevere i tasti volume" / "Attiva: Pixel Controls riceve i tasti volume" | "Attiva" (pulsante tonale 32 dp) / spunta `primary` | `ACTION_ACCESSIBILITY_DETAILS_SETTINGS`, ripiego `ACTION_ACCESSIBILITY_SETTINGS`; prima il dialogo di spiegazione |
+| 2 | Accesso a Non disturbare | "Serve per passare alla modalità silenziosa" / "Concesso: la modalità silenziosa funziona" | "Concedi" / spunta | `ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS` |
+| 3 | Batteria: Nessuna restrizione | "Info app → Risparmio batteria → Nessuna restrizione. Spunta quando hai fatto" | "Apri" + casella di spunta | `ACTION_APPLICATION_DETAILS_SETTINGS` |
+| 4 | Avvio automatico | "Attiva Pixel Controls nell'elenco di HyperOS. Spunta quando hai fatto" | "Apri" + casella di spunta | `AutoStartManagementActivity`, ripiego info app |
+
+- Le voci 1 e 2 si aggiornano da sole al ritorno nell'app (`onResume`); le 3 e 4 non sono rilevabili e la spunta la salva l'utente (DataStore).
+- Icone: `accessibility_new`, `do_not_disturb_on`, `battery_full`, `restart_alt`.
+- La pagina principale si rilegge a ogni ritorno in primo piano: è così che si rileva il servizio disattivato **all'apertura** (D6).
+
+### Gruppo Pannello del volume (S4)
+| Voce | Controllo | Chiave (ENGINEERING §1.B.1) |
+|---|---|---|
+| Chiusura automatica · "Dopo 3 secondi" | Dialogo a scelta singola: 3 s (predefinito), 5 s, 10 s; la scelta chiude il dialogo, resta solo "Annulla" (come le Impostazioni) | `auto_dismiss_ms` |
+| Posizione verticale | Cursore orizzontale nella voce, grammatica degli slider delle Impostazioni (binario 16 dp, maniglia 4 × 44 dp, spazio 6 dp), etichette "In alto · Al centro · In basso" | `popup_vertical_bias` |
+
+Il cursore è continuo; il valore si salva al rilascio. Con "Prova" si vede il risultato.
+
+### Diagnostica
+| Voce | Esempio | Note |
+|---|---|---|
+| Stato | "Attivo e collegato" / "Abilitato ma non collegato" / "Disattivato" | |
+| Ultimo collegamento, ultimo scollegamento | "Oggi, 08:12" | Data relativa (Oggi/Ieri) poi data breve |
+| Collegamenti dall'installazione | "14" | Serve a 1.E.4: un numero che cresce di notte indica che HyperOS ha chiuso e Android ha ricollegato |
+| Colori dinamici | "Dal sistema: seguono lo sfondo" / "Palette statica: il sistema non fornisce colori dallo sfondo" | Esito della verifica di 1.D.1, ripetuta dall'app |
+| Riattivazione con un tocco | "Disponibile: permesso WRITE_SECURE_SETTINGS concesso" / "Non disponibile. Per attivarla, dal PC: `adb shell pm grant …`" | Icona per copiare il comando (C3) |
+| Nota in fondo | "Con la Protezione avanzata di Android attiva, il sistema toglie l'Accessibilità alle app che non sono strumenti di accessibilità, compresa Pixel Controls. Lasciala disattivata." | R-7. Stile *footer* delle Impostazioni (icona `info`, testo 14 sp `onSurfaceVariant`) |
+
+Sottopagina con pulsante Indietro a cerchio (40 dp, `surfaceContainerHighest`, a 24 dp dal bordo della colonna) e titolo 24 sp (S).
+
+### Dialogo "Attivare Pixel Controls?"
+Testo proposto: «Nella pagina che si apre tocca **Pixel Controls** e attiva l'interruttore. HyperOS può chiedere una conferma: accettala. / Pixel Controls usa l'Accessibilità solo per ricevere i tasti volume: non legge lo schermo e non ha accesso a Internet.» Pulsanti "Annulla" (testo) e "Apri impostazioni" (pieno). Non è un obbligo di Google Play (l'app non è sullo store): serve perché la pagina di HyperOS mostra avvisi generici sui servizi di Accessibilità.
+
+Se l'interruttore in HyperOS fosse grigio ("impostazioni con restrizioni", R-3: succede con gli APK installati da file, non via adb come nello spike), il dialogo aggiungerà la riga «Se l'interruttore è grigio: Info app → ⋮ → Consenti impostazioni con restrizioni». **Non verificato** su HyperOS 4 → 1.D.7, solo se serve.
+
+### Misure e colori
+| Elemento | Valore | Fonte |
+|---|---|---|
+| Sfondo della pagina | `surfaceContainer` | AOSP+S (`colorBackground` in `themes_expressive.xml`; `#131B1D` misurato = `#131B1C` della palette) |
+| Schede delle voci | `surfaceBright`; premuta `surfaceContainerHigh` | AOSP+S (`settingslib_round_background*`; `#252D2F` misurato ≈ `#242E30`) |
+| Angoli dei gruppi | esterni **20 dp**, interni **4 dp** | AOSP+S (`settingslib_preference_corner_radius` = 20 dp) |
+| Spazio tra le voci | **2 dp** | S (5 px) |
+| Margine laterale delle schede | 16 dp; colonna larga al massimo **720 dp**, centrata | S per il telefono; 720 dp P per il tablet |
+| Padding delle voci | 16 dp; altezza minima 72 dp con due righe | AOSP+S (`space_small1`; voce misurata 73 dp) |
+| Titolo della voce | `titleMedium` 16 sp / 24 sp, peso 500, `onSurface` | AOSP (`PreferenceTitle`) |
+| Descrizione | `bodyMedium` 14 sp / 20 sp, `onSurfaceVariant` | AOSP (`PreferenceSummary`) |
+| Intestazione di gruppo | 14 sp peso 500, `primary`, 24 dp sopra e 8 dp sotto | AOSP (`preference_category_title` = `materialColorPrimary`), spaziatura P |
+| Barra del titolo (pagina principale) | grande **36 sp**, ridotta **22 sp**; margine sinistro 24 dp, inferiore 32 dp | AOSP (`SettingsLibCollapsingToolbarTitle.Expanded/Collapsed`) |
+| Barra del titolo (sottopagine) | Indietro 40 dp a cerchio `surfaceContainerHighest`, titolo 24 sp | S (88 px; colore `#1E282A` = `surfaceContainerHighest`) |
+| Dialoghi | angoli 28 dp, `surfaceContainerHigh`, padding 24 dp, titolo 24 sp, scrim 32% | M3 |
+| Pulsanti | pieni 40 dp, tonali 32 dp nelle voci | M3 |
+| Icone | Material Symbols Rounded 24 dp, `onSurfaceVariant` | come 1.C.1 |
+
+Ruoli in più rispetto a 1.C.1, palette statica di fallback (Tonal Spot 2025, `#9DCFD8`):
+
+| Ruolo | Scuro | Chiaro |
+|---|---|---|
+| `surfaceContainer` (sfondo) | `#131B1C` | `#E8EFF1` |
+| `surfaceBright` (schede) | `#242E30` | `#F6FAFB` |
+| `surfaceContainerHigh` (dialoghi, voce premuta) | `#192122` | `#E1EAEB` |
+| `primaryContainer` / `onPrimaryContainer` | `#265961` / `#B9ECF5` | `#A9EEFA` / `#015B65` |
+| `secondaryContainer` / `onSecondaryContainer` | `#273F43` / `#AAC4C9` | `#CDE7EC` / `#3E565A` |
+| `error` / `onError` | `#FA746F` / `#490006` | `#A83836` / `#FFF7F6` |
+| `errorContainer` / `onErrorContainer` | `#871F21` / `#FF9993` | `#FA746F` / `#6E0A12` |
+
+In Compose (1.D.7): `LargeTopAppBar` (o `LargeFlexibleTopAppBar` di M3 Expressive) con `exitUntilCollapsedScrollBehavior`; voci come `ListItem` dentro `Surface` con forma calcolata dalla posizione nel gruppo (prima, in mezzo, ultima, sola); nessuna libreria `androidx.preference` (è per le View, non per Compose). Colori dallo stesso `ColorScheme` del pannello (1.D.1): l'app e il pannello seguono insieme Dynamic Color e il tema.
+
+### Testi e lingua
+- **Proposta (P):** stringhe di base in **inglese** (`res/values/`) più traduzione **italiana** (`res/values-it/`). Il tablet è in italiano e vede l'italiano; l'inglese è coerente con D-007 (codice e README in inglese) e con le convenzioni Android. Alternativa: solo italiano, metà del lavoro sui testi.
+- Descrizione del servizio in Accessibilità (`accessibility_service_description`, ENGINEERING §1.B.3):
+  - EN: "Shows the Pixel-style volume panel when you press the volume keys. Pixel Controls only filters the volume keys: it doesn't read the screen and has no internet access."
+  - IT: «Mostra il pannello del volume in stile Pixel quando premi i tasti volume. Pixel Controls filtra solo i tasti volume: non legge lo schermo e non ha accesso a Internet.»
+
+### Icona dell'app (M9)
+Proposta (P): icona adattiva con la **pillola del popup** (contenitore, binario, riempimento e maniglia) su fondo `primary` chiaro (T40), più il livello **monocromatico** per le icone a tema (Android 13+, Lawnchair le usa). Nel mockup §5. In 1.D.7 si disegna come VectorDrawable (`ic_launcher_foreground`, `ic_launcher_monochrome`), al posto dell'icona del template.
+
+### Proposte da approvare in 1.C.4
+1. Una pagina principale con la configurazione dentro, niente procedura guidata separata.
+2. Scheda di stato con pulsante (Attiva / Riattiva / Prova) invece di un interruttore.
+3. Gruppo Configurazione che si riduce a una riga quando è completo.
+4. Pulsante "Prova" nella scheda di stato.
+5. Colonna larga al massimo 720 dp anche in orizzontale (le Impostazioni del Pixel Tablet usano due riquadri affiancati, inutili con due sole schermate).
+6. Dialogo di spiegazione prima dell'Accessibilità.
+7. Stringhe in inglese + italiano.
+8. Icona dell'app.
+
+### Non verificato (1.C.3b)
+| Cosa | Quando si verifica |
+|---|---|
+| Tema chiaro delle Impostazioni del Pixel (nessuno screenshot): stessi ruoli del codice, colori dalla palette | 1.C.4, confronto con il Pixel di Alessandro in tema chiaro |
+| `ACTION_ACCESSIBILITY_DETAILS_SETTINGS` apre la pagina del nostro servizio su HyperOS | 1.D.7 (già in ENGINEERING §1.B.3) |
+| Avvisi di HyperOS 4 all'attivazione del servizio (testo, eventuale attesa) | 1.D.7, prima installazione |
+| "Impostazioni con restrizioni" per un APK installato da file | 1.D.7, solo se si installa così |
+| `errorContainer` chiaro della palette 2025 (`#FA746F`) troppo acceso per una scheda grande | 1.C.4, a occhio |
+
+### Fonti (1.C.3b)
+- `riferimenti/pixel-impostazioni-suoni.jpg` (misure con script Python, 2026-12-16).
+- SettingsLib di Android 17: [LineageOS/android_frameworks_base, ramo lineage-24.2, packages/SettingsLib](https://github.com/LineageOS/android_frameworks_base/tree/lineage-24.2/packages/SettingsLib): `SettingsTheme/res/values-v36/dimens.xml`, `styles_expressive.xml`, `themes_expressive.xml`, `colors.xml`; `drawable-v36/settingslib_round_background*.xml`; `color-v36/settingslib_preference_bg_color.xml`; `CollapsingToolbarBaseActivity/res/values-v36/`.
+- Palette: `@material/material-color-utilities` 0.4.0, `SchemeTonalSpot` 2025, sorgente `#9DCFD8` (ruoli `surfaceContainer`, `surfaceBright`, `primaryContainer`, `errorContainer` aggiunti a quelli di 1.C.1).
