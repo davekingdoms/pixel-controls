@@ -165,3 +165,19 @@
 - **Alternative scartate:** misurare da una registrazione dello schermo del Pixel (possibile, ma più lenta e meno precisa del codice; resta utile per il confronto a occhio in 1.C.4); usare solo i token generici di Material 3 (il pannello volume ha valori suoi, es. 150 ms del pannello completo, elastico ai bordi).
 - **Motivo:** è la fonte più precisa disponibile e coerente con D-011 (riferimento: Pixel con Android 17). Android 17 ha cambiato la comparsa rispetto ad Android 16 (molla al posto della dissolvenza di 300 ms), quindi conta la versione.
 - **Passo collegato:** 1.C.3
+
+## D-023 — Design del pannello del volume approvato (2026-12-24)
+- **Decisione:** Alessandro approva in 1.C.4 le specifiche, i mockup e il movimento del pannello (`fase-1-volume/DESIGN.md` §1.C.1–§1.C.3) con tutte le proposte di Claude:
+  - pulsanti in fondo al pannello completo **con testo** ("Impostazioni", "Pixel Controls", "Fine"), alti **36 dp** con area di tocco di 48 dp (precisa D-014);
+  - carattere **Google Sans Flex** incluso nell'app; **tema chiaro** ricavato per simmetria dei toni; **ombra di livello 2** su popup e foglio;
+  - selettore della suoneria con **ordine fisso** (silenzioso sopra, suono sotto); **icona barrata** a volume zero; **icona dello stream nel riempimento** quando il binario vuoto non la contiene;
+  - **chiusura automatica in pausa** finché il dito è sul popup, poi 3 s dal rilascio; **waveform con i file Lottie di AOSP** (`lottie-compose`, nota di licenza Apache 2.0); durate **3/5/10 s** in S4.
+- **Alternative scartate:** pulsanti a icona o alti 40 dp; carattere di sistema (MiSans); niente ombra; modalità attiva sempre in basso nel selettore; timer che scade col dito fermo (come il Pixel); waveform imitata in Compose.
+- **Motivo:** fedeltà al Pixel di Alessandro (D-011) dove c'è un riferimento; proposte di Claude giudicate sui mockup dove non c'è.
+- **Passo collegato:** 1.C.4, 1.D.1, 1.D.4–1.D.6
+
+## D-024 — Design dell'app di configurazione approvato (2026-12-24)
+- **Decisione:** Alessandro approva in 1.C.4 il design dell'app di configurazione (`fase-1-volume/DESIGN.md` §1.C.3b, `mockup/configurazione.html`) con le 8 proposte: pagina principale unica con la configurazione dentro (nessuna procedura guidata separata); scheda di stato con pulsante Attiva / Riattiva / Prova invece di un interruttore; gruppo Configurazione che si riduce a una riga quando è completo; pulsante **Prova** che mostra il popup; colonna larga al massimo **720 dp**; dialogo di spiegazione prima delle impostazioni di Accessibilità; stringhe di base in **inglese** con traduzione **italiana**; icona adattiva con la pillola del popup, più il livello monocromatico.
+- **Alternative scartate:** procedura guidata a schermate al primo avvio; interruttore principale "Usa Pixel Controls"; doppio riquadro in orizzontale come le Impostazioni del Pixel Tablet; stringhe solo in italiano.
+- **Motivo:** una sola schermata copre il primo avvio e il servizio disattivato più tardi (D6); l'app non può accendere il servizio da sola senza C3; con due schermate il doppio riquadro non serve.
+- **Passo collegato:** 1.C.4, 1.D.7

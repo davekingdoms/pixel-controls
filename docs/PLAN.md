@@ -137,12 +137,12 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
 - [x] **1.B.4** 🤖 Ciclo di vita e sopravvivenza su HyperOS (R-1): avvio automatico, batteria "Nessuna restrizione", rilevamento del servizio disattivato con avviso all'utente (approvato il 2026-12-07, D-018: il rischio vero è l'arresto forzato, che disattiva il servizio)
 - [x] **1.B.5** 🤖 Nota tecnica: Compose in una finestra overlay ospitata da un Service (`LifecycleOwner` e `SavedStateRegistryOwner` del ViewTree da impostare a mano) (approvata il 2026-12-13, D-019: misure di 4 strategie sul tablet, scelta `ADD_REMOVE` con pre-riscaldamento, D5 riformulata)
 
-### 1.C Design → `fase-1-volume/DESIGN.md`
+### 1.C Design → `fase-1-volume/DESIGN.md` (chiusa il 2026-12-24)
 - [x] **1.C.1** 🤖 Specifiche visive: dimensioni in dp, raggi, colori (**Dynamic Color** come fonte primaria, M8; palette statica ricavata dal teal degli screenshot solo come fallback), tipografia, elevazione (**niente blur**, D-011); disposizione dei pulsanti in fondo al pannello completo (D-014)
 - [x] **1.C.2** 🤖 Mockup: collassato, espanso, chiaro/scuro, verticale/orizzontale (`fase-1-volume/mockup/index.html`, 2026-12-15)
 - [x] **1.C.3** 🤖 Movimento: comparsa, trascinamento del cursore, espansione, auto-chiusura (tempi e curve) (valori dal codice di Android 17, D-022; prototipo `fase-1-volume/mockup/movimento.html`, 2026-12-15)
 - [x] **1.C.3b** 🤖 App di configurazione (M9, D-013) in stile Impostazioni Pixel: onboarding dei permessi, stato del servizio, impostazioni (mockup chiaro/scuro) (`fase-1-volume/DESIGN.md` §1.C.3b, mockup `fase-1-volume/mockup/configurazione.html`, 2026-12-16)
-- [ ] **1.C.4** ⛔ 👤 Approvazione del design di pannello e app di configurazione (modifiche registrate in DECISIONS.md); si può fare sul tablet, non serve il PC
+- [x] **1.C.4** ⛔ 👤 Approvazione del design di pannello e app di configurazione (modifiche registrate in DECISIONS.md); si può fare sul tablet, non serve il PC (approvato il 2026-12-24 con tutte le proposte, D-023, D-024)
 
 ### 1.D Sviluppo (un commit per passo, Conventional Commits in inglese con trailer `Refs: 1.D.x`, D-007)
 - [x] **1.D.0** 🤖 CI su GitHub Actions (`.github/workflows/ci.yml`): `assembleDebug`, `lintDebug` e `testDebugUnitTest` a ogni push su `main` e a ogni PR; report e APK di debug come artefatti (D-021). Prima esecuzione verde il 2026-12-15 (PR #2, circa 5 min)

@@ -148,6 +148,7 @@ DataStore Preferences, chiavi iniziali (S4):
 | `androidx.datastore:datastore-preferences` | Impostazioni |
 | `androidx.lifecycle:lifecycle-runtime` (già presente come `-ktx`, **2.6.1**) | `LifecycleRegistry` per la `ComposeView` nella finestra overlay (1.B.5) |
 | `androidx.savedstate:savedstate` | `SavedStateRegistryOwner` per la stessa `ComposeView` |
+| `com.airbnb.android:lottie-compose` (in 1.D.4) | Waveform con i file Lottie di AOSP (D-023); nota di licenza Apache 2.0 nell'app |
 
 Il template fissa `lifecycle-runtime-ktx` 2.6.1 e `activity-compose` 1.8.0, versioni vecchie rispetto al BOM Compose 2026.02.01. In 1.D.1 si allineano alle ultime stabili (versioni esatte da verificare in quel momento). Nessuna libreria di dependency injection (D-016).
 

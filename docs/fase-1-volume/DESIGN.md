@@ -1,6 +1,6 @@
 # DESIGN — Fase 1: pannello del volume
 
-> Sottofase 1.C. Creato il 2026-12-14 (passo 1.C.1). Stato: **1.C.1, 1.C.2, 1.C.3 e 1.C.3b fatti**; prossimo 1.C.4 (approvazione). Tutto è soggetto all'approvazione di 1.C.4.
+> Sottofase 1.C. Creato il 2026-12-14 (passo 1.C.1). Stato: **sottofase 1.C chiusa il 2026-12-24**: design approvato in 1.C.4 con **tutte le proposte** di Claude (D-023 pannello, D-024 app di configurazione). Dove questo documento dice "proposta" o "da approvare in 1.C.4", vale come approvato; i punti "non verificato" restano da verificare nei passi indicati. Tutto è soggetto all'approvazione di 1.C.4.
 
 ---
 
