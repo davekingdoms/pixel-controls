@@ -5,9 +5,10 @@
 ## Situazione
 - **Fase corrente:** **FASE 0 chiusa il 2026-11-15** (tag `fase-0-ok`, pubblicato su GitHub). **FASE 1:** sottofasi 1.A, 1.B e **1.C chiuse** (1.C.4 approvato il 2026-12-24 con tutte le proposte, D-023, D-024); 1.D.0 (CI) fatto il 2026-12-15. Si apre la sottofase **1.D Sviluppo**.
 - Alessandro ha di nuovo il PC: tutti i passi sono possibili.
-- **Prossimo passo:** `1.D.1` 🤖 struttura dei pacchetti (ENGINEERING §1.B.1), tema Compose e design token (DESIGN §1.C.1 "Riepilogo dei token", palette di fallback, Google Sans Flex), logger. Nello stesso passo: verifica delle palette `system_accent*` di HyperOS con due sfondi, densità del tablet (`adb shell wm size`, `adb shell wm density`), allineamento delle dipendenze (ENGINEERING §Dipendenze). Serve il PC per la verifica sul tablet; il codice può scriverlo anche un thread del Progetto (la CI compila le PR, D-021).
+- **Prossimo passo:** 👤 **prova sul tablet di 1.D.1 e 1.D.2** (`1.D.8`), con il PC principale: istruzioni ed esiti in `fase-1-volume/TEST.md` §A e §B. Il codice è nella PR #7 (branch `claude/project-thread-e5a5jt`), da unire dopo la prova. Poi `1.D.3` ⛔ 🤖 host overlay per Compose.
+- **Modo di lavoro (2026-12-25):** Claude scrive il codice in autonomia nei thread del Progetto (la CI compila); quando serve il tablet avvisa Alessandro, che accende il PC principale.
 - **Spike 1.B.2 (esteso in 1.B.5):** codice nel branch `spike/1.B.2` su GitHub (archivio, mai da unire a `main`; ultimo commit `1dc0205`). Sul tablet è ancora installata l'app di spike con il suo servizio attivo (popup Compose, strategia `CONTENT` lasciata dall'ultimo ciclo, chiusura dopo 1,5 s): va bene così, verrà sostituita dalla prima build di 1.D. Se nel frattempo dà fastidio, si disattiva da Impostazioni → Accessibilità.
-- **Ultimo aggiornamento:** 2026-12-24 (1.C.4: design approvato, checkpoint di fine sottofase 1.C)
+- **Ultimo aggiornamento:** 2026-12-25 (codice di 1.D.1 e 1.D.2)
 
 ## Bloccanti aperti
 _Nessuno._
@@ -80,3 +81,4 @@ _Nessuno._
 | 2026-12-15 (thread del Progetto) | 1.D.0 | CI su GitHub Actions (`.github/workflows/ci.yml`, D-021): `assembleDebug`, `lintDebug`, `testDebugUnitTest` su JDK 25 a ogni push su `main` e a ogni PR; prima esecuzione verde (PR #2). `gradlew` reso eseguibile nel repo |
 | 2026-12-16 (thread del Progetto) | 1.C.3b | App di configurazione in `DESIGN.md` §1.C.3b: pagina principale (scheda di stato, configurazione con le 4 voci di D-018, impostazioni S4, informazioni), Diagnostica, dialoghi, testi e icona. Misure dallo screenshot delle Impostazioni del Pixel, confermate dal codice di SettingsLib di Android 17 (sfondo `surfaceContainer`, schede `surfaceBright`, angoli 20/4 dp, titolo 36 → 22 sp). Mockup `mockup/configurazione.html`, anche come Artifact privato. 8 proposte per 1.C.4 |
 | 2026-12-24 (thread del Progetto) | 1.C.4 | Alessandro approva il design di pannello e app di configurazione con tutte le proposte (D-023, D-024). `lottie-compose` aggiunto alle dipendenze di ENGINEERING. **Sottofase 1.C chiusa** (checkpoint) |
+| 2026-12-25 (thread del Progetto) | — (codice di 1.D.1 e 1.D.2) | Tema con Dynamic Color e palette statica, Google Sans Flex ridotto (D-025), token, icone, logger, `AppContainer`, DataStore; servizio di Accessibilità con filtro dei tasti, `AudioRepository`, ripetizione a timer, unit test. Dipendenze allineate alle ultime stabili. `MainActivity` mostra una schermata provvisoria di diagnostica. PR #7, in attesa della prova sul tablet. Creato `TEST.md` |
