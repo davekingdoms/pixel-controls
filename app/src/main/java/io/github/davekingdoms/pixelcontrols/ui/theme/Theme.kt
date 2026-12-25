@@ -1,58 +1,67 @@
 package io.github.davekingdoms.pixelcontrols.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+/** Colors of the volume panel that are not Material 3 roles. */
+@Immutable
+data class VolumeColors(
+    /** Popup, extra pills and full panel sheet: primary tone 20 (dark) or 95 (light). */
+    val container: Color,
+    /** Layer that dims the screen behind the full panel. */
+    val scrim: Color,
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+val LocalVolumeColors = staticCompositionLocalOf<VolumeColors> {
+    error("VolumeColors not provided: wrap the content in PixelControlsTheme")
+}
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
-)
-
+/**
+ * Theme shared by the overlay panels and the configuration app.
+ *
+ * With [dynamicColor] the colors come from the system palettes (M8); otherwise
+ * from the static palette in Color.kt.
+ */
 @Composable
 fun PixelControlsTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
+    val context = LocalContext.current
     val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+        dynamicColor && darkTheme -> dynamicDarkColorScheme(context)
+        dynamicColor -> dynamicLightColorScheme(context)
+        darkTheme -> FallbackDarkColorScheme
+        else -> FallbackLightColorScheme
     }
+    val container = when {
+        dynamicColor && darkTheme -> colorResource(android.R.color.system_accent1_800)
+        dynamicColor -> colorResource(android.R.color.system_accent1_50)
+        darkTheme -> FallbackVolumeContainerDark
+        else -> FallbackVolumeContainerLight
+    }
+    val scrimAlpha = if (darkTheme) VolumeTokens.ScrimAlphaDark else VolumeTokens.ScrimAlphaLight
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(
+        LocalVolumeColors provides VolumeColors(
+            container = container,
+            scrim = Color.Black.copy(alpha = scrimAlpha),
+        ),
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = PixelControlsTypography,
+            content = content,
+        )
+    }
 }
