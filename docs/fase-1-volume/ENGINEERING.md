@@ -150,7 +150,7 @@ DataStore Preferences, chiavi iniziali (S4):
 | `androidx.savedstate:savedstate` | `SavedStateRegistryOwner` per la stessa `ComposeView` |
 | `com.airbnb.android:lottie-compose` (in 1.D.4) | Waveform con i file Lottie di AOSP (D-023); nota di licenza Apache 2.0 nell'app |
 
-Allineate in 1.D.1 (2026-12-25) alle ultime stabili: BOM Compose 2026.12.00, `lifecycle` 2.11.1, `activity-compose` 1.13.1, `core-ktx` 1.20.0, `datastore` 1.3.0, `kotlinx-coroutines` 1.11.0 (anche `-test` per gli unit test). `savedstate` si aggiunge in 1.D.3, quando serve. Nessuna libreria di dependency injection (D-016).
+Allineate in 1.D.1 (2026-12-25) alle ultime stabili **compatibili con compileSdk 37.0**: BOM Compose 2026.09.00 (Compose 1.13, da novembre 2026, richiede compileSdk 37.1: si resta un passo indietro per non toccare D-017), `lifecycle` 2.11.1, `activity-compose` 1.13.1, `core-ktx` 1.20.0, `datastore` 1.3.0, `kotlinx-coroutines` 1.11.0 (anche `-test` per gli unit test). `savedstate` si aggiunge in 1.D.3, quando serve. Nessuna libreria di dependency injection (D-016).
 
 ### Test automatici
 - Unit test (JVM) per `StreamResolver`, `VolumeKeyHandler` (DOWN/UP/ripetizioni, schermo spento) e la macchina a stati di `OverlayController` (con tempo virtuale delle coroutine), usando un `AudioPort` finto.
