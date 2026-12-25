@@ -13,10 +13,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         SystemPalette.log(this)
+        val container = (application as PixelControlsApp).container
         setContent {
             PixelControlsTheme {
-                DevStatusScreen()
+                DevStatusScreen(container)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The listeners run only while the service is connected.
+        (application as PixelControlsApp).container.audioRepository.refresh()
     }
 }

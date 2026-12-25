@@ -2,7 +2,10 @@ package io.github.davekingdoms.pixelcontrols
 
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
+import io.github.davekingdoms.pixelcontrols.service.ServiceMonitor
 import io.github.davekingdoms.pixelcontrols.settings.SettingsRepository
+import io.github.davekingdoms.pixelcontrols.volume.AndroidAudioPort
+import io.github.davekingdoms.pixelcontrols.volume.AudioRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,4 +21,8 @@ class AppContainer(context: Context) {
     val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val settingsRepository = SettingsRepository(context.settingsDataStore, applicationScope)
+
+    val serviceMonitor = ServiceMonitor(context.settingsDataStore, applicationScope)
+
+    val audioRepository = AudioRepository(AndroidAudioPort(context))
 }

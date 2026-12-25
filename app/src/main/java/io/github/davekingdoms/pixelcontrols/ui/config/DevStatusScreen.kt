@@ -1,5 +1,7 @@
 package io.github.davekingdoms.pixelcontrols.ui.config
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,10 +12,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,6 +25,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.davekingdoms.pixelcontrols.AppContainer
 import io.github.davekingdoms.pixelcontrols.system.SystemPalette
 import io.github.davekingdoms.pixelcontrols.ui.theme.LocalVolumeColors
 
@@ -30,7 +36,7 @@ import io.github.davekingdoms.pixelcontrols.ui.theme.LocalVolumeColors
  * in the string resources.
  */
 @Composable
-fun DevStatusScreen() {
+fun DevStatusScreen(container: AppContainer) {
     Scaffold { innerPadding ->
         Column(
             modifier = Modifier
@@ -41,8 +47,34 @@ fun DevStatusScreen() {
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             Text("Pixel Controls · dev", style = MaterialTheme.typography.headlineMedium)
+            ServiceSection(container)
+            VolumeSection(container)
             ScreenSection()
             PaletteSection()
+        }
+    }
+}
+
+@Composable
+private fun ServiceSection(container: AppContainer) {
+    val context = LocalContext.current
+    val connected by container.serviceMonitor.connected.collectAsStateWithLifecycle()
+    Section("Service") {
+        Text(if (connected) "Connected" else "Not connected")
+        Button(
+            onClick = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
+        ) {
+            Text("Accessibility settings")
+        }
+    }
+}
+
+@Composable
+private fun VolumeSection(container: AppContainer) {
+    val audio by container.audioRepository.state.collectAsStateWithLifecycle()
+    Section("Volume (active: ${audio.activeStream})") {
+        audio.streams.forEach { (stream, state) ->
+            Text("$stream ${state.volume} (${state.min}–${state.max})")
         }
     }
 }
