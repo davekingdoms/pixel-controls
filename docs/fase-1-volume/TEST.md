@@ -16,17 +16,17 @@ Dalla cartella `C:\Users\aless\AndroidStudioProjects\pixel-controls`:
 ## A. Fondamenta (1.D.1)
 | # | Prova | Atteso | Esito |
 |---|---|---|---|
-| A1 | Aprire l'app in tema scuro e chiaro | Testi leggibili in Google Sans Flex, tre campioni di colore coerenti con il tema | |
-| A2 | `adb shell wm size` e `adb shell wm density`; ruotare il tablet e leggere la sezione *Window* | Valori annotati in STATE.md (Ambiente). Il popup da 374 dp entra in entrambi gli orientamenti | |
-| A3 | Annotare le tre righe `accent…`/`neutral…`, cambiare sfondo con uno di colore molto diverso, riaprire l'app | I valori cambiano. Se restano uguali, HyperOS non genera la palette e si decide per quella statica (DESIGN §1.C.1) | |
+| A1 | Aprire l'app in tema scuro e chiaro | Testi leggibili in Google Sans Flex, tre campioni di colore coerenti con il tema | OK (2026-12-26) |
+| A2 | `adb shell wm size` e `adb shell wm density`; ruotare il tablet e leggere la sezione *Window* | Valori annotati in STATE.md (Ambiente). Il popup da 374 dp entra in entrambi gli orientamenti | OK (2026-12-26): 2136 × 3200 px, 440 dpi, 776 × 1163 dp in verticale |
+| A3 | Annotare le tre righe `accent…`/`neutral…`, cambiare sfondo con uno di colore molto diverso, riaprire l'app | I valori cambiano. Se restano uguali, HyperOS non genera la palette e si decide per quella statica (DESIGN §1.C.1) | OK (2026-12-26): la palette cambia con lo sfondo (`accent1_200` da `#9BD0CF` a `#9CCFD7`, tinte vicine); HyperOS dichiara `color_source` = `home_wallpaper` |
 
 ## B. Tasti volume (1.D.2)
 | # | Prova | Atteso | Esito |
 |---|---|---|---|
-| B1 | Volume su e volume giù, un colpo alla volta | MEDIA cambia di 10 per colpo; il pannello HyperOS non compare | |
-| B2 | Tenere premuto volume giù, poi volume su | Dopo ~0,4 s il volume scorre in continuo e si ferma al rilascio; ritmo gradevole (tarabile) | |
-| B3 | Schermo spento con musica in riproduzione, premere i tasti | Il volume cambia come prima, gestito da HyperOS | |
-| B4 | Chiamata VoIP attiva (es. WhatsApp), premere i tasti | *active: CALL* e cambia CALL, non MEDIA | |
-| B5 | Cambiare il volume dallo slider del Centro di controllo di HyperOS | Il valore nell'app si aggiorna da solo entro ~1 s | |
-| B6 | Accensione + volume giù | Lo screenshot di HyperOS funziona ancora | |
-| B7 | Logcat durante B1 | `key->service` ~151 ms, `handled` pochi ms, nessun errore | |
+| B1 | Volume su e volume giù, un colpo alla volta | MEDIA cambia di 10 per colpo; il pannello HyperOS non compare | OK (2026-12-26) |
+| B2 | Tenere premuto volume giù, poi volume su | Dopo ~0,4 s il volume scorre in continuo e si ferma al rilascio; ritmo gradevole (tarabile) | OK (2026-12-26), ritmo confermato (400 ms, poi ogni 100 ms) |
+| B3 | Schermo spento con musica in riproduzione, premere i tasti | Il volume cambia come prima, gestito da HyperOS | OK (2026-12-26): i passi risultano eseguiti dal sistema |
+| B4 | Chiamata VoIP attiva (es. WhatsApp), premere i tasti | *active: CALL* e cambia CALL, non MEDIA | **da confermare**: Alessandro riferisce "tutto bene", ma nel registro audio del 2026-12-26 non c'è nessuna chiamata |
+| B5 | Cambiare il volume dallo slider del Centro di controllo di HyperOS | Il valore nell'app si aggiorna da solo entro ~1 s | OK (2026-12-26) |
+| B6 | Accensione + volume giù | Lo screenshot di HyperOS funziona ancora | OK (2026-12-26) |
+| B7 | Logcat durante B1 | `key->service` ~151 ms, `handled` pochi ms, nessun errore | **da ripetere**: righe perse, il buffer del logcat si ricicla in pochi minuti; registrare il log su file durante la prova |

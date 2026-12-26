@@ -5,10 +5,10 @@
 ## Situazione
 - **Fase corrente:** **FASE 0 chiusa il 2026-11-15** (tag `fase-0-ok`, pubblicato su GitHub). **FASE 1:** sottofasi 1.A, 1.B e **1.C chiuse** (1.C.4 approvato il 2026-12-24 con tutte le proposte, D-023, D-024); 1.D.0 (CI) fatto il 2026-12-15. Si apre la sottofase **1.D Sviluppo**.
 - Alessandro ha di nuovo il PC: tutti i passi sono possibili.
-- **Prossimo passo:** 👤 **prova sul tablet di 1.D.1 e 1.D.2** (`1.D.8`), con il PC principale: istruzioni ed esiti in `fase-1-volume/TEST.md` §A e §B. Il codice è nella PR #7 (branch `claude/project-thread-e5a5jt`), da unire dopo la prova. Poi `1.D.3` ⛔ 🤖 host overlay per Compose.
+- **Prossimo passo:** 👤 chiudere `1.D.2`: B4 (tasti durante una chiamata VoIP) e B7 (tempi nel logcat), `fase-1-volume/TEST.md` §B. Le altre prove di 1.D.1 e 1.D.2 sono superate (2026-12-26). Poi si unisce la PR #7 e parte `1.D.3` ⛔ 🤖 host overlay per Compose.
 - **Modo di lavoro (2026-12-25):** Claude scrive il codice in autonomia nei thread del Progetto (la CI compila); quando serve il tablet avvisa Alessandro, che accende il PC principale.
-- **Spike 1.B.2 (esteso in 1.B.5):** codice nel branch `spike/1.B.2` su GitHub (archivio, mai da unire a `main`; ultimo commit `1dc0205`). Sul tablet è ancora installata l'app di spike con il suo servizio attivo (popup Compose, strategia `CONTENT` lasciata dall'ultimo ciclo, chiusura dopo 1,5 s): va bene così, verrà sostituita dalla prima build di 1.D. Se nel frattempo dà fastidio, si disattiva da Impostazioni → Accessibilità.
-- **Ultimo aggiornamento:** 2026-12-25 (codice di 1.D.1 e 1.D.2)
+- **Spike 1.B.2 (esteso in 1.B.5):** codice nel branch `spike/1.B.2` su GitHub (archivio, mai da unire a `main`; ultimo commit `1dc0205`). Sul tablet è stato sostituito il 2026-12-26 dalla build della PR #7, con il servizio attivo.
+- **Ultimo aggiornamento:** 2026-12-26 (prova sul tablet di 1.D.1 e 1.D.2)
 
 ## Bloccanti aperti
 _Nessuno._
@@ -37,6 +37,7 @@ _Nessuno._
 | Claude Code | 2.1.325, installazione nativa in `C:\Users\aless\.local\bin\claude.exe` (cartella aggiunta a mano al Path utente); `claude doctor` ok; aggiornamenti automatici attivi |
 | Clone del repo | `C:\Users\aless\AndroidStudioProjects\pixel-controls` |
 | Tablet | Xiaomi Pad 8 Pro (piano), **HyperOS 4, Android 17** (aggiornamento rilevato il 2026-12-06); **senza motore di vibrazione**; Alessandro possiede la Focus Keyboard (non disponibile il 2026-12-06) |
+| Schermo del tablet | 2136 × 3200 px, 440 dpi (densità 2,75) = 776 × 1163 dp in verticale (rilevato il 2026-12-26) |
 | Build Android | `CP2A.260605.016`; `ro.build.version.sdk_full` = **37.0**; patch di sicurezza 2026-10-01 (rilevato il 2026-12-06; prima: `BP2A.250605.031.A3`, API 36.0) |
 | Versione HyperOS esatta | `ro.mi.os.version.incremental` = `OS4.0.9.0.XPYEUXM` (non beta, rilevato il 2026-12-06); prima `OS3.0.305.0.WPYEUXM` |
 | Altri servizi di Accessibilità attivi | `eu.toneiv.ubktouch` (non ha interferito nello spike; primo sospettato se i tasti non arrivano) |
@@ -57,7 +58,7 @@ _Nessuno._
 - **Possibile divergenza Git sul PC:** il 2026-11-15 Alessandro aveva modificato in locale il commit `f9cabb8` mentre Claude pubblicava la correzione `464a466` con lo stesso contenuto. Se `git pull` segnala rami divergenti: `git fetch`, verificare che `git diff origin/main --stat` sia vuoto, poi `git reset --hard origin/main`. Mai `git push --force`.
 - **Misure di latenza:** i tasti iniettati con `adb shell input keyevent` **non** passano dal filtro di Accessibilità: per misurare servono i tasti fisici (lo fa Alessandro, Claude legge il logcat). Lo spike ha una modalità a ciclo comandata via broadcast (`io.github.davekingdoms.pixelcontrols.SPIKE_CONFIG`, extra `strategy`, `timeout`, `cycle`).
 - **D-020 corretta il 2026-12-14:** la sincronizzazione da GitHub non esiste. Il repo è collegato al Progetto e i thread leggono `docs/` da lì; a ogni checkpoint chi fa commit + push ricopia i file cambiati in `knowledge/` (WORKFLOW §5). **Da fare (Alessandro):** ricopiare `docs/ISTRUZIONI_PROGETTO.md` nelle istruzioni del Progetto (cambiate il 2026-12-14).
-- **Da verificare in 1.D.1** (DESIGN.md): che HyperOS 4 generi le palette `system_accent*` dallo sfondo (altrimenti palette statica di fallback) e la densità del tablet (`adb shell wm size`, `adb shell wm density`, da annotare in Ambiente).
+- **Verificato in 1.D.1 (2026-12-26):** HyperOS 4 genera le palette `system_accent*` dallo sfondo: la palette statica resta solo di riserva. Lo schermo è 776 × 1163 dp in verticale, più piccolo dei 1280 × 854 dp (orizzontale) ipotizzati nei mockup.
 - Verifica di ogni commit di codice: `assembleDebug` + `lintDebug` senza errori (WORKFLOW §4, D-015, D-017). Dal 2026-12-15 li ripete la CI su GitHub Actions a ogni PR, con `testDebugUnitTest` (1.D.0, D-021): si unisce solo con la CI verde.
 - In Claude Code sul PC Claude legge da solo il logcat del tablet via adb: ad Alessandro servono solo le azioni fisiche e cosa vede a schermo.
 - Lingue e commit: Conventional Commits in inglese con trailer `Refs:`; README e commenti al codice in inglese; docs e conversazione in italiano (D-007).
@@ -82,3 +83,4 @@ _Nessuno._
 | 2026-12-16 (thread del Progetto) | 1.C.3b | App di configurazione in `DESIGN.md` §1.C.3b: pagina principale (scheda di stato, configurazione con le 4 voci di D-018, impostazioni S4, informazioni), Diagnostica, dialoghi, testi e icona. Misure dallo screenshot delle Impostazioni del Pixel, confermate dal codice di SettingsLib di Android 17 (sfondo `surfaceContainer`, schede `surfaceBright`, angoli 20/4 dp, titolo 36 → 22 sp). Mockup `mockup/configurazione.html`, anche come Artifact privato. 8 proposte per 1.C.4 |
 | 2026-12-24 (thread del Progetto) | 1.C.4 | Alessandro approva il design di pannello e app di configurazione con tutte le proposte (D-023, D-024). `lottie-compose` aggiunto alle dipendenze di ENGINEERING. **Sottofase 1.C chiusa** (checkpoint) |
 | 2026-12-25 (thread del Progetto) | — (codice di 1.D.1 e 1.D.2) | Tema con Dynamic Color e palette statica, Google Sans Flex ridotto (D-025), token, icone, logger, `AppContainer`, DataStore; servizio di Accessibilità con filtro dei tasti, `AudioRepository`, ripetizione a timer, unit test. Dipendenze allineate alle ultime stabili. `MainActivity` mostra una schermata provvisoria di diagnostica. PR #7, in attesa della prova sul tablet. Creato `TEST.md` |
+| 2026-12-26 (Claude sul PC) | 1.D.1 | Build della PR #7 installata sul tablet (build, lint e unit test verdi). Prove A1–A3, B1–B3, B5 e B6 superate; B4 da confermare (nessuna chiamata nel registro audio) e B7 da ripetere (logcat riciclato). 1.D.2 resta aperto |
