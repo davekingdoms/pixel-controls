@@ -1,0 +1,3 @@
+<resources>
+    <string name="accessibility_service_description">Mostra il pannello del volume in stile Pixel quando premi i tasti volume. Pixel Controls filtra solo i tasti volume: non legge lo schermo e non ha accesso a Internet.</string>
+</resources>
