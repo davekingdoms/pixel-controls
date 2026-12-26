@@ -26,7 +26,7 @@ Dalla cartella `C:\Users\aless\AndroidStudioProjects\pixel-controls`:
 | B1 | Volume su e volume giù, un colpo alla volta | MEDIA cambia di 10 per colpo; il pannello HyperOS non compare | OK (2026-12-26) |
 | B2 | Tenere premuto volume giù, poi volume su | Dopo ~0,4 s il volume scorre in continuo e si ferma al rilascio; ritmo gradevole (tarabile) | OK (2026-12-26), ritmo confermato (400 ms, poi ogni 100 ms) |
 | B3 | Schermo spento con musica in riproduzione, premere i tasti | Il volume cambia come prima, gestito da HyperOS | OK (2026-12-26): i passi risultano eseguiti dal sistema |
-| B4 | Chiamata VoIP attiva (es. WhatsApp), premere i tasti | *active: CALL* e cambia CALL, non MEDIA | **da confermare**: Alessandro riferisce "tutto bene", ma nel registro audio del 2026-12-26 non c'è nessuna chiamata |
+| B4 | Chiamata VoIP attiva (es. WhatsApp), premere i tasti | *active: CALL* e cambia CALL, non MEDIA | **da ripetere**: l'unica chiamata del 2026-12-26 (Telegram, 14:20:14–14:21:00) è avvenuta con il servizio scollegato (chiuso da HyperOS alle 14:20:10) |
 | B5 | Cambiare il volume dallo slider del Centro di controllo di HyperOS | Il valore nell'app si aggiorna da solo entro ~1 s | OK (2026-12-26) |
 | B6 | Accensione + volume giù | Lo screenshot di HyperOS funziona ancora | OK (2026-12-26) |
-| B7 | Logcat durante B1 | `key->service` ~151 ms, `handled` pochi ms, nessun errore | **da ripetere**: righe perse, il buffer del logcat si ricicla in pochi minuti; registrare il log su file durante la prova |
+| B7 | Logcat durante B1 | `key->service` ~151 ms, `handled` pochi ms, nessun errore | OK (2026-12-26): 9 pressioni, `key->service` 150–151 ms, `handled` 5–11 ms, nessun errore. Il logcat del tablet si ricicla in pochi minuti: registrarlo su file durante le prove |

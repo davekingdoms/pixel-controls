@@ -341,7 +341,7 @@ Dopo il riavvio e il **primo sblocco** il sistema ricollega da solo i servizi di
 | 1 | Servizio di Accessibilità attivo | **Sì**: `AccessibilityManager.getEnabledAccessibilityServiceList` contiene il nostro componente | `Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS` (verifica in 1.D.7), ripiego `ACTION_ACCESSIBILITY_SETTINGS` | Indispensabile |
 | 2 | Accesso a Non disturbare | **Sì**: `NotificationManager.isNotificationPolicyAccessGranted` | `ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS` | Silenzioso (M4) |
 | 3 | Risparmio batteria: **Nessuna restrizione** | No (nessuna API pubblica) | Info app (`ACTION_APPLICATION_DETAILS_SETTINGS`): HyperOS apre la sua pagina con la voce "Risparmio batteria" | Riduce il rischio che la pulizia di HyperOS colpisca l'app |
-| 4 | **Avvio automatico** attivo | No | `AutoStartManagementActivity` (vedi sopra), ripiego info app | Possibile requisito per il ritorno dopo il riavvio (da verificare) |
+| 4 | **Avvio automatico** attivo | No | `AutoStartManagementActivity` (vedi sopra), ripiego info app | **Necessario** perché il servizio torni dopo "Cancella tutto" (verificato il 2026-12-26, sotto); per il riavvio è da verificare |
 
 I punti 3 e 4 non si possono controllare, quindi l'app li mostra come istruzioni, con il collegamento e una spunta "fatto" che salva l'utente.
 
@@ -372,11 +372,21 @@ Per verificare e aprire la pagina dell'Avvio automatico, il pacchetto di HyperOS
 </queries>
 ```
 
+### "Cancella tutto" e Avvio automatico (verificato il 2026-12-26)
+"Cancella tutto" nelle recenti non fa un arresto forzato: chiude il processo (`OneKeyClean`) e lascia il servizio nell'elenco di quelli attivi. Che poi riparta dipende dall'Avvio automatico (`MIUIOP(10008)` in `appops`):
+
+| Avvio automatico | Dopo "Cancella tutto" |
+|---|---|
+| Spento | Il servizio **non riparte**, nemmeno aprendo l'app: attivo nelle Impostazioni, ma scollegato (`Crashed services` in `dumpsys accessibility`). Per ricollegarlo va spento e riacceso in Accessibilità |
+| Acceso | Il servizio riparte da solo dopo 21 s (UbikiTouch, nella stessa situazione: circa 30 s). Nel frattempo compare il pannello di HyperOS |
+
+Conseguenza per 1.D.7: lo stato *Abilitato ma non collegato* può essere permanente, non solo l'attesa dell'avvio (B-002).
+
 ### Da verificare in 1.E.4
 | Prova | Attesa |
 |---|---|
 | Riavvio con Avvio automatico spento, poi acceso | Capire se l'Avvio automatico serve |
-| "Cancella tutto" nelle recenti con l'app di configurazione aperta | Il servizio resta attivo, oppure serve il blocco dell'app nelle recenti |
+| "Cancella tutto" con l'app bloccata nelle recenti (con il solo Avvio automatico: già verificato, sopra) | Capire se il blocco evita anche i ~20 s senza servizio |
 | 24 h di uso con schermo spento a lungo (pulizia notturna di HyperOS) | Servizio ancora attivo al mattino; contatore dei collegamenti nella diagnostica |
 | "Forza arresto" dalle info app | Servizio disattivato → banner nell'app → riattivazione |
 
