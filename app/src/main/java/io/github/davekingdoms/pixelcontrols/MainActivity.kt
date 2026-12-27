@@ -4,44 +4,26 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import io.github.davekingdoms.pixelcontrols.system.SystemPalette
+import io.github.davekingdoms.pixelcontrols.ui.config.DevStatusScreen
 import io.github.davekingdoms.pixelcontrols.ui.theme.PixelControlsTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        SystemPalette.log(this)
+        val container = (application as PixelControlsApp).container
         setContent {
             PixelControlsTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                DevStatusScreen(container)
             }
         }
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    PixelControlsTheme {
-        Greeting("Android")
+    override fun onResume() {
+        super.onResume()
+        // The listeners run only while the service is connected.
+        (application as PixelControlsApp).container.audioRepository.refresh()
     }
 }

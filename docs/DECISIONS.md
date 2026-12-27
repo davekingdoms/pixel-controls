@@ -181,3 +181,9 @@
 - **Alternative scartate:** procedura guidata a schermate al primo avvio; interruttore principale "Usa Pixel Controls"; doppio riquadro in orizzontale come le Impostazioni del Pixel Tablet; stringhe solo in italiano.
 - **Motivo:** una sola schermata copre il primo avvio e il servizio disattivato più tardi (D6); l'app non può accendere il servizio da sola senza C3; con due schermate il doppio riquadro non serve.
 - **Passo collegato:** 1.C.4, 1.D.7
+
+## D-025 — Google Sans Flex ridotto nell'APK (2026-12-25)
+- **Decisione:** il file incluso (`res/font/google_sans_flex.ttf`) contiene solo l'alfabeto latino con la punteggiatura e il solo asse del peso (400–700); gli altri assi sono fissati (`opsz` 18, `wdth` 100, `slnt` 0, `ROND` 0). Pesa **155 KB** invece di 3,8 MB. Creato con `fonttools` dal file di Google Fonts; la licenza OFL è in `assets/licenses/`.
+- **Alternative scartate:** file completo (3,8 MB per una manciata di etichette); font scaricabile da Google Play Services (serve la rete, e il popup potrebbe comparire con il carattere sbagliato).
+- **Motivo:** l'app è in inglese e italiano e usa solo i pesi 400 e 500. La licenza OFL permette le versioni modificate e il font non dichiara nomi riservati.
+- **Passo collegato:** 1.C.4, 1.D.1

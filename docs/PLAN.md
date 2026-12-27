@@ -53,7 +53,7 @@ Un passo è `[x]` solo quando il suo **output** esiste (file nel Progetto/repo, 
 
 | ID | Rischio | Impatto | Dove si verifica / mitiga |
 |---|---|---|---|
-| R-1 | HyperOS chiude il servizio in background → ricompaiono volume e tendina originali | Alto | 1.B.4, 1.E.4, 2.E.3 |
+| R-1 | HyperOS chiude il servizio in background → ricompaiono volume e tendina originali. Visto il 2026-12-26 con "Cancella tutto": con l'Avvio automatico attivo il servizio torna da solo in ~20 s, senza no | Alto | 1.B.4, 1.E.4, 2.E.3 |
 | R-2 | Su HyperOS i tasti volume non arrivano al servizio di Accessibilità, o il popup di sistema compare comunque | **Bloccante per la Fase 1** | Spike 1.B.2 |
 | R-3 | Android 16 blocca l'attivazione di Accessibilità per app non installate da uno store ("impostazioni con restrizioni") | Medio | Spike 1.B.2 (installazione via adb; in alternativa sblocco manuale dalle info app) |
 | R-4 | La striscia di attivazione non intercetta lo swipe prima della tendina HyperOS | **Bloccante per la Fase 2** | Spike 2.B.1 |
@@ -146,8 +146,8 @@ Documenti: `docs/fase-1-volume/` (BRAINSTORM, ENGINEERING, DESIGN, TEST), creati
 
 ### 1.D Sviluppo (un commit per passo, Conventional Commits in inglese con trailer `Refs: 1.D.x`, D-007)
 - [x] **1.D.0** 🤖 CI su GitHub Actions (`.github/workflows/ci.yml`): `assembleDebug`, `lintDebug` e `testDebugUnitTest` a ogni push su `main` e a ogni PR; report e APK di debug come artefatti (D-021). Prima esecuzione verde il 2026-12-15 (PR #2, circa 5 min)
-- [ ] **1.D.1** 🤖 Struttura dei pacchetti, tema Compose, design token, logger
-- [ ] **1.D.2** ⛔ 🤖 AccessibilityService: intercettazione tasti volume + `AudioManager` (stream corretto: media, oppure chiamata se in chiamata)
+- [x] **1.D.1** 🤖 Struttura dei pacchetti, tema Compose, design token, logger (codice scritto il 2026-12-25, PR #7; prova sul tablet superata il 2026-12-26: `fase-1-volume/TEST.md` §A)
+- [~] **1.D.2** ⛔ 🤖 AccessibilityService: intercettazione tasti volume + `AudioManager` (stream corretto: media, oppure chiamata se in chiamata) (codice e unit test scritti il 2026-12-25, PR #7; prova sul tablet del 2026-12-26 superata tranne B4, da ripetere: `fase-1-volume/TEST.md` §B. Finché non passa, 1.D.3 non parte)
 - [ ] **1.D.3** ⛔ 🤖 Host overlay per Compose (finestra `TYPE_ACCESSIBILITY_OVERLAY`), secondo ENGINEERING.md §1.B.5; verifiche: pre-riscaldamento, cambio di tema, `service→draw` ≤ 50 ms
 - [ ] **1.D.4** 🤖 Popup: slider dello stream attivo, pulsante modalità suoneria con espansione (solo suono/silenzioso, M4), icona "tune"/waveform (M7)
 - [ ] **1.D.5** 🤖 Pannello completo (M6): media, notifiche/suoneria, sveglia, più chiamata quando serve; pulsanti "impostazioni audio di sistema" e "Pixel Controls" + "Fine" (D-014)

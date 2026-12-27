@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">Pixel Controls</string>
+    <string name="app_name" translatable="false">Pixel Controls</string>
+    <string name="accessibility_service_description">Shows the Pixel-style volume panel when you press the volume keys. Pixel Controls only filters the volume keys: it doesn\'t read the screen and has no internet access.</string>
 </resources>
