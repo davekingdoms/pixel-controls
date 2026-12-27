@@ -1,0 +1,99 @@
+package io.github.davekingdoms.pixelcontrols.overlay
+
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class OverlayControllerTest {
+    private class FakeWindow : OverlayWindow {
+        val calls = mutableListOf<String>()
+
+        override fun show(requestedAt: Long) {
+            calls += "show $requestedAt"
+        }
+
+        override fun hide() {
+            calls += "hide"
+        }
+    }
+
+    private val popup = FakeWindow()
+    private var timeout = 3_000L
+
+    private fun TestScope.controller() = OverlayController(this, popup) { timeout }
+
+    private fun TestScope.advance(ms: Long) {
+        advanceTimeBy(ms)
+        runCurrent()
+    }
+
+    @Test
+    fun `a key shows the popup, which closes after the timeout`() = runTest {
+        val controller = controller()
+
+        controller.onVolumeKey(requestedAt = 42)
+        assertEquals(OverlayState.POPUP, controller.state.value)
+        advance(2_999)
+        assertEquals(listOf("show 42"), popup.calls)
+
+        advance(1)
+        assertEquals(listOf("show 42", "hide"), popup.calls)
+        assertEquals(OverlayState.HIDDEN, controller.state.value)
+    }
+
+    @Test
+    fun `every key restarts the timer without showing the popup again`() = runTest {
+        val controller = controller()
+
+        controller.onVolumeKey(requestedAt = 0)
+        advance(2_000)
+        controller.onVolumeKey(requestedAt = 2_000)
+        advance(2_999)
+        assertEquals(listOf("show 0"), popup.calls)
+
+        advance(1)
+        assertEquals(listOf("show 0", "hide"), popup.calls)
+    }
+
+    @Test
+    fun `dismiss hides at once, and the old timer does not close the next popup`() = runTest {
+        val controller = controller()
+
+        controller.onVolumeKey(requestedAt = 0)
+        advance(1_000)
+        controller.dismiss()
+        assertEquals(listOf("show 0", "hide"), popup.calls)
+
+        controller.onVolumeKey(requestedAt = 1_000)
+        advance(2_500)
+        assertEquals(OverlayState.POPUP, controller.state.value)
+        controller.dismiss()
+    }
+
+    @Test
+    fun `dismiss does nothing when no panel is on screen`() = runTest {
+        controller().dismiss()
+
+        assertEquals(emptyList<String>(), popup.calls)
+    }
+
+    @Test
+    fun `a new timeout applies from the next key`() = runTest {
+        val controller = controller()
+        controller.onVolumeKey(requestedAt = 0)
+        advanceUntilIdle()
+
+        timeout = 10_000
+        controller.onVolumeKey(requestedAt = 0)
+        advance(9_999)
+        assertEquals(OverlayState.POPUP, controller.state.value)
+        advance(1)
+        assertEquals(OverlayState.HIDDEN, controller.state.value)
+    }
+}
