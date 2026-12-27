@@ -299,7 +299,7 @@ Il servizio **non** è `directBootAware`. Dopo un riavvio, finché il tablet non
 ### Non verificato
 | Punto | Dove si verifica |
 |---|---|
-| `setRingerMode(RINGER_MODE_SILENT)` con accesso a Non disturbare concesso funziona su HyperOS 4 senza effetti collaterali (es. attiva anche ND) | 1.D.4 |
+| `setRingerMode(RINGER_MODE_SILENT)` con accesso a Non disturbare concesso funziona su HyperOS 4 senza effetti collaterali (es. attiva anche ND) . **In AOSP Android 17 non è così**: quando lo chiede un'app, il silenzioso accende anche Non disturbare e il ritorno a suono lo spegne (`ZenModeHelper.onSetRingerModeExternal`); il pannello di sistema usa una strada interna, vietata alle app. HyperOS può differire | 1.D.4, TEST.md D5 e D6 |
 | `Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS` (Android 12+) con il nome del nostro servizio apre direttamente la sua pagina su HyperOS, invece dell'elenco | 1.D.7 |
 | Dopo un riavvio il servizio torna attivo da solo | 1.E.4 |
 
@@ -410,6 +410,10 @@ Un'unica classe che implementa `SavedStateRegistryOwner` (che a sua volta estend
 - su ogni `ComposeView`, prima del primo `addView`: `setViewTreeLifecycleOwner(owner)` e `setViewTreeSavedStateRegistryOwner(owner)`.
 
 **Strategia di composizione.** Di default una `ComposeView` distrugge la composizione quando viene staccata dalla finestra. Noi invece stacchiamo il popup a ogni chiusura (vedi la scelta qui sotto), quindi impostiamo `ViewCompositionStrategy.DisposeOnLifecycleDestroyed(owner.lifecycle)`: la composizione sopravvive al `removeView` e si distrugge solo con il servizio.
+
+**Precisazione (1.D.4, 2026-12-27).** La strategia da sola non basta. Compose aggiorna l'interfaccia con un *recomposer*, che di default appartiene alla finestra e viene cancellato quando la finestra si toglie: nel codice attuale di androidx la comparsa successiva ricompone tutto da capo, perdendo lo stato. `OverlayLifecycleOwner` ne crea quindi uno suo, che vive quanto il servizio. Conseguenza: a popup nascosto gli effetti continuano a girare, quindi le animazioni infinite (waveform) vanno fermate a mano. Effetto sui tempi da misurare in TEST.md D11.
+
+**Area toccabile.** La finestra è più grande della pillola (ombra, crescita del selettore). `OverlayWindowHost.setTouchableBounds` limita i tocchi alla pillola con `AttachedSurfaceControl.setTouchableRegion`; attorno, il tocco va all'app sotto.
 
 **Tema.** `MaterialTheme` con `dynamicLightColorScheme`/`dynamicDarkColorScheme(context)` (M8), con il contesto del servizio. Che il cambio chiaro/scuro arrivi al popup con le risorse del servizio aggiornate da `onConfigurationChanged` **non è verificato** → 1.D.3.
 

@@ -187,3 +187,9 @@
 - **Alternative scartate:** file completo (3,8 MB per una manciata di etichette); font scaricabile da Google Play Services (serve la rete, e il popup potrebbe comparire con il carattere sbagliato).
 - **Motivo:** l'app è in inglese e italiano e usa solo i pesi 400 e 500. La licenza OFL permette le versioni modificate e il font non dichiara nomi riservati.
 - **Passo collegato:** 1.C.4, 1.D.1
+
+## D-026 — 1.D.3 chiuso con prove parziali (2026-12-27)
+- **Decisione:** Alessandro chiude 1.D.3 con le prove C4 (un riavvio del servizio su 3), C5 (9 comparse su 10 entro 50 ms) e C6 (tema provato, sfondo no) incomplete. Conferma di non aver visto lampi e che i colori sono giusti. Tempi e cambio di sfondo si ricontrollano sul popup vero (1.D.4).
+- **Alternative scartate:** completare subito le prove sul popup provvisorio, che andavano comunque rifatte su quello vero.
+- **Motivo:** nessun difetto osservato; l'unica comparsa oltre soglia (58 ms) è la prima dopo l'installazione.
+- **Passo collegato:** 1.D.3, 1.D.4. B4 (tasti in chiamata, 1.D.2) resta da fare e non è coperta da questa decisione.

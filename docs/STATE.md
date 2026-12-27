@@ -5,10 +5,10 @@
 ## Situazione
 - **Fase corrente:** **FASE 0 chiusa il 2026-11-15** (tag `fase-0-ok`, pubblicato su GitHub). **FASE 1:** sottofasi 1.A, 1.B e **1.C chiuse** (1.C.4 approvato il 2026-12-24 con tutte le proposte, D-023, D-024); 1.D.0 (CI) fatto il 2026-12-15. Si apre la sottofase **1.D Sviluppo**.
 - Alessandro ha di nuovo il PC: tutti i passi sono possibili.
-- **Prossimo passo:** 🤝 chiudere `1.D.3`: Alessandro decide se accettare le prove parziali C4, C5 e C6 (`fase-1-volume/TEST.md` §C) o completarle. B4 (tasti in chiamata) è rimandata per sua scelta e non blocca. Poi `1.D.4` 🤖 popup vero.
+- **Prossimo passo:** 👤 prove sul tablet di `1.D.4` (`fase-1-volume/TEST.md` §D, build della PR #9), compresa B4 rimandata da 1.D.2. La più importante è D5: il silenzioso potrebbe accendere Non disturbare. Poi `1.D.5` 🤖 pannello completo.
 - **Modo di lavoro (2026-12-25):** Claude scrive il codice in autonomia nei thread del Progetto (la CI compila); quando serve il tablet avvisa Alessandro, che accende il PC principale.
 - **Spike 1.B.2 (esteso in 1.B.5):** codice nel branch `spike/1.B.2` su GitHub (archivio, mai da unire a `main`; ultimo commit `1dc0205`). Sul tablet è stato sostituito il 2026-12-26 dalla build della PR #7, con il servizio attivo.
-- **Ultimo aggiornamento:** 2026-12-27 (prove sul tablet di 1.D.3)
+- **Ultimo aggiornamento:** 2026-12-27 (1.D.3 chiuso, codice di 1.D.4)
 
 ## Bloccanti aperti
 _Nessuno._
@@ -86,3 +86,4 @@ _Nessuno._
 | 2026-12-26 (Claude sul PC) | 1.D.1 | Build della PR #7 installata sul tablet (build, lint e unit test verdi). Prove A1–A3, B1–B3, B5 e B6 superate; poi anche B7. "Cancella tutto" chiudeva il servizio senza farlo ripartire: risolto con l'Avvio automatico di HyperOS (ENGINEERING §1.B.4, R-1, B-002). B4 da ripetere: durante la chiamata il servizio era scollegato. 1.D.2 resta aperto |
 | 2026-12-27 (thread del Progetto) | — (codice di 1.D.3) | PR #7 unita in `main`. Alessandro rimanda B4. Finestra overlay per Compose (`OverlayLifecycleOwner`, `OverlayWindowHost` con `ADD_REMOVE` e pre-riscaldamento, `OverlayController` con chiusura a tempo), popup provvisorio, unit test. Prove C in `TEST.md`, da fare insieme a B4 |
 | 2026-12-27 (Claude sul PC) | — (prove di 1.D.3) | Build della PR #8 installata sul tablet. C1–C3 e C7–C9 superate. Dopo un secondo giro: C4 parziale (un ciclo su 3, 46 ms), C5 9 su 10 (28–49 ms, 58 ms la prima dopo l'installazione), C6 parziale (tema sì, sfondo no). B4 rimandata da Alessandro. 1.D.3 resta aperto |
+| 2026-12-27 (thread del Progetto) | 1.D.3 | Prove parziali accettate da Alessandro (D-026), PR #8 unita. Scritto il codice di 1.D.4 (PR #9): slider, selettore della suoneria, waveform Lottie, recomposer legato al servizio, area toccabile della finestra. Trovato nel codice AOSP che il silenzioso chiesto da un'app accende Non disturbare: da verificare su HyperOS (D5). B4 ancora da fare |
