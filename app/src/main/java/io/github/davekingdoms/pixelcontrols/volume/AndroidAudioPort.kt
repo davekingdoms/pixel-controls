@@ -5,10 +5,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.database.ContentObserver
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
 import android.os.Handler
+import android.provider.Settings
 import io.github.davekingdoms.pixelcontrols.log.Logger
 
 class AndroidAudioPort(private val context: Context) : AudioPort {
@@ -26,10 +28,33 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
 
     private val ringerReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            Logger.d { "ringer broadcast, dnd filter=$interruptionFilter" }
+            Logger.d { "ringer broadcast: ${describeRinger()}" }
             onChange?.invoke(AudioChange.Ringer)
         }
     }
+
+    private val dndReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            Logger.d { "dnd broadcast: ${describeRinger()}" }
+            if (!isDndActive) {
+                dndRingerMode.onDndEnded()?.let { chosen ->
+                    if (chosen != reportedRingerMode) setRingerMode(chosen)
+                }
+            }
+            onChange?.invoke(AudioChange.Ringer)
+        }
+    }
+
+    private val storedRingerObserver = object : ContentObserver(Handler(context.mainLooper)) {
+        override fun onChange(selfChange: Boolean) {
+            Logger.d { "stored ringer: ${describeRinger()}" }
+            // Once Do Not Disturb is off the system writes the mode it restores,
+            // which is not a choice of the user.
+            if (isDndActive) dndRingerMode.onStoredChanged(storedRingerMode)
+            onChange?.invoke(AudioChange.Ringer)
+        }
+    }
+    private val dndRingerMode = DndRingerMode()
 
     private val modeListener =
         AudioManager.OnModeChangedListener { onChange?.invoke(AudioChange.AudioMode) }
@@ -49,14 +74,32 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
     private val interruptionFilter: Int
         get() = notificationManager.currentInterruptionFilter
 
+    private val isDndActive: Boolean
+        get() = when (interruptionFilter) {
+            NotificationManager.INTERRUPTION_FILTER_PRIORITY,
+            NotificationManager.INTERRUPTION_FILTER_ALARMS,
+            NotificationManager.INTERRUPTION_FILTER_NONE,
+            -> true
+            else -> false
+        }
+
+    private val reportedRingerMode: RingerMode
+        get() = ringerModeOf(audioManager.ringerMode)
+
+    private val storedRingerMode: RingerMode
+        get() = ringerModeOf(
+            Settings.Global.getInt(
+                context.contentResolver,
+                Settings.Global.MODE_RINGER,
+                AudioManager.RINGER_MODE_NORMAL,
+            ),
+        )
+
     override val mode: Int
         get() = audioManager.mode
 
     override val ringerMode: RingerMode
-        get() = when (audioManager.ringerMode) {
-            AudioManager.RINGER_MODE_NORMAL -> RingerMode.SOUND
-            else -> RingerMode.SILENT
-        }
+        get() = dndRingerMode.current(isDndActive, reportedRingerMode, storedRingerMode)
 
     // Without a privileged permission the system lists only the active players.
     override val isPlaying: Boolean
@@ -89,7 +132,7 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
 
     override fun setRingerMode(mode: RingerMode): Boolean {
         if (!notificationManager.isNotificationPolicyAccessGranted) return false
-        val filterBefore = interruptionFilter
+        val before = describeRinger()
         try {
             audioManager.ringerMode = when (mode) {
                 RingerMode.SOUND -> AudioManager.RINGER_MODE_NORMAL
@@ -99,12 +142,10 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
             Logger.w("Ringer mode refused", error)
             return false
         }
-        // In AOSP an app that chooses "silent" also turns Do Not Disturb on. To be
-        // checked on HyperOS (ENGINEERING.md §1.B.3).
-        Logger.d {
-            "ringer mode $mode -> ${audioManager.ringerMode}, " +
-                "dnd filter $filterBefore -> $interruptionFilter"
-        }
+        dndRingerMode.onChosen(mode, isDndActive)
+        // In AOSP an app that chooses "silent" also turns Do Not Disturb on. HyperOS
+        // does not (test D5): the log would show it if an update changed that.
+        Logger.d { "ringer mode $mode: $before -> ${describeRinger()}" }
         return true
     }
 
@@ -122,6 +163,16 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
             IntentFilter(AudioManager.RINGER_MODE_CHANGED_ACTION),
             Context.RECEIVER_EXPORTED,
         )
+        context.registerReceiver(
+            dndReceiver,
+            IntentFilter(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED),
+            Context.RECEIVER_EXPORTED,
+        )
+        context.contentResolver.registerContentObserver(
+            Settings.Global.getUriFor(Settings.Global.MODE_RINGER),
+            false,
+            storedRingerObserver,
+        )
         audioManager.addOnModeChangedListener(context.mainExecutor, modeListener)
         lastReportedPlaying = null
         audioManager.registerAudioPlaybackCallback(playbackCallback, Handler(context.mainLooper))
@@ -133,9 +184,19 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
         onChange = null
         context.unregisterReceiver(volumeReceiver)
         context.unregisterReceiver(ringerReceiver)
+        context.unregisterReceiver(dndReceiver)
+        context.contentResolver.unregisterContentObserver(storedRingerObserver)
         audioManager.removeOnModeChangedListener(modeListener)
         audioManager.unregisterAudioPlaybackCallback(playbackCallback)
     }
+
+    private fun ringerModeOf(androidMode: Int) = when (androidMode) {
+        AudioManager.RINGER_MODE_NORMAL -> RingerMode.SOUND
+        else -> RingerMode.SILENT
+    }
+
+    private fun describeRinger() =
+        "[reported=$reportedRingerMode stored=$storedRingerMode dnd filter=$interruptionFilter]"
 
     private fun isMedia(config: AudioPlaybackConfiguration) =
         when (config.audioAttributes.usage) {
