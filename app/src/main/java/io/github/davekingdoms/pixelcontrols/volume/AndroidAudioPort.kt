@@ -134,9 +134,11 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
         if (!notificationManager.isNotificationPolicyAccessGranted) return false
         val before = describeRinger()
         try {
-            audioManager.ringerMode = when (mode) {
-                RingerMode.SOUND -> AudioManager.RINGER_MODE_NORMAL
-                RingerMode.SILENT -> AudioManager.RINGER_MODE_SILENT
+            dndRingerMode.requestsFor(mode, isDndActive, reportedRingerMode).forEach { request ->
+                audioManager.ringerMode = when (request) {
+                    RingerMode.SOUND -> AudioManager.RINGER_MODE_NORMAL
+                    RingerMode.SILENT -> AudioManager.RINGER_MODE_SILENT
+                }
             }
         } catch (error: SecurityException) {
             Logger.w("Ringer mode refused", error)

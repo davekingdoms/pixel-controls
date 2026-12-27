@@ -5,7 +5,7 @@
 ## Situazione
 - **Fase corrente:** **FASE 0 chiusa il 2026-11-15** (tag `fase-0-ok`, pubblicato su GitHub). **FASE 1:** sottofasi 1.A, 1.B e **1.C chiuse** (1.C.4 approvato il 2026-12-24 con tutte le proposte, D-023, D-024); 1.D.0 (CI) fatto il 2026-12-15. Si apre la sottofase **1.D Sviluppo**.
 - Alessandro ha di nuovo il PC: tutti i passi sono possibili.
-- **Prossimo passo:** 🤝 decidere come trattare il resto di B-003 (con Non disturbare acceso il silenzioso scelto dal popup non cambia la suoneria finché Non disturbare non si spegne): spike sull'alternativa oppure limite accettato. Poi chiudere `1.D.4`. Prove D1–D9 e D14 superate, D15 KO in parte; rimandate D10, D12, D13 (= B4) e i riavvii di D11 (`fase-1-volume/TEST.md` §D). Poi `1.D.5` 🤖 pannello completo.
+- **Prossimo passo:** 👤 ripetere sul tablet D15 con l'ultima build della PR #9 (il silenzioso passa prima da suono, B-003), poi chiudere `1.D.4`. Prove D1–D9 e D14 superate; rimandate D10, D12, D13 (= B4) e i riavvii di D11 (`fase-1-volume/TEST.md` §D). Poi `1.D.5` 🤖 pannello completo.
 - **Modo di lavoro (2026-12-25):** Claude scrive il codice in autonomia nei thread del Progetto (la CI compila); quando serve il tablet avvisa Alessandro, che accende il PC principale.
 - **Spike 1.B.2 (esteso in 1.B.5):** codice nel branch `spike/1.B.2` su GitHub (archivio, mai da unire a `main`; ultimo commit `1dc0205`). Sul tablet è stato sostituito il 2026-12-26 dalla build della PR #7, con il servizio attivo.
 - **Ultimo aggiornamento:** 2026-12-27 (prove sul tablet di 1.D.4)

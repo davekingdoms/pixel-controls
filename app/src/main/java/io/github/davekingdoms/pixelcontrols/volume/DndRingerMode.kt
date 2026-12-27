@@ -19,6 +19,19 @@ class DndRingerMode {
     fun current(dndActive: Boolean, reported: RingerMode, stored: RingerMode): RingerMode =
         if (dndActive) chosen ?: stored else reported
 
+    /**
+     * What to ask Android, in order, to get [mode]. While Do Not Disturb is on the
+     * reported mode is already "silent", and asking for it again changes nothing:
+     * it takes a passage through "sound" (test D15). The system writes only the
+     * last of the two modes in the settings.
+     */
+    fun requestsFor(mode: RingerMode, dndActive: Boolean, reported: RingerMode): List<RingerMode> =
+        if (dndActive && mode == reported) {
+            RingerMode.entries.filter { it != mode } + mode
+        } else {
+            listOf(mode)
+        }
+
     fun onChosen(mode: RingerMode, dndActive: Boolean) {
         chosen = if (dndActive) mode else null
     }

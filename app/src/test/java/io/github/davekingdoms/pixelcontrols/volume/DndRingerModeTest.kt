@@ -47,6 +47,30 @@ class DndRingerModeTest {
     }
 
     @Test
+    fun `silent in Do Not Disturb passes through sound, because it is already reported`() {
+        assertEquals(
+            listOf(RingerMode.SOUND, RingerMode.SILENT),
+            ringer.requestsFor(RingerMode.SILENT, dndActive = true, reported = RingerMode.SILENT),
+        )
+    }
+
+    @Test
+    fun `the other changes are asked directly`() {
+        assertEquals(
+            listOf(RingerMode.SOUND),
+            ringer.requestsFor(RingerMode.SOUND, dndActive = true, reported = RingerMode.SILENT),
+        )
+        assertEquals(
+            listOf(RingerMode.SILENT),
+            ringer.requestsFor(RingerMode.SILENT, dndActive = true, reported = RingerMode.SOUND),
+        )
+        assertEquals(
+            listOf(RingerMode.SILENT),
+            ringer.requestsFor(RingerMode.SILENT, dndActive = false, reported = RingerMode.SOUND),
+        )
+    }
+
+    @Test
     fun `a mode chosen with Do Not Disturb off is not applied again`() {
         ringer.onChosen(RingerMode.SILENT, dndActive = false)
 
