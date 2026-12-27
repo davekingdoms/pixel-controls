@@ -14,9 +14,11 @@ import io.github.davekingdoms.pixelcontrols.log.Logger
 import io.github.davekingdoms.pixelcontrols.overlay.OverlayController
 import io.github.davekingdoms.pixelcontrols.overlay.OverlayLifecycleOwner
 import io.github.davekingdoms.pixelcontrols.overlay.OverlayWindowHost
+import io.github.davekingdoms.pixelcontrols.overlay.RingerSelector
+import io.github.davekingdoms.pixelcontrols.system.SystemIntents
 import io.github.davekingdoms.pixelcontrols.system.SystemPalette
 import io.github.davekingdoms.pixelcontrols.ui.theme.PixelControlsTheme
-import io.github.davekingdoms.pixelcontrols.ui.volume.PlaceholderPopup
+import io.github.davekingdoms.pixelcontrols.ui.volume.VolumePopup
 import io.github.davekingdoms.pixelcontrols.volume.VolumeKeyHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,15 +58,42 @@ class PixelControlsAccessibilityService : AccessibilityService() {
         audio.start()
 
         val lifecycleOwner = OverlayLifecycleOwner()
-        val popup = OverlayWindowHost(
+        // The window, its content and the controller need each other: the content is
+        // composed only when the window is added, after all of them exist.
+        lateinit var popup: OverlayWindowHost
+        lateinit var overlay: OverlayController
+        lateinit var ringerSelector: RingerSelector
+        popup = OverlayWindowHost(
             name = "popup",
             context = this,
             owner = lifecycleOwner,
-            onOutsideTouch = { connection?.overlay?.dismiss() },
+            onOutsideTouch = { overlay.dismiss() },
         ) {
-            PixelControlsTheme { PlaceholderPopup(audio.state) }
+            PixelControlsTheme {
+                VolumePopup(
+                    audioState = audio.state,
+                    overlayState = overlay.state,
+                    onVolumeChange = { stream, volume ->
+                        audio.setVolume(stream, volume)
+                        overlay.onInteraction()
+                    },
+                    onRingerTap = ringerSelector::onTap,
+                    // The full panel arrives with 1.D.5.
+                    onSettingsClick = overlay::onInteraction,
+                    onBoundsChange = popup::setTouchableBounds,
+                )
+            }
         }
-        val overlay = OverlayController(scope, popup, ::autoDismissMs)
+        overlay = OverlayController(scope, popup, ::autoDismissMs)
+        ringerSelector = RingerSelector(
+            audio = audio,
+            overlay = overlay,
+            uptimeMs = SystemClock::uptimeMillis,
+            onAccessMissing = {
+                overlay.dismiss()
+                SystemIntents.openDndAccess(this)
+            },
+        )
         connection = Connection(
             scope = scope,
             keyHandler = VolumeKeyHandler(

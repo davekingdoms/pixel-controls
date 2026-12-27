@@ -1,3 +1,11 @@
 <resources>
     <string name="accessibility_service_description">Mostra il pannello del volume in stile Pixel quando premi i tasti volume. Pixel Controls filtra solo i tasti volume: non legge lo schermo e non ha accesso a Internet.</string>
+    <string name="stream_media">Contenuti multimediali</string>
+    <string name="stream_call">Chiamate</string>
+    <string name="stream_ring">Suoneria</string>
+    <string name="stream_notification">Notifiche</string>
+    <string name="stream_alarm">Sveglie</string>
+    <string name="ringer_sound">Suoneria: suono</string>
+    <string name="ringer_silent">Suoneria: silenzioso</string>
+    <string name="volume_settings">Impostazioni del volume</string>
 </resources>

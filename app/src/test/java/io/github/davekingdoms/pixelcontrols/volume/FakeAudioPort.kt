@@ -5,6 +5,9 @@ import android.media.AudioManager
 /** In-memory audio system with the ranges measured on the tablet (spike 1.B.2). */
 class FakeAudioPort : AudioPort {
     override var mode = AudioManager.MODE_NORMAL
+    override var ringerMode = RingerMode.SOUND
+    override var isPlaying = false
+    var hasPolicyAccess = true
 
     val volumes = mutableMapOf(
         VolumeStream.MEDIA to StreamState(volume = 50, min = 0, max = 160, muted = false),
@@ -14,7 +17,7 @@ class FakeAudioPort : AudioPort {
         VolumeStream.ALARM to StreamState(volume = 7, min = 1, max = 15, muted = false),
     )
 
-    var listener: ((VolumeStream?) -> Unit)? = null
+    var listener: ((AudioChange) -> Unit)? = null
         private set
 
     override fun readStream(stream: VolumeStream) = volumes.getValue(stream)
@@ -26,11 +29,20 @@ class FakeAudioPort : AudioPort {
         setVolume(stream, (current.volume + delta).coerceIn(current.min, current.max))
     }
 
-    fun setVolume(stream: VolumeStream, volume: Int) {
+    override fun setVolume(stream: VolumeStream, volume: Int) {
         volumes[stream] = volumes.getValue(stream).copy(volume = volume)
     }
 
-    override fun startListening(onChange: (VolumeStream?) -> Unit) {
+    override fun setRingerMode(mode: RingerMode): Boolean {
+        if (!hasPolicyAccess) return false
+        ringerMode = mode
+        for (stream in listOf(VolumeStream.RING, VolumeStream.NOTIFICATION)) {
+            volumes[stream] = volumes.getValue(stream).copy(muted = mode == RingerMode.SILENT)
+        }
+        return true
+    }
+
+    override fun startListening(onChange: (AudioChange) -> Unit) {
         listener = onChange
     }
 

@@ -84,6 +84,39 @@ class OverlayControllerTest {
     }
 
     @Test
+    fun `an interaction restarts the timer, but does not show a hidden popup`() = runTest {
+        val controller = controller()
+        controller.onInteraction()
+        assertEquals(emptyList<String>(), popup.calls)
+
+        controller.onVolumeKey(requestedAt = 0)
+        advance(2_000)
+        controller.onInteraction()
+        advance(2_999)
+        assertEquals(OverlayState.POPUP, controller.state.value)
+        advance(1)
+        assertEquals(OverlayState.HIDDEN, controller.state.value)
+    }
+
+    @Test
+    fun `the ringer selector opens only from the popup and closes with it`() = runTest {
+        val controller = controller()
+        controller.openRingerSelector()
+        assertEquals(OverlayState.HIDDEN, controller.state.value)
+
+        controller.onVolumeKey(requestedAt = 0)
+        controller.openRingerSelector()
+        assertEquals(OverlayState.RINGER_SELECTOR, controller.state.value)
+
+        controller.onVolumeKey(requestedAt = 0)
+        assertEquals(OverlayState.RINGER_SELECTOR, controller.state.value)
+
+        advance(3_000)
+        assertEquals(OverlayState.HIDDEN, controller.state.value)
+        assertEquals(listOf("show 0", "hide"), popup.calls)
+    }
+
+    @Test
     fun `a new timeout applies from the next key`() = runTest {
         val controller = controller()
         controller.onVolumeKey(requestedAt = 0)

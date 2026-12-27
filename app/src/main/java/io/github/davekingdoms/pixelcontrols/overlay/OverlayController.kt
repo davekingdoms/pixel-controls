@@ -9,8 +9,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** What is on screen. The ringer selector and the full panel come with 1.D.4 and 1.D.5. */
-enum class OverlayState { HIDDEN, POPUP }
+/** What is on screen. The full panel comes with 1.D.5. */
+enum class OverlayState {
+    HIDDEN,
+    POPUP,
+
+    /** The popup with the ringer selector open. */
+    RINGER_SELECTOR,
+}
 
 /**
  * Decides which panel is on screen and closes the popup after a while without
@@ -33,6 +39,23 @@ class OverlayController(
             popup.show(requestedAt)
             moveTo(OverlayState.POPUP)
         }
+        restartTimer()
+    }
+
+    /** Any use of the popup other than the keys: it stays open for the full time again. */
+    fun onInteraction() {
+        if (_state.value != OverlayState.HIDDEN) restartTimer()
+    }
+
+    fun openRingerSelector() {
+        if (_state.value != OverlayState.POPUP) return
+        moveTo(OverlayState.RINGER_SELECTOR)
+        restartTimer()
+    }
+
+    fun closeRingerSelector() {
+        if (_state.value != OverlayState.RINGER_SELECTOR) return
+        moveTo(OverlayState.POPUP)
         restartTimer()
     }
 

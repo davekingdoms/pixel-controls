@@ -39,28 +39,50 @@ class AudioRepository(private val port: AudioPort) {
         return stream
     }
 
-    private fun onExternalChange(stream: VolumeStream?) {
+    /** Moves a stream to a volume chosen on its slider. */
+    fun setVolume(stream: VolumeStream, volume: Int) {
+        port.setVolume(stream, volume)
+        val after = port.readStream(stream)
+        _state.update { it.copy(streams = it.streams + (stream to after)) }
+        Logger.d { "set $stream $volume -> ${after.volume}" }
+    }
+
+    /** Returns false, changing nothing, when Do Not Disturb access is missing. */
+    fun setRingerMode(mode: RingerMode): Boolean {
+        val changed = port.setRingerMode(mode)
+        // The ringer mode also mutes or restores the ring and notification streams.
+        if (changed) refresh()
+        return changed
+    }
+
+    private fun onExternalChange(change: AudioChange) {
         // The broadcast arrives about 0.5 s late (spike 1.B.2): its value may be
         // stale already, so read the current one instead of trusting the extras.
-        _state.update { current ->
-            current.copy(
-                streams = if (stream == null) {
-                    current.streams
-                } else {
-                    current.streams + (stream to port.readStream(stream))
-                },
-                activeStream = StreamResolver.resolve(port.mode),
-            )
+        when (change) {
+            is AudioChange.Volume -> _state.update {
+                it.copy(
+                    streams = it.streams + (change.stream to port.readStream(change.stream)),
+                    activeStream = StreamResolver.resolve(port.mode),
+                )
+            }
+            AudioChange.AudioMode -> _state.update {
+                it.copy(activeStream = StreamResolver.resolve(port.mode))
+            }
+            AudioChange.Ringer -> refresh()
+            AudioChange.Playback -> _state.update { it.copy(isPlaying = port.isPlaying) }
         }
         Logger.d {
             val state = _state.value
-            "external change: ${stream ?: "mode"}, active=${state.activeStream}, " +
-                "volume=${stream?.let { state.streams[it]?.volume }}"
+            val volume = (change as? AudioChange.Volume)?.let { state.streams[it.stream]?.volume }
+            "external change: $change, volume=$volume, active=${state.activeStream}, " +
+                "ringer=${state.ringerMode}, playing=${state.isPlaying}"
         }
     }
 
     private fun readAll() = AudioState(
         streams = VolumeStream.entries.associateWith(port::readStream),
         activeStream = StreamResolver.resolve(port.mode),
+        ringerMode = port.ringerMode,
+        isPlaying = port.isPlaying,
     )
 }

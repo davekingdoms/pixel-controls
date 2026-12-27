@@ -2,7 +2,9 @@ package io.github.davekingdoms.pixelcontrols.volume
 
 import android.media.AudioManager
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AudioRepositoryTest {
@@ -45,7 +47,7 @@ class AudioRepositoryTest {
         repository.start()
         port.setVolume(VolumeStream.ALARM, 12)
 
-        port.listener!!(VolumeStream.ALARM)
+        port.listener!!(AudioChange.Volume(VolumeStream.ALARM))
 
         assertEquals(12, volumeOf(VolumeStream.ALARM))
     }
@@ -55,7 +57,7 @@ class AudioRepositoryTest {
         repository.start()
         port.mode = AudioManager.MODE_IN_COMMUNICATION
 
-        port.listener!!(null)
+        port.listener!!(AudioChange.AudioMode)
 
         assertEquals(VolumeStream.CALL, repository.state.value.activeStream)
     }
@@ -69,5 +71,45 @@ class AudioRepositoryTest {
 
         repository.stop()
         assertNull(port.listener)
+    }
+
+    @Test
+    fun `a volume chosen on the slider reaches the system and the state`() {
+        repository.setVolume(VolumeStream.MEDIA, 120)
+
+        assertEquals(120, port.readStream(VolumeStream.MEDIA).volume)
+        assertEquals(120, volumeOf(VolumeStream.MEDIA))
+    }
+
+    @Test
+    fun `silent mode is published together with the streams it mutes`() {
+        assertTrue(repository.setRingerMode(RingerMode.SILENT))
+
+        val state = repository.state.value
+        assertEquals(RingerMode.SILENT, state.ringerMode)
+        assertTrue(state.streams.getValue(VolumeStream.RING).isSilent)
+        assertFalse(state.streams.getValue(VolumeStream.MEDIA).isSilent)
+    }
+
+    @Test
+    fun `without the policy access the ringer mode does not change`() {
+        port.hasPolicyAccess = false
+
+        assertFalse(repository.setRingerMode(RingerMode.SILENT))
+        assertEquals(RingerMode.SOUND, repository.state.value.ringerMode)
+    }
+
+    @Test
+    fun `ringer and playback changes made by others reach the state`() {
+        repository.start()
+        port.ringerMode = RingerMode.SILENT
+        port.isPlaying = true
+
+        port.listener!!(AudioChange.Playback)
+        assertTrue(repository.state.value.isPlaying)
+        assertEquals(RingerMode.SOUND, repository.state.value.ringerMode)
+
+        port.listener!!(AudioChange.Ringer)
+        assertEquals(RingerMode.SILENT, repository.state.value.ringerMode)
     }
 }
