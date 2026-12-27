@@ -299,7 +299,7 @@ Il servizio **non** è `directBootAware`. Dopo un riavvio, finché il tablet non
 ### Non verificato
 | Punto | Dove si verifica |
 |---|---|
-| `setRingerMode(RINGER_MODE_SILENT)` con accesso a Non disturbare concesso funziona su HyperOS 4 senza effetti collaterali (es. attiva anche ND) . **In AOSP Android 17 non è così**: quando lo chiede un'app, il silenzioso accende anche Non disturbare e il ritorno a suono lo spegne (`ZenModeHelper.onSetRingerModeExternal`); il pannello di sistema usa una strada interna, vietata alle app. HyperOS può differire **Esito (2026-12-27, prova D5):** su HyperOS 4 il silenzioso funziona e Non disturbare resta spento. Resta da provare il caso con Non disturbare già acceso (D6) | 1.D.4, TEST.md D5 e D6 |
+| `setRingerMode(RINGER_MODE_SILENT)` con accesso a Non disturbare concesso funziona su HyperOS 4 senza effetti collaterali (es. attiva anche ND) . **In AOSP Android 17 non è così**: quando lo chiede un'app, il silenzioso accende anche Non disturbare e il ritorno a suono lo spegne (`ZenModeHelper.onSetRingerModeExternal`); il pannello di sistema usa una strada interna, vietata alle app. HyperOS può differire **Esito (2026-12-27, prova D5):** su HyperOS 4 il silenzioso funziona e Non disturbare resta spento. Con Non disturbare già acceso (D6) resta acceso, ma `getRingerMode()` restituisce silenzioso anche se la suoneria di HyperOS è su suono, e il silenzioso scelto da noi si perde quando Non disturbare si spegne (B-003) | 1.D.4, TEST.md D5 e D6 |
 | `Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS` (Android 12+) con il nome del nostro servizio apre direttamente la sua pagina su HyperOS, invece dell'elenco | 1.D.7 |
 | Dopo un riavvio il servizio torna attivo da solo | 1.E.4 |
 
