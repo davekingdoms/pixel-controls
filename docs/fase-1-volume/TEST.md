@@ -72,3 +72,21 @@ Le prove non fatte si annotano come *saltate*, non come superate.
 | D13 | B4: chiamata VoIP attiva con il servizio collegato, premere i tasti e trascinare | Icona del telefono; cambia CALL e non MEDIA | **rimandata** da Alessandro (2026-12-27) |
 | D14 | B-003 (1): suoneria su suono, accendere Non disturbare, premere un tasto. Poi, sempre con Non disturbare acceso, passare a silenzioso dal Centro di controllo e premere un tasto | Il pulsante mostra **suono**, poi **silenzioso**. Log: `reported=SILENT stored=SOUND dnd filter=2` | OK nel log (2026-12-27): suono con Non disturbare acceso (`reported=SILENT stored=SOUND dnd filter=2`), poi silenzioso dopo il cambio dal Centro di controllo |
 | D15 | B-003 (2): suoneria su suono e Non disturbare acceso, scegliere silenzioso dal popup, poi spegnere Non disturbare | L'icona cambia subito; la suoneria **resta silenziosa** anche dopo. Ripetere 2 volte | OK (2026-12-28, 2 giri, build `4fc4597`, confermata da Alessandro, che nota il breve ritorno a suono): `stored=SILENT` circa 0,5 s dopo la scelta con Non disturbare ancora acceso (`dnd filter` sempre 2); allo spegnimento di Non disturbare la suoneria resta silenziosa, dopo circa 0,5 s su suono (vedi B-003). Con la build precedente (2026-12-27) il silenzioso non aveva effetto finché Non disturbare era acceso |
+
+## E. Pannello completo (1.D.5)
+Installare la build del branch di 1.D.5 e registrare il logcat **su file** prima di iniziare. Popup e pannello compaiono ancora senza animazione (1.D.6). Le prove non fatte si annotano come *saltate* o *rimandate*, mai come superate.
+
+| # | Prova | Atteso | Esito |
+|---|---|---|---|
+| E1 | Premere un tasto volume, poi il pulsante in basso nel popup; in verticale e in orizzontale, tema scuro e chiaro | Il popup sparisce e compare il pannello come nel mockup: foglio in basso, sfondo scurito fino ai bordi, tre righe (media, notifiche, sveglia), uscita a destra, tre pulsanti | — |
+| E2 | Aspettare 10 s con il pannello aperto; poi chiuderlo con **Fine**, con un tocco fuori e con **Indietro** (gesto), riaprendolo ogni volta | Non si chiude da solo; si chiude nei tre modi. Il tocco fuori non arriva all'app sotto | — |
+| E3 | Trascinare e toccare lo slider dei media con la musica, premere i tasti volume a pannello aperto | Il volume segue il dito e i tasti; il popup **non** compare sopra il pannello | — |
+| E4 | Trascinare Notifiche e Sveglia fino a zero e ritorno; poi mettere silenzioso dal popup, riaprire il pannello e alzare Notifiche | A zero icona barrata (la sveglia può avere un minimo sopra zero). Con le notifiche si muove anche la suoneria (`set NOTIFICATION` nel log con i due valori). Alzando da silenzioso la modalità torna **suono**. Annotare che cosa fa HyperOS a zero | — |
+| E5 | Toccare "Media riprodotti su"; se disponibili, collegare cuffie Bluetooth o con cavo e guardare la riga | Il pannello si chiude e si apre il selettore di HyperOS. Con le cuffie cambiano icona e nome (nome non verificato: può restare "Dispositivo Bluetooth") e i volumi | — |
+| E6 | Toccare **Impostazioni**, poi (riaprendo il pannello) **Pixel Controls** | Si aprono la pagina Suoni di HyperOS e la nostra app, con il pannello chiuso | — |
+| E7 | Ruotare il tablet e cambiare tema a pannello aperto | Il pannello si ridispone e cambia colori, senza chiudersi | — |
+| E8 | Dalla schermata di blocco: tasto volume, pannello, poi **Impostazioni** | Il pannello funziona; la pagina si vede solo dopo lo sblocco (caso 2) | — |
+| E9 | Ripetere D15 (silenzioso scelto con Non disturbare acceso, poi spegnere Non disturbare), 3 volte; aspettare 5 s e premere un tasto | Il ritorno a suono è più breve di 0,5 s o assente, e la suoneria **resta silenziosa** | — |
+| E10 | Prove rimandate da 1.D.4: D10, D12, i 3 riavvii del servizio di D11 | Come in §D | — |
+| E11 | D13 (= B4): chiamata VoIP attiva; premere i tasti, trascinare, aprire il pannello completo | Popup con l'icona del telefono, cambia CALL e non MEDIA; il pannello ha la riga **Chiamata**, che sparisce a chiamata finita | — |
+| E12 | Aprire il pannello 5 volte e leggere `full panel: service->draw` | ≤ 50 ms, nessun lampo; riga `full panel: prewarmed` all'avvio del servizio | — |

@@ -5,10 +5,10 @@
 ## Situazione
 - **Fase corrente:** **FASE 0 chiusa il 2026-11-15** (tag `fase-0-ok`, pubblicato su GitHub). **FASE 1:** sottofasi 1.A, 1.B e **1.C chiuse** (1.C.4 approvato il 2026-12-24 con tutte le proposte, D-023, D-024); 1.D.0 (CI) fatto il 2026-12-15. Si apre la sottofase **1.D Sviluppo**.
 - Alessandro ha di nuovo il PC: tutti i passi sono possibili.
-- **Prossimo passo:** 👤 chiudere `1.D.4`: Alessandro decide se accettare le prove rimandate (D10, D12, D13 = B4 e i riavvii di D11, `fase-1-volume/TEST.md` §D) e unire la PR #9. Prove D1–D9, D14 e D15 superate, B-003 risolto. Poi `1.D.5` 🤖 pannello completo.
+- **Prossimo passo:** 👤 prove sul tablet di `1.D.5` (`fase-1-volume/TEST.md` §E, PR #10), comprese quelle rimandate da 1.D.4 (D10, D11 riavvii, D12, D13 = B4). Poi `1.D.6` 🤖 animazioni e chiusura automatica.
 - **Modo di lavoro (2026-12-25):** Claude scrive il codice in autonomia nei thread del Progetto (la CI compila); quando serve il tablet avvisa Alessandro, che accende il PC principale.
 - **Spike 1.B.2 (esteso in 1.B.5):** codice nel branch `spike/1.B.2` su GitHub (archivio, mai da unire a `main`; ultimo commit `1dc0205`). Sul tablet è stato sostituito il 2026-12-26 dalla build della PR #7, con il servizio attivo.
-- **Ultimo aggiornamento:** 2026-12-28 (prova D15 di 1.D.4)
+- **Ultimo aggiornamento:** 2026-12-28 (codice di 1.D.5)
 
 ## Bloccanti aperti
 _Nessuno._
@@ -91,3 +91,4 @@ _Nessuno._
 | 2026-12-27 (Claude sul PC, sera) | — (prove di 1.D.4) | D6, D7 e D8 superate nel log: Non disturbare e silenzioso restano indipendenti, come in HyperOS. Con Non disturbare acceso il popup mostra e applica male la modalità suoneria: B-003. Le altre prove rimandate. 1.D.4 resta aperto |
 | 2026-12-27 (Claude sul PC, 23:05) | — (prove di 1.D.4) | Correzione di B-003 provata sul tablet: icona giusta con Non disturbare acceso (D14), silenzioso mantenuto dopo lo spegnimento, ma senza effetto finché Non disturbare è acceso (D15). 1.D.4 resta aperto |
 | 2026-12-28 (Claude sul PC) | — (prova D15 di 1.D.4) | D15 superata in 2 giri: il silenzioso scelto dal popup con Non disturbare acceso vale subito e resta dopo lo spegnimento. B-003 risolto. 1.D.4 da chiudere con Alessandro |
+| 2026-12-28 (thread del Progetto) | 1.D.4 | PR #9 unita, prove mancanti rimandate (D-027). Scritto il codice di 1.D.5 (PR #10): pannello completo in una seconda finestra a tutto schermo, slider orizzontali, uscita audio, pulsanti; riga unica per notifiche e suoneria (D-028). Ripristino del silenzioso anticipato quando si spegne Non disturbare (B-003). Da provare sul tablet |
