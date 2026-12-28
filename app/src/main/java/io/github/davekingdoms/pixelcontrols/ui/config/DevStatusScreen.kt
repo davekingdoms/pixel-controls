@@ -1,7 +1,6 @@
 package io.github.davekingdoms.pixelcontrols.ui.config
 
-import android.content.Intent
-import android.provider.Settings
+import android.app.NotificationManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,6 +26,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.davekingdoms.pixelcontrols.AppContainer
+import io.github.davekingdoms.pixelcontrols.system.SystemIntents
 import io.github.davekingdoms.pixelcontrols.system.SystemPalette
 import io.github.davekingdoms.pixelcontrols.ui.theme.LocalVolumeColors
 
@@ -49,6 +49,7 @@ fun DevStatusScreen(container: AppContainer) {
             Text("Pixel Controls · dev", style = MaterialTheme.typography.headlineMedium)
             ServiceSection(container)
             VolumeSection(container)
+            DndSection(container)
             ScreenSection()
             PaletteSection()
         }
@@ -62,7 +63,7 @@ private fun ServiceSection(container: AppContainer) {
     Section("Service") {
         Text(if (connected) "Connected" else "Not connected")
         Button(
-            onClick = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
+            onClick = { SystemIntents.openAccessibility(context) },
         ) {
             Text("Accessibility settings")
         }
@@ -75,6 +76,22 @@ private fun VolumeSection(container: AppContainer) {
     Section("Volume (active: ${audio.activeStream})") {
         audio.streams.forEach { (stream, state) ->
             Text("$stream ${state.volume} (${state.min}–${state.max})")
+        }
+    }
+}
+
+@Composable
+private fun DndSection(container: AppContainer) {
+    val context = LocalContext.current
+    val audio by container.audioRepository.state.collectAsStateWithLifecycle()
+    val manager = context.getSystemService(NotificationManager::class.java)
+    Section("Ringer and Do Not Disturb") {
+        Text("ringer ${audio.ringerMode}, playing ${audio.isPlaying}")
+        // Read at every recomposition: reopen the app to refresh them.
+        Text("access granted: ${manager.isNotificationPolicyAccessGranted}")
+        Text("filter ${manager.currentInterruptionFilter} (1 = Do Not Disturb off)")
+        Button(onClick = { SystemIntents.openDndAccess(context) }) {
+            Text("Do Not Disturb access")
         }
     }
 }

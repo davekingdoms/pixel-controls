@@ -1,4 +1,12 @@
 <resources>
     <string name="app_name" translatable="false">Pixel Controls</string>
     <string name="accessibility_service_description">Shows the Pixel-style volume panel when you press the volume keys. Pixel Controls only filters the volume keys: it doesn\'t read the screen and has no internet access.</string>
+    <string name="stream_media">Media</string>
+    <string name="stream_call">Calls</string>
+    <string name="stream_ring">Ringtone</string>
+    <string name="stream_notification">Notifications</string>
+    <string name="stream_alarm">Alarms</string>
+    <string name="ringer_sound">Ringer: sound</string>
+    <string name="ringer_silent">Ringer: silent</string>
+    <string name="volume_settings">Volume settings</string>
 </resources>

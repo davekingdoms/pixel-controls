@@ -4,9 +4,12 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.graphics.Rect
+import android.graphics.Region
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
 import androidx.compose.runtime.Composable
@@ -26,6 +29,10 @@ import io.github.davekingdoms.pixelcontrols.log.Logger
  * appearance, while the composition is kept (strategy ADD_REMOVE, D-019). While
  * hidden there is no window at all, so nothing can intercept touches.
  *
+ * The window is larger than the panel, to leave room for the shadow and for the
+ * parts that grow. The content tells where the panel is with [setTouchableBounds]:
+ * the touches around it reach the app below.
+ *
  * @param context the accessibility service: its token allows this window type.
  */
 class OverlayWindowHost(
@@ -43,6 +50,9 @@ class OverlayWindowHost(
     /** When the pending appearance was requested, or null once it has been drawn. */
     private var pendingShowAt: Long? = null
 
+    /** In window pixels, or null while the whole window takes the touches. */
+    private var touchableBounds: Rect? = null
+
     /** Rebuilds the content with the new resources: theme, palette, density. */
     private var configurationVersion by mutableIntStateOf(0)
 
@@ -57,6 +67,12 @@ class OverlayWindowHost(
             if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) onOutsideTouch()
             false
         }
+        addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            // Each window has its own region: a new one starts without it.
+            override fun onViewAttachedToWindow(view: View) = applyTouchableBounds()
+
+            override fun onViewDetachedFromWindow(view: View) = Unit
+        })
         setContent {
             key(configurationVersion) { content() }
         }
@@ -105,6 +121,12 @@ class OverlayWindowHost(
         if (mode == Mode.SHOWN) detach()
     }
 
+    fun setTouchableBounds(bounds: Rect) {
+        if (bounds == touchableBounds) return
+        touchableBounds = bounds
+        applyTouchableBounds()
+    }
+
     fun onConfigurationChanged(newConfig: Configuration) {
         // The system updates only the views that are in a window.
         if (mode == Mode.DETACHED) view.dispatchConfigurationChanged(newConfig)
@@ -115,6 +137,12 @@ class OverlayWindowHost(
     fun destroy() {
         view.removeCallbacks(endPrewarm)
         if (mode != Mode.DETACHED) detach()
+    }
+
+    private fun applyTouchableBounds() {
+        val bounds = touchableBounds ?: return
+        // Null while the view is not in a window.
+        view.rootSurfaceControl?.setTouchableRegion(Region(bounds))
     }
 
     private fun attach(visible: Boolean): Boolean {
