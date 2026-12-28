@@ -33,16 +33,23 @@ data class StreamState(
     val isSilent: Boolean
         get() = muted || volume == 0
 
-    /** Position of the slider, from 0 to 1. A muted stream shows the minimum. */
+    /**
+     * Position of the slider, from 0 to 1. Zero is silence: a stream that is still
+     * heard at its minimum stops before the end of the track.
+     */
     val fraction: Float
-        get() = when {
-            muted || max <= min -> 0f
-            else -> ((volume - min).toFloat() / (max - min)).coerceIn(0f, 1f)
-        }
+        get() = if (muted) 0f else fractionOf(volume)
+
+    /** The lowest position a finger can reach. */
+    val minFraction: Float
+        get() = fractionOf(min)
 
     /** The system volume closest to a slider position. */
     fun volumeAt(fraction: Float): Int =
-        min + (fraction.coerceIn(0f, 1f) * (max - min)).roundToInt()
+        (fraction.coerceIn(0f, 1f) * max).roundToInt().coerceIn(min, max)
+
+    private fun fractionOf(volume: Int): Float =
+        if (max <= 0) 0f else (volume.toFloat() / max).coerceIn(0f, 1f)
 }
 
 enum class OutputKind { TABLET, WIRED, BLUETOOTH }

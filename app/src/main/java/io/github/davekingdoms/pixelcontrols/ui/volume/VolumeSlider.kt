@@ -124,6 +124,7 @@ fun VolumeSlider(
                     fun moveTo(finger: Offset) {
                         val fromMaximum = if (vertical) finger.y else length - finger.x
                         val target = geometry.fractionAt(fromMaximum)
+                            .coerceAtLeast(currentState.minFraction)
                         scope.launch { position.snapTo(target) }
                         val volume = currentState.volumeAt(target)
                         // A call may start or end under the finger.

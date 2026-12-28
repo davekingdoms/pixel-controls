@@ -10,9 +10,9 @@ class StreamStateTest {
     private val call = StreamState(volume = 1, min = 1, max = 11, muted = false)
 
     @Test
-    fun `the fraction goes from the minimum to the maximum of the stream`() {
+    fun `the fraction goes from silence to the maximum of the stream`() {
         assertEquals(0.25f, media.fraction, 0f)
-        assertEquals(0f, call.fraction, 0f)
+        assertEquals(0f, media.copy(volume = 0).fraction, 0f)
         assertEquals(1f, call.copy(volume = 11).fraction, 0f)
     }
 
@@ -20,8 +20,16 @@ class StreamStateTest {
     fun `a slider position becomes the closest system step`() {
         assertEquals(80, media.volumeAt(0.5f))
         assertEquals(6, call.volumeAt(0.5f))
-        assertEquals(2, call.volumeAt(0.06f))
-        assertEquals(1, call.volumeAt(0.04f))
+        assertEquals(2, call.volumeAt(0.15f))
+        assertEquals(1, call.volumeAt(0.12f))
+    }
+
+    @Test
+    fun `a stream that cannot be silenced never reaches zero`() {
+        assertEquals(1f / 11, call.fraction, 0.001f)
+        assertEquals(1f / 11, call.minFraction, 0.001f)
+        assertEquals(1, call.volumeAt(0f))
+        assertEquals(0f, media.minFraction, 0f)
     }
 
     @Test
@@ -31,7 +39,7 @@ class StreamStateTest {
     }
 
     @Test
-    fun `a muted stream shows the minimum and counts as silent`() {
+    fun `a muted stream shows zero and counts as silent`() {
         val muted = media.copy(muted = true)
 
         assertEquals(0f, muted.fraction, 0f)
