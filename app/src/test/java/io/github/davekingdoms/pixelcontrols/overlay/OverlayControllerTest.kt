@@ -148,6 +148,37 @@ class OverlayControllerTest {
     }
 
     @Test
+    fun `the popup stays while a finger is on it, then for the full time`() = runTest {
+        val controller = controller()
+        controller.onVolumeKey(requestedAt = 0)
+        advance(2_000)
+
+        controller.onTouchStart()
+        controller.onInteraction()
+        advance(60_000)
+        assertEquals(OverlayState.POPUP, controller.state.value)
+
+        controller.onTouchEnd()
+        advance(2_999)
+        assertEquals(OverlayState.POPUP, controller.state.value)
+        advance(1)
+        assertEquals(OverlayState.HIDDEN, controller.state.value)
+    }
+
+    @Test
+    fun `a popup closed under a finger does not stop the timer of the next one`() = runTest {
+        val controller = controller()
+        controller.onVolumeKey(requestedAt = 0)
+        controller.onTouchStart()
+        controller.dismiss()
+
+        controller.onVolumeKey(requestedAt = 1)
+        advance(3_000)
+
+        assertEquals(OverlayState.HIDDEN, controller.state.value)
+    }
+
+    @Test
     fun `a new timeout applies from the next key`() = runTest {
         val controller = controller()
         controller.onVolumeKey(requestedAt = 0)

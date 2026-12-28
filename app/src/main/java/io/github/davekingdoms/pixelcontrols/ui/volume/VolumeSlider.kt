@@ -40,6 +40,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -66,12 +68,15 @@ private val ValueSpring =
 /**
  * Slider of a stream (DESIGN.md §1.C.1 and §1.C.3): vertical in the popup, with the
  * maximum at the top; in the full panel the same one turned clockwise, with the
- * maximum on the right. It takes touches on its whole area: a tap moves the handle there, a drag follows the finger.
+ * maximum on the right. It takes touches on its whole area: a tap moves the handle
+ * there, a drag follows the finger.
  *
  * The handle follows the finger continuously; once released, it settles on the
  * real volume, which moves in system steps.
  *
  * @param onVolumeChange called only when the finger reaches another system step.
+ * @param onOverscroll how many pixels a finger is past the end where the handle
+ *   stops, in the direction of the screen axis; zero when it goes back or leaves.
  */
 @Composable
 fun VolumeSlider(
@@ -80,11 +85,14 @@ fun VolumeSlider(
     onVolumeChange: (VolumeStream, Int) -> Unit,
     modifier: Modifier = Modifier,
     orientation: Orientation = Orientation.Vertical,
+    onOverscroll: (Float) -> Unit = {},
 ) {
     val vertical = orientation == Orientation.Vertical
     val currentStream by rememberUpdatedState(stream)
     val currentState by rememberUpdatedState(state)
     val currentOnVolumeChange by rememberUpdatedState(onVolumeChange)
+    val currentOnOverscroll by rememberUpdatedState(onOverscroll)
+    val placement = remember { SliderPlacement() }
     val scope = rememberCoroutineScope()
     val position = remember { Animatable(state.fraction) }
     var dragging by remember { mutableStateOf(false) }
@@ -114,6 +122,7 @@ fun VolumeSlider(
                     true
                 }
             }
+            .onGloballyPositioned { placement.coordinates = it }
             .pointerInput(vertical) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
@@ -121,11 +130,17 @@ fun VolumeSlider(
                     val geometry = SliderGeometry(length, HandleSpace.toPx())
                     val draggedStream = currentStream
                     var lastVolume = currentState.volume
-                    fun moveTo(finger: Offset) {
+                    // The overscroll moves the slider under the finger: positions
+                    // count from where the slider was when the finger went down.
+                    val origin = placement.toWindow(Offset.Zero)
+                    fun moveTo(local: Offset) {
+                        val finger = placement.toWindow(local) - origin
                         val fromMaximum = if (vertical) finger.y else length - finger.x
                         val target = geometry.fractionAt(fromMaximum)
                             .coerceAtLeast(currentState.minFraction)
                         scope.launch { position.snapTo(target) }
+                        val excess = geometry.excessAt(fromMaximum, currentState.minFraction)
+                        currentOnOverscroll(if (vertical) excess else -excess)
                         val volume = currentState.volumeAt(target)
                         // A call may start or end under the finger.
                         if (volume != lastVolume && currentStream == draggedStream) {
@@ -145,6 +160,7 @@ fun VolumeSlider(
                         }
                     } finally {
                         dragging = false
+                        currentOnOverscroll(0f)
                     }
                 }
             },
@@ -190,6 +206,14 @@ fun VolumeSlider(
             Icon(icon, contentDescription = null, tint = colors.onPrimary)
         }
     }
+}
+
+/** Where the slider is now; not a state, because only the gestures read it. */
+private class SliderPlacement {
+    var coordinates: LayoutCoordinates? = null
+
+    fun toWindow(local: Offset): Offset =
+        coordinates?.takeIf { it.isAttached }?.localToWindow(local) ?: local
 }
 
 /** One of the two copies of the icon: on the empty track or inside the fill. */

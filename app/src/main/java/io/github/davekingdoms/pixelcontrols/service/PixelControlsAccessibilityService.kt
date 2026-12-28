@@ -84,6 +84,10 @@ class PixelControlsAccessibilityService : AccessibilityService() {
                     },
                     onRingerTap = ringerSelector::onTap,
                     onSettingsClick = { overlay.openFullPanel(SystemClock.uptimeMillis()) },
+                    onTouchChange = { touching ->
+                        if (touching) overlay.onTouchStart() else overlay.onTouchEnd()
+                    },
+                    onExitFinished = popup::onExitFinished,
                     onBoundsChange = popup::setTouchableBounds,
                 )
             }
@@ -98,6 +102,7 @@ class PixelControlsAccessibilityService : AccessibilityService() {
             PixelControlsTheme {
                 FullPanel(
                     audioState = audio.state,
+                    overlayState = overlay.state,
                     onVolumeChange = audio::setVolume,
                     // The pages of the system open below our window: close it first.
                     onOutputClick = {
@@ -113,6 +118,7 @@ class PixelControlsAccessibilityService : AccessibilityService() {
                         SystemIntents.openApp(this)
                     },
                     onDismiss = overlay::dismiss,
+                    onExitFinished = fullPanel::onExitFinished,
                 )
             }
         }

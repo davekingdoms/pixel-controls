@@ -48,14 +48,16 @@ private val RowsFromBottom = listOf(RingerMode.SOUND, RingerMode.SILENT)
 /**
  * How open the ringer selector is, from 0 to 1.
  *
- * @param visible false while the popup is hidden: the next one starts closed.
+ * @param visible false from when the popup starts to close: the selector stops.
+ * @param onScreen false once the popup is out: the next one starts closed.
  */
 @Composable
-fun animateRingerSelector(open: Boolean, visible: Boolean): Float {
+fun animateRingerSelector(open: Boolean, visible: Boolean, onScreen: Boolean): Float {
     val progress = remember { Animatable(0f) }
-    LaunchedEffect(open, visible) {
+    LaunchedEffect(open, visible, onScreen) {
         when {
-            !visible -> progress.snapTo(0f)
+            !onScreen -> progress.snapTo(0f)
+            !visible -> Unit
             open -> progress.animateTo(1f, tween(RingerSelector.TRANSITION_MS, easing = OpenEasing))
             else -> progress.animateTo(0f, tween(RingerSelector.TRANSITION_MS, easing = CloseEasing))
         }

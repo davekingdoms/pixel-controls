@@ -33,6 +33,9 @@ object VolumeTokens {
     val HandleGap = 6.dp
     val IconInset = 8.dp
 
+    /** How far the popup follows a finger past the ends of the slider. */
+    val MaxOverscroll = 56.dp
+
     // Full panel
     val SheetMaxWidth = 800.dp
     val SheetCorner = 48.dp
@@ -43,6 +46,9 @@ object VolumeTokens {
     val SheetFooterHeight = 48.dp
     val SheetFooterGap = 16.dp
     const val SheetListMaxFraction = 0.6f
+
+    /** Part of the screen height that the sheet travels when it opens. */
+    const val SheetTravelFraction = 0.2f
 
     const val ScrimAlphaDark = 0.6f
     const val ScrimAlphaLight = 0.4f

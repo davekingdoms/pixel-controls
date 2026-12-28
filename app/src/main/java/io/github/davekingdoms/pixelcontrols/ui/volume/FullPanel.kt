@@ -1,5 +1,7 @@
 package io.github.davekingdoms.pixelcontrols.ui.volume
 
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,13 +39,16 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.davekingdoms.pixelcontrols.R
+import io.github.davekingdoms.pixelcontrols.overlay.OverlayState
 import io.github.davekingdoms.pixelcontrols.ui.theme.LocalVolumeColors
 import io.github.davekingdoms.pixelcontrols.ui.theme.VolumeTokens
 import io.github.davekingdoms.pixelcontrols.volume.AudioState
@@ -51,6 +56,10 @@ import io.github.davekingdoms.pixelcontrols.volume.OutputDevice
 import io.github.davekingdoms.pixelcontrols.volume.StreamState
 import io.github.davekingdoms.pixelcontrols.volume.VolumeStream
 import kotlinx.coroutines.flow.StateFlow
+
+// "Fast out linear in" and "fast out slow in" of Material Components.
+private val EnterSpec = tween<Float>(150, easing = CubicBezierEasing(0.4f, 0f, 1f, 1f))
+private val ExitSpec = tween<Float>(150, easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f))
 
 /** The label is 8 dp from the track, which is thinner than the handle. */
 private val LabelGap = 8.dp - (VolumeTokens.HandleLength - VolumeTokens.TrackThickness) / 2
@@ -60,19 +69,35 @@ private val LabelGap = 8.dp - (VolumeTokens.HandleLength - VolumeTokens.TrackThi
  * screen, with one slider for each stream, the audio output and three buttons.
  *
  * @param onDismiss "Done", or a touch outside the sheet.
+ * @param onExitFinished the sheet and the scrim are no longer visible.
  */
 @Composable
 fun FullPanel(
     audioState: StateFlow<AudioState>,
+    overlayState: StateFlow<OverlayState>,
     onVolumeChange: (VolumeStream, Int) -> Unit,
     onOutputClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onAppClick: () -> Unit,
     onDismiss: () -> Unit,
+    onExitFinished: () -> Unit,
 ) {
     val audio by audioState.collectAsState()
+    val overlay by overlayState.collectAsState()
+    val entrance = animatePanel(
+        visible = overlay == OverlayState.FULL_PANEL,
+        enterSpec = EnterSpec,
+        exitSpec = ExitSpec,
+        onExitFinished = onExitFinished,
+    )
 
-    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().graphicsLayer(alpha = entrance),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        val travel = with(LocalDensity.current) {
+            (maxHeight * VolumeTokens.SheetTravelFraction).toPx()
+        }
         Box(
             Modifier
                 .fillMaxSize()
@@ -80,9 +105,9 @@ fun FullPanel(
                 .pointerInput(onDismiss) { detectTapGestures { onDismiss() } },
         )
         Surface(
-            modifier = Modifier.width(
-                minOf(maxWidth - VolumeTokens.SheetPadding * 2, VolumeTokens.SheetMaxWidth),
-            ),
+            modifier = Modifier
+                .width(minOf(maxWidth - VolumeTokens.SheetPadding * 2, VolumeTokens.SheetMaxWidth))
+                .graphicsLayer(translationY = travel * (1f - entrance)),
             shape = RoundedCornerShape(
                 topStart = VolumeTokens.SheetCorner,
                 topEnd = VolumeTokens.SheetCorner,
