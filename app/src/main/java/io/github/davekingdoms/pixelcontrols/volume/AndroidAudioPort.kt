@@ -29,6 +29,9 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
     private val ringerReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             Logger.d { "ringer broadcast: ${describeRinger()}" }
+            // When Do Not Disturb goes off this arrives about 0.5 s before the
+            // broadcast about Do Not Disturb itself, with the restored mode.
+            if (!isDndActive) restoreChosenMode()
             onChange?.invoke(AudioChange.Ringer)
         }
     }
@@ -37,9 +40,8 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
         override fun onReceive(context: Context, intent: Intent) {
             Logger.d { "dnd broadcast: ${describeRinger()}" }
             if (!isDndActive) {
-                dndRingerMode.onDndEnded()?.let { chosen ->
-                    if (chosen != reportedRingerMode) setRingerMode(chosen)
-                }
+                restoreChosenMode()
+                dndRingerMode.onChosen(reportedRingerMode, dndActive = false)
             }
             onChange?.invoke(AudioChange.Ringer)
         }
@@ -195,6 +197,10 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
     private fun ringerModeOf(androidMode: Int) = when (androidMode) {
         AudioManager.RINGER_MODE_NORMAL -> RingerMode.SOUND
         else -> RingerMode.SILENT
+    }
+
+    private fun restoreChosenMode() {
+        dndRingerMode.toRestore(reportedRingerMode)?.let(::setRingerMode)
     }
 
     private fun describeRinger() =
