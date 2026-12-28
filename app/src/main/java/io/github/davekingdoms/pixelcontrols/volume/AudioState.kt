@@ -45,6 +45,15 @@ data class StreamState(
         min + (fraction.coerceIn(0f, 1f) * (max - min)).roundToInt()
 }
 
+enum class OutputKind { TABLET, WIRED, BLUETOOTH }
+
+/** Where the media are played. */
+data class OutputDevice(
+    val kind: OutputKind,
+    /** Name of an external device, or null when Android does not tell it. */
+    val name: String?,
+)
+
 /** Snapshot of the system audio state. Only [AudioRepository] creates it. */
 data class AudioState(
     val streams: Map<VolumeStream, StreamState>,
@@ -53,4 +62,5 @@ data class AudioState(
     val ringerMode: RingerMode,
     /** True while an app plays media: the popup shows the waveform (M7). */
     val isPlaying: Boolean,
+    val output: OutputDevice,
 )

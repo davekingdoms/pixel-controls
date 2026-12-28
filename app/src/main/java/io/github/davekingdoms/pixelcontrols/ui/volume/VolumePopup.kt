@@ -57,8 +57,8 @@ fun VolumePopup(
 ) {
     val audio by audioState.collectAsState()
     val overlay by overlayState.collectAsState()
-    val visible = overlay != OverlayState.HIDDEN
     val selectorOpen = overlay == OverlayState.RINGER_SELECTOR
+    val visible = selectorOpen || overlay == OverlayState.POPUP
     val selectorProgress = animateRingerSelector(selectorOpen, visible)
 
     Box(

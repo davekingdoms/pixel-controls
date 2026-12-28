@@ -7,6 +7,7 @@ class FakeAudioPort : AudioPort {
     override var mode = AudioManager.MODE_NORMAL
     override var ringerMode = RingerMode.SOUND
     override var isPlaying = false
+    override var output = OutputDevice(OutputKind.TABLET, name = null)
     var hasPolicyAccess = true
 
     val volumes = mutableMapOf(

@@ -6,11 +6,13 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +25,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -35,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -60,8 +64,9 @@ private val ValueSpring =
     spring<Float>(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium)
 
 /**
- * Vertical slider of a stream (DESIGN.md §1.C.1 and §1.C.3). It takes touches on
- * its whole width: a tap moves the handle there, a drag follows the finger.
+ * Slider of a stream (DESIGN.md §1.C.1 and §1.C.3): vertical in the popup, with the
+ * maximum at the top; in the full panel the same one turned clockwise, with the
+ * maximum on the right. It takes touches on its whole area: a tap moves the handle there, a drag follows the finger.
  *
  * The handle follows the finger continuously; once released, it settles on the
  * real volume, which moves in system steps.
@@ -74,7 +79,9 @@ fun VolumeSlider(
     state: StreamState,
     onVolumeChange: (VolumeStream, Int) -> Unit,
     modifier: Modifier = Modifier,
+    orientation: Orientation = Orientation.Vertical,
 ) {
+    val vertical = orientation == Orientation.Vertical
     val currentStream by rememberUpdatedState(stream)
     val currentState by rememberUpdatedState(state)
     val currentOnVolumeChange by rememberUpdatedState(onVolumeChange)
@@ -97,7 +104,7 @@ fun VolumeSlider(
     val fraction = position.value
     val label = stringResource(stream.label)
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .clearAndSetSemantics {
                 contentDescription = label
@@ -107,14 +114,16 @@ fun VolumeSlider(
                     true
                 }
             }
-            .pointerInput(Unit) {
-                val geometry = SliderGeometry(size.height.toFloat(), HandleSpace.toPx())
+            .pointerInput(vertical) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
+                    val length = (if (vertical) size.height else size.width).toFloat()
+                    val geometry = SliderGeometry(length, HandleSpace.toPx())
                     val draggedStream = currentStream
                     var lastVolume = currentState.volume
-                    fun moveTo(y: Float) {
-                        val target = geometry.fractionAt(y)
+                    fun moveTo(finger: Offset) {
+                        val fromMaximum = if (vertical) finger.y else length - finger.x
+                        val target = geometry.fractionAt(fromMaximum)
                         scope.launch { position.snapTo(target) }
                         val volume = currentState.volumeAt(target)
                         // A call may start or end under the finger.
@@ -126,46 +135,57 @@ fun VolumeSlider(
                     dragging = true
                     try {
                         down.consume()
-                        moveTo(down.position.y)
+                        moveTo(down.position)
                         while (true) {
                             val change = awaitPointerEvent().changes.find { it.id == down.id }
                             if (change == null || !change.pressed) break
                             change.consume()
-                            moveTo(change.position.y)
+                            moveTo(change.position)
                         }
                     } finally {
                         dragging = false
                     }
                 }
             },
-        contentAlignment = Alignment.TopCenter,
+        contentAlignment = if (vertical) Alignment.TopCenter else AbsoluteAlignment.CenterRight,
     ) {
         val colors = MaterialTheme.colorScheme
         Canvas(Modifier.fillMaxSize()) {
-            drawSlider(
-                fraction = fraction,
-                handleThickness = if (dragging) {
-                    VolumeTokens.HandlePressedThickness
-                } else {
-                    VolumeTokens.HandleThickness
-                },
-                trackColor = colors.surfaceContainerHighest,
-                fillColor = colors.primary,
-            )
+            val handleThickness = if (dragging) {
+                VolumeTokens.HandlePressedThickness
+            } else {
+                VolumeTokens.HandleThickness
+            }
+            withTransform({
+                if (!vertical) {
+                    // The top edge becomes the right one.
+                    translate(left = size.width)
+                    rotate(degrees = 90f, pivot = Offset.Zero)
+                }
+            }) {
+                drawSlider(
+                    length = if (vertical) size.height else size.width,
+                    breadth = if (vertical) size.width else size.height,
+                    fraction = fraction,
+                    handleThickness = handleThickness,
+                    trackColor = colors.surfaceContainerHighest,
+                    fillColor = colors.primary,
+                )
+            }
         }
 
         val icon = painterResource(stream.icon(state.isSilent))
         val geometry = with(LocalDensity.current) {
-            SliderGeometry(VolumeTokens.SliderLength.toPx(), HandleSpace.toPx())
+            SliderGeometry((if (vertical) maxHeight else maxWidth).toPx(), HandleSpace.toPx())
         }
         val (emptyEnd, fillStart) = with(LocalDensity.current) {
             geometry.emptyEnd(fraction).toDp() to geometry.fillStart(fraction).toDp()
         }
         val onTrack = emptyEnd >= IconRoom
-        StreamIcon(visible = onTrack, top = 0.dp) {
+        StreamIcon(visible = onTrack, vertical = vertical, fromMaximum = 0.dp) {
             Icon(icon, contentDescription = null, tint = colors.primary)
         }
-        StreamIcon(visible = !onTrack, top = fillStart) {
+        StreamIcon(visible = !onTrack, vertical = vertical, fromMaximum = fillStart) {
             Icon(icon, contentDescription = null, tint = colors.onPrimary)
         }
     }
@@ -173,16 +193,25 @@ fun VolumeSlider(
 
 /** One of the two copies of the icon: on the empty track or inside the fill. */
 @Composable
-private fun StreamIcon(visible: Boolean, top: Dp, icon: @Composable () -> Unit) {
+private fun StreamIcon(
+    visible: Boolean,
+    vertical: Boolean,
+    fromMaximum: Dp,
+    icon: @Composable () -> Unit,
+) {
     val alpha by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
         animationSpec = if (visible) tween(100, delayMillis = 33) else tween(50),
         label = "stream icon",
     )
     if (alpha == 0f) return
+    val distance = fromMaximum + VolumeTokens.IconInset
     Box(
         Modifier
-            .offset(y = top + VolumeTokens.IconInset)
+            .absoluteOffset(
+                x = if (vertical) 0.dp else -distance,
+                y = if (vertical) distance else 0.dp,
+            )
             .size(VolumeTokens.IconSize)
             .alpha(alpha),
     ) {
@@ -190,20 +219,23 @@ private fun StreamIcon(visible: Boolean, top: Dp, icon: @Composable () -> Unit) 
     }
 }
 
+/** Draws the slider as a vertical one, from the origin. */
 private fun DrawScope.drawSlider(
+    length: Float,
+    breadth: Float,
     fraction: Float,
     handleThickness: Dp,
     trackColor: Color,
     fillColor: Color,
 ) {
-    val geometry = SliderGeometry(size.height, HandleSpace.toPx())
+    val geometry = SliderGeometry(length, HandleSpace.toPx())
     val trackWidth = VolumeTokens.TrackThickness.toPx()
-    val left = (size.width - trackWidth) / 2
+    val left = (breadth - trackWidth) / 2
     val inner = VolumeTokens.TrackInnerCorner.toPx()
     val outline = Path().apply {
         addRoundRect(
             RoundRect(
-                Rect(Offset(left, 0f), Size(trackWidth, size.height)),
+                Rect(Offset(left, 0f), Size(trackWidth, length)),
                 CornerRadius(VolumeTokens.TrackOuterCorner.toPx()),
             ),
         )
@@ -222,8 +254,8 @@ private fun DrawScope.drawSlider(
         val emptyEnd = geometry.emptyEnd(fraction)
         val fillStart = geometry.fillStart(fraction)
         if (emptyEnd > 0f) segment(trackColor, top = -inner, bottom = emptyEnd)
-        if (fillStart < size.height) {
-            segment(fillColor, top = fillStart, bottom = size.height + inner)
+        if (fillStart < length) {
+            segment(fillColor, top = fillStart, bottom = length + inner)
         }
     }
 
@@ -232,7 +264,7 @@ private fun DrawScope.drawSlider(
     drawRoundRect(
         color = fillColor,
         topLeft = Offset(
-            x = (size.width - handleLength) / 2,
+            x = (breadth - handleLength) / 2,
             y = geometry.handleCenter(fraction) - thickness / 2,
         ),
         size = Size(handleLength, thickness),

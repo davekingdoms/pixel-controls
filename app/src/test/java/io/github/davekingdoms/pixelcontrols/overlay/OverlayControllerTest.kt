@@ -24,9 +24,10 @@ class OverlayControllerTest {
     }
 
     private val popup = FakeWindow()
+    private val fullPanel = FakeWindow()
     private var timeout = 3_000L
 
-    private fun TestScope.controller() = OverlayController(this, popup) { timeout }
+    private fun TestScope.controller() = OverlayController(this, popup, fullPanel) { timeout }
 
     private fun TestScope.advance(ms: Long) {
         advanceTimeBy(ms)
@@ -114,6 +115,36 @@ class OverlayControllerTest {
         advance(3_000)
         assertEquals(OverlayState.HIDDEN, controller.state.value)
         assertEquals(listOf("show 0", "hide"), popup.calls)
+    }
+
+    @Test
+    fun `the full panel replaces the popup and does not close by itself`() = runTest {
+        val controller = controller()
+        controller.onVolumeKey(requestedAt = 0)
+
+        controller.openFullPanel(requestedAt = 1)
+        assertEquals(listOf("show 0", "hide"), popup.calls)
+        assertEquals(OverlayState.FULL_PANEL, controller.state.value)
+
+        advance(60_000)
+        assertEquals(listOf("show 1"), fullPanel.calls)
+
+        controller.dismiss()
+        assertEquals(listOf("show 1", "hide"), fullPanel.calls)
+        assertEquals(OverlayState.HIDDEN, controller.state.value)
+    }
+
+    @Test
+    fun `keys do not bring the popup over the full panel`() = runTest {
+        val controller = controller()
+        controller.openFullPanel(requestedAt = 0)
+
+        controller.onVolumeKey(requestedAt = 1)
+        advance(3_000)
+
+        assertEquals(emptyList<String>(), popup.calls)
+        assertEquals(OverlayState.FULL_PANEL, controller.state.value)
+        controller.dismiss()
     }
 
     @Test

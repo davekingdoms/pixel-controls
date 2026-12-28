@@ -39,12 +39,31 @@ class AudioRepository(private val port: AudioPort) {
         return stream
     }
 
-    /** Moves a stream to a volume chosen on its slider. */
+    /**
+     * Moves a stream to a volume chosen on its slider. The panel has a single row
+     * for notifications and ringtone (M6): the ringtone follows it, and raising it
+     * ends the silent mode, which would keep both at zero.
+     */
     fun setVolume(stream: VolumeStream, volume: Int) {
+        val fraction = port.readStream(stream).copy(volume = volume, muted = false).fraction
+        if (stream == VolumeStream.NOTIFICATION && volume > 0 &&
+            state.value.ringerMode == RingerMode.SILENT
+        ) {
+            setRingerMode(RingerMode.SOUND)
+        }
         port.setVolume(stream, volume)
-        val after = port.readStream(stream)
-        _state.update { it.copy(streams = it.streams + (stream to after)) }
-        Logger.d { "set $stream $volume -> ${after.volume}" }
+        val changed = mutableListOf(stream)
+        if (stream == VolumeStream.NOTIFICATION) {
+            val ring = port.readStream(VolumeStream.RING)
+            // Nothing to do where the system already moves the two together.
+            if (ring.muted || ring.volume != ring.volumeAt(fraction)) {
+                port.setVolume(VolumeStream.RING, ring.volumeAt(fraction))
+            }
+            changed += VolumeStream.RING
+        }
+        val after = changed.associateWith(port::readStream)
+        _state.update { it.copy(streams = it.streams + after) }
+        Logger.d { "set $stream $volume -> ${after.mapValues { it.value.volume }}" }
     }
 
     /** Returns false, changing nothing, when Do Not Disturb access is missing. */
@@ -70,6 +89,7 @@ class AudioRepository(private val port: AudioPort) {
             }
             AudioChange.Ringer -> refresh()
             AudioChange.Playback -> _state.update { it.copy(isPlaying = port.isPlaying) }
+            AudioChange.Output -> refresh() // Each output has its own volumes.
         }
         Logger.d {
             val state = _state.value
@@ -84,5 +104,6 @@ class AudioRepository(private val port: AudioPort) {
         activeStream = StreamResolver.resolve(port.mode),
         ringerMode = port.ringerMode,
         isPlaying = port.isPlaying,
+        output = port.output,
     )
 }

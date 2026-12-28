@@ -82,6 +82,40 @@ class AudioRepositoryTest {
     }
 
     @Test
+    fun `the ringtone follows the notifications`() {
+        repository.setVolume(VolumeStream.NOTIFICATION, 12)
+
+        assertEquals(12, volumeOf(VolumeStream.NOTIFICATION))
+        assertEquals(12, volumeOf(VolumeStream.RING))
+        assertEquals(50, volumeOf(VolumeStream.MEDIA))
+    }
+
+    @Test
+    fun `raising the notifications ends the silent mode`() {
+        repository.setRingerMode(RingerMode.SILENT)
+
+        repository.setVolume(VolumeStream.NOTIFICATION, 0)
+        assertEquals(RingerMode.SILENT, repository.state.value.ringerMode)
+
+        repository.setVolume(VolumeStream.NOTIFICATION, 4)
+        assertEquals(RingerMode.SOUND, repository.state.value.ringerMode)
+        assertEquals(4, volumeOf(VolumeStream.RING))
+    }
+
+    @Test
+    fun `a new output brings its own volumes`() {
+        repository.start()
+        val headphones = OutputDevice(OutputKind.BLUETOOTH, "Buds")
+        port.output = headphones
+        port.setVolume(VolumeStream.MEDIA, 30)
+
+        port.listener!!(AudioChange.Output)
+
+        assertEquals(headphones, repository.state.value.output)
+        assertEquals(30, volumeOf(VolumeStream.MEDIA))
+    }
+
+    @Test
     fun `silent mode is published together with the streams it mutes`() {
         assertTrue(repository.setRingerMode(RingerMode.SILENT))
 
