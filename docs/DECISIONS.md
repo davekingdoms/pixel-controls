@@ -201,7 +201,13 @@
 - **Passo collegato:** 1.D.4, 1.D.5. D13 resta da fare: non è superata.
 
 ## D-028 — Riga unica per notifiche e suoneria (2026-12-28)
-- **Decisione (di Claude, da confermare con la prova E4):** nel pannello completo la riga "Notifiche" regola il volume delle notifiche e porta la suoneria alla stessa percentuale. Se la suoneria è in silenzioso, alzarla riporta la modalità su **suono**.
+- **Decisione (di Claude; comportamento verificato con la prova E4 il 2026-12-28):** nel pannello completo la riga "Notifiche" regola il volume delle notifiche e porta la suoneria alla stessa percentuale. Se la suoneria è in silenzioso, alzarla riporta la modalità su **suono**.
 - **Alternative scartate:** due righe separate (M6 ne chiede una); slider bloccato in silenzioso, che sembrerebbe rotto senza una spiegazione.
 - **Motivo:** in silenzioso Android tiene muti entrambi gli stream, quindi il cursore tornerebbe a zero appena rilasciato.
 - **Passo collegato:** 1.D.5
+
+## D-029 — 1.D.5 chiuso con prove rimandate (2026-12-28)
+- **Decisione:** Alessandro chiude 1.D.5 e fa unire la PR #10. Restano da fare: chiamata (E11 = D13 = B4), tema chiaro (E1, E7), le tre chiusure del pannello una per una (E2), cuffie (E5), cambio di sfondo (D12), 3 riavvii del servizio (D11).
+- **Alternative scartate:** tenere aperto 1.D.5 fino a prove complete.
+- **Motivo:** i difetti trovati (B-003, B-004, B-005) sono risolti e le prove mancanti non bloccano le animazioni. La chiamata va provata prima di chiudere la Fase 1.
+- **Passo collegato:** 1.D.5, 1.E

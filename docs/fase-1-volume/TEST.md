@@ -92,3 +92,20 @@ Installare la build del branch di 1.D.5 e registrare il logcat **su file** prima
 | E12 | Aprire il pannello 5 volte e leggere `full panel: service->draw` | ≤ 50 ms, nessun lampo; riga `full panel: prewarmed` all'avvio del servizio | OK (2026-12-28): 11 aperture, `full panel: service->draw` 20–35 ms; `full panel: prewarmed` presente all'avvio. Nota sul popup: 19 comparse, 12–51 ms, una sola sopra 50 (51 ms) |
 | E13 | B-004: con **un'altra app** in primo piano (non Pixel Controls), toccare "Media riprodotti su"; ripetere dalla schermata Home | Il pannello si chiude e si apre il selettore di HyperOS; chiudendolo si torna dov'eri. Log: `output switcher shown=true` | OK (2026-12-28, build `a300ab7`, confermata da Alessandro): 2 aperture su 2 con un'altra app in primo piano, `output switcher shown=true` e finestra di sistema (`SystemUIDialog`) comparsa; la prima volta, chiudendola, si torna all'app di prima. Dalla Home: non risulta nel log |
 | E14 | B-005: trascinare Sveglia tutta a sinistra e rilasciare | Lo slider si ferma poco prima della fine, con un po' di riempimento, e non scatta indietro; volume 1 nel log | OK (2026-12-28, build `a300ab7`, confermata da Alessandro): `set ALARM 1 -> {ALARM=1}`, il volume resta 1 dopo il rilascio |
+
+## F. Animazioni e chiusura automatica (1.D.6)
+Installare la build del branch di 1.D.6 e registrare il logcat **su file** prima di iniziare. Prima di cominciare annotare volume della sveglia e modalità della suoneria, e **rimetterli com'erano** alla fine. Valori attesi: `DESIGN.md` §1.C.3.
+
+| # | Prova | Atteso | Esito |
+|---|---|---|---|
+| F1 | Premere un tasto volume e aspettare la chiusura, 10 volte, in verticale e in orizzontale | Il popup entra da destra ed esce a destra, senza scatti, lampi o dissolvenze. `popup: service->draw` ≤ 50 ms | — |
+| F2 | Premere un tasto proprio mentre il popup sta uscendo | Torna indietro da dov'è, senza sparire e ricomparire | — |
+| F3 | Con il popup aperto toccare un pulsante dell'app sotto, poi toccare subito il punto da cui il popup sta uscendo | Il popup si chiude; i tocchi arrivano all'app, anche mentre esce | — |
+| F4 | Trascinare lo slider oltre il massimo e oltre il minimo, poi rilasciare | Il popup segue il dito più lentamente, fino a un limite, senza tremare; al rilascio torna a posto con un piccolo rimbalzo. Il volume resta al limite | — |
+| F5 | Tenere il dito fermo sullo slider per 6 s, poi rilasciare | Il popup resta aperto sotto il dito e si chiude 3 s dopo il rilascio | — |
+| F6 | Aprire la scelta suono/silenzioso e aspettare la chiusura; poi premere un tasto | Il popup esce con la scelta ancora aperta, e ricompare con la scelta chiusa | — |
+| F7 | Aprire il pannello dal popup; chiuderlo con **Fine**, con un tocco fuori e con **Indietro**, dicendo per ciascuno com'è andata (completa E2) | Il pannello sale e compare mentre il popup esce; la chiusura è il contrario. Il tocco fuori non arriva all'app | — |
+| F8 | Con popup e poi pannello aperti, ruotare il tablet e passare al **tema chiaro** (completa E1, E7) | Si ridispongono subito, senza rientrare con l'animazione; colori leggibili | — |
+| F9 | Attivare "Rimuovi animazioni" (Accessibilità), provare popup e pannello, poi disattivarlo | Compaiono e spariscono di colpo, e si riaprono sempre | — |
+| F10 | Prove rimandate: D12 (cambio di sfondo), 3 riavvii del servizio (D11), cuffie (E5) | Come in §D ed §E | — |
+| F11 | E11 = D13 = B4: chiamata VoIP attiva, tasti, trascinamento, pannello completo | Come in E11. **Da fare prima di chiudere la Fase 1** | — |

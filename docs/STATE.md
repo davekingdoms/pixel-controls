@@ -5,10 +5,10 @@
 ## Situazione
 - **Fase corrente:** **FASE 0 chiusa il 2026-11-15** (tag `fase-0-ok`, pubblicato su GitHub). **FASE 1:** sottofasi 1.A, 1.B e **1.C chiuse** (1.C.4 approvato il 2026-12-24 con tutte le proposte, D-023, D-024); 1.D.0 (CI) fatto il 2026-12-15. Si apre la sottofase **1.D Sviluppo**.
 - Alessandro ha di nuovo il PC: tutti i passi sono possibili.
-- **Prossimo passo:** 👤 chiudere `1.D.5`: Alessandro decide se accettare le prove rimandate (D12, riavvii di D11, E11 = D13 = B4, cuffie di E5, parti mancanti di E1, E2 ed E7, `fase-1-volume/TEST.md` §E) e unire la PR #10. B-003, B-004 e B-005 risolti. Poi `1.D.6` 🤖 animazioni e chiusura automatica.
+- **Prossimo passo:** 👤 prove sul tablet di `1.D.6` (`fase-1-volume/TEST.md` §F, PR #11), comprese quelle rimandate (D-029). Poi `1.D.7` 🤖 app di configurazione.
 - **Modo di lavoro (2026-12-25):** Claude scrive il codice in autonomia nei thread del Progetto (la CI compila); quando serve il tablet avvisa Alessandro, che accende il PC principale.
 - **Spike 1.B.2 (esteso in 1.B.5):** codice nel branch `spike/1.B.2` su GitHub (archivio, mai da unire a `main`; ultimo commit `1dc0205`). Sul tablet è stato sostituito il 2026-12-26 dalla build della PR #7, con il servizio attivo.
-- **Ultimo aggiornamento:** 2026-12-28 (prove sul tablet di 1.D.5)
+- **Ultimo aggiornamento:** 2026-12-28 (codice di 1.D.6)
 
 ## Bloccanti aperti
 _Nessuno._
@@ -94,3 +94,4 @@ _Nessuno._
 | 2026-12-28 (thread del Progetto) | 1.D.4 | PR #9 unita, prove mancanti rimandate (D-027). Scritto il codice di 1.D.5 (PR #10): pannello completo in una seconda finestra a tutto schermo, slider orizzontali, uscita audio, pulsanti; riga unica per notifiche e suoneria (D-028). Ripristino del silenzioso anticipato quando si spegne Non disturbare (B-003). Da provare sul tablet |
 | 2026-12-28 (Claude sul PC, sera) | — (prove di 1.D.5) | Pannello completo provato sul tablet: E3, E6, E8 e E12 superate, E1, E2 e E7 parziali. Difetti: il selettore dell'uscita non si apre (B-004) e l'icona della sveglia non è barrata al minimo (B-005). E9–E11 rimandate, per Alessandro ora superflue. 1.D.5 resta aperto |
 | 2026-12-28 (Claude sul PC, 23:20) | — (prove di 1.D.5) | Correzioni provate sul tablet: il selettore dell'uscita si apre (E13), lo slider della sveglia si ferma prima di zero (E14), ritorno a suono ridotto a circa 20 ms (E9, 1 giro). Superata anche D10. 1.D.5 da chiudere con Alessandro |
+| 2026-12-28 (thread del Progetto, sera) | 1.D.5 | PR #10 unita, prove mancanti rimandate (D-029). Scritto il codice di 1.D.6 (PR #11): molla del popup, apertura e chiusura del pannello, elastico ai bordi, timer fermo col dito giù; la finestra che si chiude lascia subito i tocchi e si toglie a fine animazione. Da provare sul tablet |
