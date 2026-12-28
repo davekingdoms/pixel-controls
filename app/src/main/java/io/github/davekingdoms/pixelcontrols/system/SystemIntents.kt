@@ -3,7 +3,6 @@ package io.github.davekingdoms.pixelcontrols.system
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.media.MediaRouter2
 import android.provider.Settings
 import io.github.davekingdoms.pixelcontrols.MainActivity
 import io.github.davekingdoms.pixelcontrols.log.Logger
@@ -23,10 +22,8 @@ object SystemIntents {
     fun openApp(context: Context) = start(context, Intent(context, MainActivity::class.java))
 
     /** The system chooser of the audio output (S3). */
-    fun openOutputSwitcher(context: Context) {
-        val shown = MediaRouter2.getInstance(context).showSystemOutputSwitcher()
-        Logger.i { "output switcher shown=$shown" }
-    }
+    fun openOutputSwitcher(context: Context) =
+        start(context, Intent(context, OutputSwitcherActivity::class.java))
 
     private fun open(context: Context, action: String) = start(context, Intent(action))
 
