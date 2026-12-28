@@ -39,6 +39,10 @@ object VolumeTokens {
     val SheetPadding = 24.dp
     val SheetRowPitch = 84.dp
     val ColumnGap = 24.dp
+    val SheetButtonHeight = 36.dp
+    val SheetFooterHeight = 48.dp
+    val SheetFooterGap = 16.dp
+    const val SheetListMaxFraction = 0.6f
 
     const val ScrimAlphaDark = 0.6f
     const val ScrimAlphaLight = 0.4f

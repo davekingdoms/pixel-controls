@@ -193,3 +193,15 @@
 - **Alternative scartate:** completare subito le prove sul popup provvisorio, che andavano comunque rifatte su quello vero.
 - **Motivo:** nessun difetto osservato; l'unica comparsa oltre soglia (58 ms) è la prima dopo l'installazione.
 - **Passo collegato:** 1.D.3, 1.D.4. B4 (tasti in chiamata, 1.D.2) resta da fare e non è coperta da questa decisione.
+
+## D-027 — 1.D.4 chiuso con prove rimandate (2026-12-28)
+- **Decisione:** Alessandro chiude 1.D.4 e fa unire la PR #9 con le prove D10 (selettore aperto alla chiusura), D12 (cambio di sfondo), D13 (tasti in chiamata, è B4) e i riavvii di D11 non fatti. Si fanno con le prove di 1.D.5 (`fase-1-volume/TEST.md` §E).
+- **Alternative scartate:** tenere aperto 1.D.4 fino a prove complete.
+- **Motivo:** nessuna di queste prove blocca il pannello completo, e servono comunque il PC e il tablet per 1.D.5.
+- **Passo collegato:** 1.D.4, 1.D.5. D13 resta da fare: non è superata.
+
+## D-028 — Riga unica per notifiche e suoneria (2026-12-28)
+- **Decisione (di Claude, da confermare con la prova E4):** nel pannello completo la riga "Notifiche" regola il volume delle notifiche e porta la suoneria alla stessa percentuale. Se la suoneria è in silenzioso, alzarla riporta la modalità su **suono**.
+- **Alternative scartate:** due righe separate (M6 ne chiede una); slider bloccato in silenzioso, che sembrerebbe rotto senza una spiegazione.
+- **Motivo:** in silenzioso Android tiene muti entrambi gli stream, quindi il cursore tornerebbe a zero appena rilasciato.
+- **Passo collegato:** 1.D.5

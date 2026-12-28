@@ -22,7 +22,7 @@ class RingerSelectorTest {
     private fun TestScope.withPopup(
         block: (selector: RingerSelector, overlay: OverlayController) -> Unit,
     ) {
-        val overlay = OverlayController(this, NoWindow) { 3_000L }
+        val overlay = OverlayController(this, NoWindow, NoWindow) { 3_000L }
         val selector = RingerSelector(
             audio = AudioRepository(port),
             overlay = overlay,

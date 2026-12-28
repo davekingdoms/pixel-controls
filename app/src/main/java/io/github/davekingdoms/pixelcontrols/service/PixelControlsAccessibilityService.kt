@@ -13,11 +13,13 @@ import io.github.davekingdoms.pixelcontrols.PixelControlsApp
 import io.github.davekingdoms.pixelcontrols.log.Logger
 import io.github.davekingdoms.pixelcontrols.overlay.OverlayController
 import io.github.davekingdoms.pixelcontrols.overlay.OverlayLifecycleOwner
+import io.github.davekingdoms.pixelcontrols.overlay.OverlayPlacement
 import io.github.davekingdoms.pixelcontrols.overlay.OverlayWindowHost
 import io.github.davekingdoms.pixelcontrols.overlay.RingerSelector
 import io.github.davekingdoms.pixelcontrols.system.SystemIntents
 import io.github.davekingdoms.pixelcontrols.system.SystemPalette
 import io.github.davekingdoms.pixelcontrols.ui.theme.PixelControlsTheme
+import io.github.davekingdoms.pixelcontrols.ui.volume.FullPanel
 import io.github.davekingdoms.pixelcontrols.ui.volume.VolumePopup
 import io.github.davekingdoms.pixelcontrols.volume.VolumeKeyHandler
 import kotlinx.coroutines.CoroutineScope
@@ -39,6 +41,7 @@ class PixelControlsAccessibilityService : AccessibilityService() {
         val keyHandler: VolumeKeyHandler,
         val overlay: OverlayController,
         val popup: OverlayWindowHost,
+        val fullPanel: OverlayWindowHost,
         val lifecycleOwner: OverlayLifecycleOwner,
     )
 
@@ -61,13 +64,15 @@ class PixelControlsAccessibilityService : AccessibilityService() {
         // The window, its content and the controller need each other: the content is
         // composed only when the window is added, after all of them exist.
         lateinit var popup: OverlayWindowHost
+        lateinit var fullPanel: OverlayWindowHost
         lateinit var overlay: OverlayController
         lateinit var ringerSelector: RingerSelector
         popup = OverlayWindowHost(
             name = "popup",
             context = this,
             owner = lifecycleOwner,
-            onOutsideTouch = { overlay.dismiss() },
+            placement = OverlayPlacement.SCREEN_EDGE,
+            onDismissRequest = { overlay.dismiss() },
         ) {
             PixelControlsTheme {
                 VolumePopup(
@@ -78,13 +83,40 @@ class PixelControlsAccessibilityService : AccessibilityService() {
                         overlay.onInteraction()
                     },
                     onRingerTap = ringerSelector::onTap,
-                    // The full panel arrives with 1.D.5.
-                    onSettingsClick = overlay::onInteraction,
+                    onSettingsClick = { overlay.openFullPanel(SystemClock.uptimeMillis()) },
                     onBoundsChange = popup::setTouchableBounds,
                 )
             }
         }
-        overlay = OverlayController(scope, popup, ::autoDismissMs)
+        fullPanel = OverlayWindowHost(
+            name = "full panel",
+            context = this,
+            owner = lifecycleOwner,
+            placement = OverlayPlacement.FULL_SCREEN,
+            onDismissRequest = { overlay.dismiss() },
+        ) {
+            PixelControlsTheme {
+                FullPanel(
+                    audioState = audio.state,
+                    onVolumeChange = audio::setVolume,
+                    // The pages of the system open below our window: close it first.
+                    onOutputClick = {
+                        overlay.dismiss()
+                        SystemIntents.openOutputSwitcher(this)
+                    },
+                    onSettingsClick = {
+                        overlay.dismiss()
+                        SystemIntents.openSoundSettings(this)
+                    },
+                    onAppClick = {
+                        overlay.dismiss()
+                        SystemIntents.openApp(this)
+                    },
+                    onDismiss = overlay::dismiss,
+                )
+            }
+        }
+        overlay = OverlayController(scope, popup, fullPanel, ::autoDismissMs)
         ringerSelector = RingerSelector(
             audio = audio,
             overlay = overlay,
@@ -106,9 +138,11 @@ class PixelControlsAccessibilityService : AccessibilityService() {
             ),
             overlay = overlay,
             popup = popup,
+            fullPanel = fullPanel,
             lifecycleOwner = lifecycleOwner,
         )
         popup.prewarm()
+        fullPanel.prewarm()
         container.serviceMonitor.onConnected()
         Logger.i { "service connected" }
         Logger.i { "streams ${audio.state.value.streams}" }
@@ -138,6 +172,7 @@ class PixelControlsAccessibilityService : AccessibilityService() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         connection?.popup?.onConfigurationChanged(newConfig)
+        connection?.fullPanel?.onConfigurationChanged(newConfig)
         // A new wallpaper palette arrives as a configuration change.
         SystemPalette.log(this)
     }
@@ -171,6 +206,7 @@ class PixelControlsAccessibilityService : AccessibilityService() {
         current.keyHandler.stop()
         current.overlay.dismiss()
         current.popup.destroy()
+        current.fullPanel.destroy()
         current.lifecycleOwner.destroy()
         current.scope.cancel()
         container.audioRepository.stop()

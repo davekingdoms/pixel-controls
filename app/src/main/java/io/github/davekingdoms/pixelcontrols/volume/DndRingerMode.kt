@@ -41,6 +41,10 @@ class DndRingerMode {
         if (stored != chosen) chosen = null
     }
 
-    /** Returns the mode to apply again now that Do Not Disturb is off, if any. */
-    fun onDndEnded(): RingerMode? = chosen.also { chosen = null }
+    /**
+     * The mode to apply again now that Do Not Disturb is off, or null. Until the
+     * system has restored its own mode there is nothing to do yet: call it again
+     * at the next change.
+     */
+    fun toRestore(reported: RingerMode): RingerMode? = chosen?.takeIf { it != reported }
 }

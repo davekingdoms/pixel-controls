@@ -7,8 +7,11 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.database.ContentObserver
 import android.media.AudioAttributes
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
+import android.os.Build
 import android.os.Handler
 import android.provider.Settings
 import io.github.davekingdoms.pixelcontrols.log.Logger
@@ -29,6 +32,9 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
     private val ringerReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             Logger.d { "ringer broadcast: ${describeRinger()}" }
+            // When Do Not Disturb goes off this arrives about 0.5 s before the
+            // broadcast about Do Not Disturb itself, with the restored mode.
+            if (!isDndActive) restoreChosenMode()
             onChange?.invoke(AudioChange.Ringer)
         }
     }
@@ -37,9 +43,8 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
         override fun onReceive(context: Context, intent: Intent) {
             Logger.d { "dnd broadcast: ${describeRinger()}" }
             if (!isDndActive) {
-                dndRingerMode.onDndEnded()?.let { chosen ->
-                    if (chosen != reportedRingerMode) setRingerMode(chosen)
-                }
+                restoreChosenMode()
+                dndRingerMode.onChosen(reportedRingerMode, dndActive = false)
             }
             onChange?.invoke(AudioChange.Ringer)
         }
@@ -70,6 +75,16 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
         }
     }
     private var lastReportedPlaying: Boolean? = null
+
+    private val deviceCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<AudioDeviceInfo>) = onDevicesChanged()
+
+        override fun onAudioDevicesRemoved(removed: Array<AudioDeviceInfo>) = onDevicesChanged()
+
+        private fun onDevicesChanged() {
+            onChange?.invoke(AudioChange.Output)
+        }
+    }
 
     private val interruptionFilter: Int
         get() = notificationManager.currentInterruptionFilter
@@ -104,6 +119,26 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
     // Without a privileged permission the system lists only the active players.
     override val isPlaying: Boolean
         get() = audioManager.activePlaybackConfigurations.any(::isMedia)
+
+    override val output: OutputDevice
+        get() {
+            val device = audioManager.getAudioDevicesForAttributes(MediaAttributes).firstOrNull()
+            return when (device?.type) {
+                null,
+                AudioDeviceInfo.TYPE_BUILTIN_SPEAKER,
+                AudioDeviceInfo.TYPE_BUILTIN_SPEAKER_SAFE,
+                AudioDeviceInfo.TYPE_BUILTIN_EARPIECE,
+                -> OutputDevice(OutputKind.TABLET, name = null)
+                AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+                AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+                AudioDeviceInfo.TYPE_BLE_HEADSET,
+                AudioDeviceInfo.TYPE_BLE_SPEAKER,
+                AudioDeviceInfo.TYPE_BLE_BROADCAST,
+                AudioDeviceInfo.TYPE_HEARING_AID,
+                -> OutputDevice(OutputKind.BLUETOOTH, device.externalName)
+                else -> OutputDevice(OutputKind.WIRED, device.externalName)
+            }
+        }
 
     override fun readStream(stream: VolumeStream) = StreamState(
         volume = audioManager.getStreamVolume(stream.androidType),
@@ -178,6 +213,7 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
         audioManager.addOnModeChangedListener(context.mainExecutor, modeListener)
         lastReportedPlaying = null
         audioManager.registerAudioPlaybackCallback(playbackCallback, Handler(context.mainLooper))
+        audioManager.registerAudioDeviceCallback(deviceCallback, Handler(context.mainLooper))
         Logger.d { "audio listeners registered" }
     }
 
@@ -190,11 +226,16 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
         context.contentResolver.unregisterContentObserver(storedRingerObserver)
         audioManager.removeOnModeChangedListener(modeListener)
         audioManager.unregisterAudioPlaybackCallback(playbackCallback)
+        audioManager.unregisterAudioDeviceCallback(deviceCallback)
     }
 
     private fun ringerModeOf(androidMode: Int) = when (androidMode) {
         AudioManager.RINGER_MODE_NORMAL -> RingerMode.SOUND
         else -> RingerMode.SILENT
+    }
+
+    private fun restoreChosenMode() {
+        dndRingerMode.toRestore(reportedRingerMode)?.let(::setRingerMode)
     }
 
     private fun describeRinger() =
@@ -210,7 +251,14 @@ class AndroidAudioPort(private val context: Context) : AudioPort {
             else -> false
         }
 
+    /** Android gives the name of the tablet to the devices that have none. */
+    private val AudioDeviceInfo.externalName: String?
+        get() = productName?.toString()?.takeIf { it.isNotBlank() && it != Build.MODEL }
+
     private companion object {
+        val MediaAttributes: AudioAttributes =
+            AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()
+
         // Not in the public SDK (D-016): names copied from the AOSP AudioManager.
         const val VOLUME_CHANGED_ACTION = "android.media.VOLUME_CHANGED_ACTION"
         const val EXTRA_STREAM_TYPE = "android.media.EXTRA_VOLUME_STREAM_TYPE"

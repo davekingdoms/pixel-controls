@@ -9,22 +9,26 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** What is on screen. The full panel comes with 1.D.5. */
+/** What is on screen. */
 enum class OverlayState {
     HIDDEN,
     POPUP,
 
     /** The popup with the ringer selector open. */
     RINGER_SELECTOR,
+
+    /** The full panel, without the popup (M6). */
+    FULL_PANEL,
 }
 
 /**
  * Decides which panel is on screen and closes the popup after a while without
- * interaction (M5). Main thread only.
+ * interaction (M5). The full panel stays until the user closes it. Main thread only.
  */
 class OverlayController(
     private val scope: CoroutineScope,
     private val popup: OverlayWindow,
+    private val fullPanel: OverlayWindow,
     /** Read at every interaction, so that a new setting applies at once. */
     private val autoDismissMs: () -> Long,
 ) {
@@ -39,12 +43,15 @@ class OverlayController(
             popup.show(requestedAt)
             moveTo(OverlayState.POPUP)
         }
-        restartTimer()
+        onInteraction()
     }
 
     /** Any use of the popup other than the keys: it stays open for the full time again. */
     fun onInteraction() {
-        if (_state.value != OverlayState.HIDDEN) restartTimer()
+        when (_state.value) {
+            OverlayState.POPUP, OverlayState.RINGER_SELECTOR -> restartTimer()
+            OverlayState.HIDDEN, OverlayState.FULL_PANEL -> Unit
+        }
     }
 
     fun openRingerSelector() {
@@ -59,12 +66,23 @@ class OverlayController(
         restartTimer()
     }
 
+    /** Replaces the popup with the full panel. */
+    fun openFullPanel(requestedAt: Long) {
+        if (_state.value == OverlayState.FULL_PANEL) return
+        dismiss()
+        fullPanel.show(requestedAt)
+        moveTo(OverlayState.FULL_PANEL)
+    }
+
     /** Hides whatever is on screen: timeout, touch outside, service disconnected. */
     fun dismiss() {
         dismissJob?.cancel()
         dismissJob = null
-        if (_state.value == OverlayState.HIDDEN) return
-        popup.hide()
+        when (_state.value) {
+            OverlayState.HIDDEN -> return
+            OverlayState.POPUP, OverlayState.RINGER_SELECTOR -> popup.hide()
+            OverlayState.FULL_PANEL -> fullPanel.hide()
+        }
         moveTo(OverlayState.HIDDEN)
     }
 

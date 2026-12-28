@@ -3,6 +3,7 @@ package io.github.davekingdoms.pixelcontrols.ui.volume
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import io.github.davekingdoms.pixelcontrols.R
+import io.github.davekingdoms.pixelcontrols.volume.OutputKind
 import io.github.davekingdoms.pixelcontrols.volume.VolumeStream
 
 @get:StringRes
@@ -24,3 +25,20 @@ fun VolumeStream.icon(silent: Boolean): Int = when (this) {
         if (silent) R.drawable.ic_notifications_off else R.drawable.ic_notifications
     VolumeStream.ALARM -> if (silent) R.drawable.ic_alarm_off else R.drawable.ic_alarm
 }
+
+/** Used when the device has no name of its own. */
+@get:StringRes
+val OutputKind.label: Int
+    get() = when (this) {
+        OutputKind.TABLET -> R.string.output_this_tablet
+        OutputKind.WIRED -> R.string.output_wired
+        OutputKind.BLUETOOTH -> R.string.output_bluetooth
+    }
+
+@get:DrawableRes
+val OutputKind.icon: Int
+    get() = when (this) {
+        OutputKind.TABLET -> R.drawable.ic_tablet
+        OutputKind.WIRED -> R.drawable.ic_headphones
+        OutputKind.BLUETOOTH -> R.drawable.ic_bluetooth
+    }

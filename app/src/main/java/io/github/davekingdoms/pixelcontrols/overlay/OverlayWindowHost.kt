@@ -12,6 +12,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -21,25 +23,34 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import io.github.davekingdoms.pixelcontrols.log.Logger
 
+enum class OverlayPlacement {
+    /** On the right edge, as large as its content; the app below keeps the focus. */
+    SCREEN_EDGE,
+
+    /** The whole screen, system bars included; it takes all the touches and "back". */
+    FULL_SCREEN,
+}
+
 /**
- * Hosts Compose content in a `TYPE_ACCESSIBILITY_OVERLAY` window on the right
- * edge of the screen. Main thread only.
+ * Hosts Compose content in a `TYPE_ACCESSIBILITY_OVERLAY` window. Main thread only.
  *
  * There is a single ComposeView: the window is added and removed at every
  * appearance, while the composition is kept (strategy ADD_REMOVE, D-019). While
  * hidden there is no window at all, so nothing can intercept touches.
  *
- * The window is larger than the panel, to leave room for the shadow and for the
- * parts that grow. The content tells where the panel is with [setTouchableBounds]:
+ * The window of the popup is larger than the popup, to leave room for the shadow and for the
+ * parts that grow. The content tells where the popup is with [setTouchableBounds]:
  * the touches around it reach the app below.
  *
  * @param context the accessibility service: its token allows this window type.
+ * @param onDismissRequest touch outside the window, or "back" in a full screen one.
  */
 class OverlayWindowHost(
     private val name: String,
     context: Context,
     owner: OverlayLifecycleOwner,
-    private val onOutsideTouch: () -> Unit,
+    private val placement: OverlayPlacement,
+    private val onDismissRequest: () -> Unit,
     content: @Composable () -> Unit,
 ) : OverlayWindow {
     private enum class Mode { DETACHED, PREWARMING, SHOWN }
@@ -56,6 +67,8 @@ class OverlayWindowHost(
     /** Rebuilds the content with the new resources: theme, palette, density. */
     private var configurationVersion by mutableIntStateOf(0)
 
+    private val backCallback = OnBackInvokedCallback { onDismissRequest() }
+
     @SuppressLint("ClickableViewAccessibility") // Only ACTION_OUTSIDE, which is not a click.
     private val view = ComposeView(context).apply {
         owner.attachTo(this)
@@ -64,12 +77,20 @@ class OverlayWindowHost(
             ViewCompositionStrategy.DisposeOnLifecycleDestroyed(owner.lifecycle),
         )
         setOnTouchListener { _, event ->
-            if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) onOutsideTouch()
+            if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) onDismissRequest()
             false
         }
         addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
-            // Each window has its own region: a new one starts without it.
-            override fun onViewAttachedToWindow(view: View) = applyTouchableBounds()
+            // Region and callback belong to the window: a new one starts without them.
+            override fun onViewAttachedToWindow(view: View) {
+                applyTouchableBounds()
+                if (placement == OverlayPlacement.FULL_SCREEN) {
+                    view.findOnBackInvokedDispatcher()?.registerOnBackInvokedCallback(
+                        OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                        backCallback,
+                    )
+                }
+            }
 
             override fun onViewDetachedFromWindow(view: View) = Unit
         })
@@ -185,7 +206,29 @@ class OverlayWindowHost(
         }
     }
 
-    private fun layoutParams(visible: Boolean) = WindowManager.LayoutParams(
+    private fun layoutParams(visible: Boolean) = when (placement) {
+        OverlayPlacement.SCREEN_EDGE -> screenEdgeParams(visible)
+        OverlayPlacement.FULL_SCREEN -> fullScreenParams(visible)
+    }.apply {
+        alpha = if (visible) 1f else 0f
+        title = "PixelControls:$name"
+    }
+
+    private fun fullScreenParams(visible: Boolean) = WindowManager.LayoutParams(
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            (if (visible) 0 else INVISIBLE_FLAGS),
+        PixelFormat.TRANSLUCENT,
+    ).apply {
+        // Behind the system bars too: the content keeps its own distance from them.
+        fitInsetsTypes = 0
+        layoutInDisplayCutoutMode =
+            WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+    }
+
+    private fun screenEdgeParams(visible: Boolean) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -194,15 +237,17 @@ class OverlayWindowHost(
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
             WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
-            (if (visible) 0 else WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE),
+            (if (visible) 0 else INVISIBLE_FLAGS),
         PixelFormat.TRANSLUCENT,
     ).apply {
         gravity = Gravity.END or Gravity.CENTER_VERTICAL
-        alpha = if (visible) 1f else 0f
-        title = "PixelControls:$name"
     }
 
     private companion object {
+        /** The prewarmed window must not take anything from the app below. */
+        const val INVISIBLE_FLAGS = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+
         const val PREWARM_TIMEOUT_MS = 2_000L
     }
 }

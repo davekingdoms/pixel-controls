@@ -32,8 +32,12 @@ class DndRingerModeTest {
         assertEquals(RingerMode.SILENT, currentInDnd(stored = RingerMode.SOUND))
 
         ringer.onStoredChanged(RingerMode.SILENT)
-        assertEquals(RingerMode.SILENT, ringer.onDndEnded())
-        assertNull(ringer.onDndEnded())
+        // The system has not restored its mode yet, then it has.
+        assertNull(ringer.toRestore(reported = RingerMode.SILENT))
+        assertEquals(RingerMode.SILENT, ringer.toRestore(reported = RingerMode.SOUND))
+
+        ringer.onChosen(RingerMode.SILENT, dndActive = false)
+        assertNull(ringer.toRestore(reported = RingerMode.SOUND))
     }
 
     @Test
@@ -43,7 +47,7 @@ class DndRingerModeTest {
         ringer.onStoredChanged(RingerMode.SOUND)
 
         assertEquals(RingerMode.SOUND, currentInDnd(stored = RingerMode.SOUND))
-        assertNull(ringer.onDndEnded())
+        assertNull(ringer.toRestore(reported = RingerMode.SOUND))
     }
 
     @Test
@@ -74,6 +78,6 @@ class DndRingerModeTest {
     fun `a mode chosen with Do Not Disturb off is not applied again`() {
         ringer.onChosen(RingerMode.SILENT, dndActive = false)
 
-        assertNull(ringer.onDndEnded())
+        assertNull(ringer.toRestore(reported = RingerMode.SOUND))
     }
 }

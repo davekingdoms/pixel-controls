@@ -28,6 +28,14 @@
             </intent-filter>
         </activity>
 
+        <!-- In a task of its own: it must not bring the app to the front. -->
+        <activity
+            android:name=".system.OutputSwitcherActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.PixelControls.Invisible" />
+
         <!-- Not exported: the system can still bind to it (spike 1.B.2). -->
         <service
             android:name=".service.PixelControlsAccessibilityService"

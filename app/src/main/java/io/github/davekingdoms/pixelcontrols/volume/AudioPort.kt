@@ -9,6 +9,8 @@ sealed interface AudioChange {
     data object Ringer : AudioChange
 
     data object Playback : AudioChange
+
+    data object Output : AudioChange
 }
 
 /** The few AudioManager calls the app needs, behind an interface so that tests can fake them. */
@@ -20,6 +22,8 @@ interface AudioPort {
 
     /** True while any app plays media or game audio. */
     val isPlaying: Boolean
+
+    val output: OutputDevice
 
     fun readStream(stream: VolumeStream): StreamState
 
