@@ -25,7 +25,7 @@ object SystemIntents {
     /** The system chooser of the audio output (S3). */
     fun openOutputSwitcher(context: Context) {
         val shown = MediaRouter2.getInstance(context).showSystemOutputSwitcher()
-        if (!shown) Logger.w("The system has no output switcher")
+        Logger.i { "output switcher shown=$shown" }
     }
 
     private fun open(context: Context, action: String) = start(context, Intent(action))

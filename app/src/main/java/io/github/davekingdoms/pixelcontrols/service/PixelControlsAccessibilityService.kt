@@ -99,11 +99,10 @@ class PixelControlsAccessibilityService : AccessibilityService() {
                 FullPanel(
                     audioState = audio.state,
                     onVolumeChange = audio::setVolume,
-                    // The pages of the system open below our window: close it. The
-                    // chooser goes first, because it wants the caller on screen.
+                    // The pages of the system open below our window: close it first.
                     onOutputClick = {
-                        SystemIntents.openOutputSwitcher(this)
                         overlay.dismiss()
+                        SystemIntents.openOutputSwitcher(this)
                     },
                     onSettingsClick = {
                         overlay.dismiss()
