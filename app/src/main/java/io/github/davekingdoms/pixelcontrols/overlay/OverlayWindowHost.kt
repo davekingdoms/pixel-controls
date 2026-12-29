@@ -38,9 +38,12 @@ enum class OverlayPlacement {
  * appearance, while the composition is kept (strategy ADD_REMOVE, D-019). While
  * hidden there is no window at all, so nothing can intercept touches.
  *
- * The window of the popup is larger than the popup, to leave room for the shadow and for the
- * parts that grow. The content tells where the popup is with [setTouchableBounds]:
- * the touches around it reach the app below.
+ * The content animates its own entrance and exit. The window goes away when the
+ * content says that it is out of sight, with [onExitFinished].
+ *
+ * The window of the popup is larger than the popup, to leave room for the shadow
+ * and for the parts that grow or move. The content tells where its parts are with
+ * [setTouchableBounds]: the touches around them reach the app below.
  *
  * @param context the accessibility service: its token allows this window type.
  * @param onDismissRequest touch outside the window, or "back" in a full screen one.
@@ -53,7 +56,7 @@ class OverlayWindowHost(
     private val onDismissRequest: () -> Unit,
     content: @Composable () -> Unit,
 ) : OverlayWindow {
-    private enum class Mode { DETACHED, PREWARMING, SHOWN }
+    private enum class Mode { DETACHED, PREWARMING, SHOWN, HIDING }
 
     private val windowManager = context.getSystemService(WindowManager::class.java)
     private var mode = Mode.DETACHED
@@ -62,7 +65,7 @@ class OverlayWindowHost(
     private var pendingShowAt: Long? = null
 
     /** In window pixels, or null while the whole window takes the touches. */
-    private var touchableBounds: Rect? = null
+    private var touchableBounds: List<Rect>? = null
 
     /** Rebuilds the content with the new resources: theme, palette, density. */
     private var configurationVersion by mutableIntStateOf(0)
@@ -100,6 +103,9 @@ class OverlayWindowHost(
     }
 
     private val drawListener = ViewTreeObserver.OnDrawListener(::onDraw)
+    private val endExit = Runnable {
+        if (mode == Mode.HIDING) detach()
+    }
     private val endPrewarm = Runnable {
         if (mode == Mode.PREWARMING) {
             detach()
@@ -127,8 +133,9 @@ class OverlayWindowHost(
                 pendingShowAt = requestedAt
                 if (attach(visible = true)) mode = Mode.SHOWN else pendingShowAt = null
             }
-            Mode.PREWARMING -> {
+            Mode.PREWARMING, Mode.HIDING -> {
                 view.removeCallbacks(endPrewarm)
+                view.removeCallbacks(endExit)
                 pendingShowAt = requestedAt
                 windowManager.updateViewLayout(view, layoutParams(visible = true))
                 // The window alone changes: ask for a frame, to measure it.
@@ -139,10 +146,22 @@ class OverlayWindowHost(
     }
 
     override fun hide() {
-        if (mode == Mode.SHOWN) detach()
+        if (mode != Mode.SHOWN) return
+        mode = Mode.HIDING
+        pendingShowAt = null
+        // From now on touches and "back" are for the app below.
+        windowManager.updateViewLayout(view, layoutParams(visible = true, interactive = false))
+        // In case the content never gets to the end of its exit.
+        view.postDelayed(endExit, EXIT_TIMEOUT_MS)
     }
 
-    fun setTouchableBounds(bounds: Rect) {
+    /** The content is out of sight. Ignored if the panel was shown again meanwhile. */
+    fun onExitFinished() {
+        // Not at once: the content may be in the middle of a frame.
+        if (mode == Mode.HIDING) view.post(endExit)
+    }
+
+    fun setTouchableBounds(bounds: List<Rect>) {
         if (bounds == touchableBounds) return
         touchableBounds = bounds
         applyTouchableBounds()
@@ -163,7 +182,9 @@ class OverlayWindowHost(
     private fun applyTouchableBounds() {
         val bounds = touchableBounds ?: return
         // Null while the view is not in a window.
-        view.rootSurfaceControl?.setTouchableRegion(Region(bounds))
+        val region = Region()
+        bounds.forEach { region.union(it) }
+        view.rootSurfaceControl?.setTouchableRegion(region)
     }
 
     private fun attach(visible: Boolean): Boolean {
@@ -183,6 +204,7 @@ class OverlayWindowHost(
     private fun detach() {
         mode = Mode.DETACHED
         pendingShowAt = null
+        view.removeCallbacks(endExit)
         try {
             windowManager.removeViewImmediate(view)
         } catch (error: IllegalArgumentException) {
@@ -202,24 +224,27 @@ class OverlayWindowHost(
                 pendingShowAt = null
                 Logger.d { "$name: service->draw=${SystemClock.uptimeMillis() - requestedAt} ms" }
             }
-            Mode.DETACHED -> Unit
+            Mode.HIDING, Mode.DETACHED -> Unit
         }
     }
 
-    private fun layoutParams(visible: Boolean) = when (placement) {
-        OverlayPlacement.SCREEN_EDGE -> screenEdgeParams(visible)
-        OverlayPlacement.FULL_SCREEN -> fullScreenParams(visible)
+    private fun layoutParams(
+        visible: Boolean,
+        interactive: Boolean = visible,
+    ) = when (placement) {
+        OverlayPlacement.SCREEN_EDGE -> screenEdgeParams(interactive)
+        OverlayPlacement.FULL_SCREEN -> fullScreenParams(interactive)
     }.apply {
         alpha = if (visible) 1f else 0f
         title = "PixelControls:$name"
     }
 
-    private fun fullScreenParams(visible: Boolean) = WindowManager.LayoutParams(
+    private fun fullScreenParams(interactive: Boolean) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
         WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-            (if (visible) 0 else INVISIBLE_FLAGS),
+            (if (interactive) 0 else PASSIVE_FLAGS),
         PixelFormat.TRANSLUCENT,
     ).apply {
         // Behind the system bars too: the content keeps its own distance from them.
@@ -228,7 +253,7 @@ class OverlayWindowHost(
             WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
     }
 
-    private fun screenEdgeParams(visible: Boolean) = WindowManager.LayoutParams(
+    private fun screenEdgeParams(interactive: Boolean) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -237,17 +262,20 @@ class OverlayWindowHost(
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
             WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or
-            (if (visible) 0 else INVISIBLE_FLAGS),
+            (if (interactive) 0 else PASSIVE_FLAGS),
         PixelFormat.TRANSLUCENT,
     ).apply {
         gravity = Gravity.END or Gravity.CENTER_VERTICAL
     }
 
     private companion object {
-        /** The prewarmed window must not take anything from the app below. */
-        const val INVISIBLE_FLAGS = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+        /** A prewarmed or closing window must not take anything from the app below. */
+        const val PASSIVE_FLAGS = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
 
         const val PREWARM_TIMEOUT_MS = 2_000L
+
+        /** Longer than any exit, also with the animations slowed down. */
+        const val EXIT_TIMEOUT_MS = 3_000L
     }
 }

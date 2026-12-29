@@ -34,6 +34,19 @@ class AudioRepositoryTest {
     }
 
     @Test
+    fun `media have a second slider only when the keys act on something else`() {
+        assertNull(repository.state.value.secondaryStream)
+
+        port.mode = AudioManager.MODE_IN_COMMUNICATION
+        repository.adjustActiveStream(VolumeDirection.LOWER)
+        assertEquals(VolumeStream.MEDIA, repository.state.value.secondaryStream)
+
+        port.mode = AudioManager.MODE_NORMAL
+        repository.adjustActiveStream(VolumeDirection.LOWER)
+        assertNull(repository.state.value.secondaryStream)
+    }
+
+    @Test
     fun `a step at the maximum leaves the volume there`() {
         port.setVolume(VolumeStream.MEDIA, 160)
 

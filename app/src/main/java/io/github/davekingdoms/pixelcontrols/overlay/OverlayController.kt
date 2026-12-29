@@ -23,7 +23,7 @@ enum class OverlayState {
 
 /**
  * Decides which panel is on screen and closes the popup after a while without
- * interaction (M5). The full panel stays until the user closes it. Main thread only.
+ * interaction (M5), counted from when the finger leaves it (D-023). The full panel stays until the user closes it. Main thread only.
  */
 class OverlayController(
     private val scope: CoroutineScope,
@@ -36,6 +36,7 @@ class OverlayController(
     val state: StateFlow<OverlayState> = _state.asStateFlow()
 
     private var dismissJob: Job? = null
+    private var fingerDown = false
 
     /** @param requestedAt when the service received the key, in uptime ms. */
     fun onVolumeKey(requestedAt: Long) {
@@ -52,6 +53,17 @@ class OverlayController(
             OverlayState.POPUP, OverlayState.RINGER_SELECTOR -> restartTimer()
             OverlayState.HIDDEN, OverlayState.FULL_PANEL -> Unit
         }
+    }
+
+    /** A finger went down on the popup: it must not close under it. */
+    fun onTouchStart() {
+        fingerDown = true
+        dismissJob?.cancel()
+    }
+
+    fun onTouchEnd() {
+        fingerDown = false
+        onInteraction()
     }
 
     fun openRingerSelector() {
@@ -78,6 +90,7 @@ class OverlayController(
     fun dismiss() {
         dismissJob?.cancel()
         dismissJob = null
+        fingerDown = false
         when (_state.value) {
             OverlayState.HIDDEN -> return
             OverlayState.POPUP, OverlayState.RINGER_SELECTOR -> popup.hide()
@@ -88,6 +101,7 @@ class OverlayController(
 
     private fun restartTimer() {
         dismissJob?.cancel()
+        if (fingerDown) return
         dismissJob = scope.launch {
             delay(autoDismissMs())
             dismiss()

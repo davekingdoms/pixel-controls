@@ -9,5 +9,6 @@ interface OverlayWindow {
      */
     fun show(requestedAt: Long)
 
+    /** The window may stay a little longer, without taking touches, while its content exits. */
     fun hide()
 }

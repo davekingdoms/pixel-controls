@@ -1,6 +1,7 @@
 package io.github.davekingdoms.pixelcontrols.ui.volume
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SliderGeometryTest {
@@ -32,5 +33,23 @@ class SliderGeometryTest {
     fun `touches past the ends stay at the ends`() {
         assertEquals(1f, geometry.fractionAt(-40f), 0f)
         assertEquals(0f, geometry.fractionAt(400f), 0f)
+    }
+
+    @Test
+    fun `there is an excess only past the ends`() {
+        assertEquals(0f, geometry.excessAt(100f, minFraction = 0f), 0f)
+        assertEquals(-28f, geometry.excessAt(-20f, minFraction = 0f), 0.01f)
+        assertEquals(14f, geometry.excessAt(260f, minFraction = 0f), 0.01f)
+        // Half of the 238 dp of track below the handle of a high minimum.
+        assertEquals(133f, geometry.excessAt(260f, minFraction = 0.5f), 0.01f)
+    }
+
+    @Test
+    fun `the overscroll follows the direction of the finger up to its limit`() {
+        assertEquals(0f, overscrollOffset(0f, max = 56f), 0f)
+        assertEquals(56f, overscrollOffset(400f, max = 56f), 0.01f)
+        assertEquals(-56f, overscrollOffset(-400f, max = 56f), 0.01f)
+        val partial = overscrollOffset(60f, max = 56f)
+        assertTrue(partial > 0f && partial < 56f)
     }
 }
