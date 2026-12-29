@@ -13,6 +13,13 @@ Dalla cartella `C:\Users\aless\AndroidStudioProjects\pixel-controls`:
 
 **Atteso nella versione di 1.D.2:** premendo i tasti volume non compare **nessun pannello**, né il nostro (arriva con 1.D.3 e 1.D.4) né quello di HyperOS. Il volume si legge nella schermata dell'app.
 
+## Preparazione senza il PC principale (dal 2026-12-29)
+Serve un PC con `adb` collegato al tablet; niente Android Studio né clone.
+1. Su GitHub, nella PR: **Checks** → **CI** → **Summary** → in fondo, **Artifacts** → `app-debug.apk` (serve l'accesso a GitHub; dura 14 giorni).
+2. **Solo la prima volta**, perché cambia la firma (D-034): `adb uninstall io.github.davekingdoms.pixelcontrols`. Si perdono impostazioni e permessi: si ridanno dall'app (è anche la prova di G5 e G6).
+3. `adb install -r app-debug.apk`. Installare con adb e non dal file sul tablet: un APK aperto dal tablet può finire tra le "impostazioni con restrizioni" (R-3).
+4. Log su file, da avviare prima delle prove: `adb logcat -s PixelControls:* AndroidRuntime:E > log.txt`; si ferma con Ctrl+C.
+
 ## A. Fondamenta (1.D.1)
 | # | Prova | Atteso | Esito |
 |---|---|---|---|

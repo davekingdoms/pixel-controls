@@ -239,3 +239,9 @@
 - **Alternative scartate:** finestra piccola spostata con `y` (la posizione dipenderebbe dallo spazio di riserva per la scelta della suoneria).
 - **Differenza dal design:** la riga "Colori dinamici" mostra il colore attuale del sistema, non un esito automatico: l'app non può sapere da sola se segue lo sfondo. Sul tablet è già verificato (1.D.1).
 - **Passo collegato:** 1.D.7
+
+## D-034 — Chiave di debug unica nel repo (2026-12-29)
+- **Decisione (di Claude, su richiesta di Alessandro di scaricare l'APK dalla CI):** le build di debug sono firmate con `app/debug.keystore`, salvata nel repo. La CI pubblica `app-debug.apk` a ogni PR.
+- **Alternative scartate:** chiave generata a ogni esecuzione della CI (Android rifiuta l'aggiornamento e chiede ogni volta di disinstallare); chiave nei secret di GitHub (il PC principale firmerebbe comunque con un'altra).
+- **Conseguenze:** una sola disinstallazione, al primo passaggio. Chi ha accesso al repo può firmare un aggiornamento dell'app: accettabile finché il repo è privato. Questa chiave non deve mai firmare una versione release.
+- **Passo collegato:** 1.D.8
