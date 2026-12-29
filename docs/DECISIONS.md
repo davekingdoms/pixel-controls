@@ -211,3 +211,14 @@
 - **Alternative scartate:** tenere aperto 1.D.5 fino a prove complete.
 - **Motivo:** i difetti trovati (B-003, B-004, B-005) sono risolti e le prove mancanti non bloccano le animazioni. La chiamata va provata prima di chiudere la Fase 1.
 - **Passo collegato:** 1.D.5, 1.E
+
+## D-030 — Tema chiaro e "Rimuovi animazioni" non si provano (2026-12-29)
+- **Decisione:** Alessandro non vuole altre prove né domande sul tema chiaro, né prove con "Rimuovi animazioni". Il codice resta in entrambi i casi; la DoD D8 si verifica solo in tema scuro.
+- **Conseguenza:** eventuali difetti in questi due casi restano sconosciuti finché qualcuno non li incontra. Nelle prove si segnano come *escluse*, non come superate.
+- **Passo collegato:** 1.D.6, 1.E
+
+## D-031 — I media compaiono nel popup in ogni chiamata (2026-12-29)
+- **Decisione:** durante una chiamata il popup mostra sempre la seconda pillola con i media (S1), anche se nessuna app sta riproducendo audio.
+- **Alternative scartate:** solo con audio in riproduzione (la pillola apparirebbe e sparirebbe durante la chiamata).
+- **Motivo:** è quello che fa Android 17 (`VolumeDialogSlidersInteractor` mostra sempre `STREAM_MUSIC`) e che chiede il caso limite 3, già approvato.
+- **Passo collegato:** 1.D.6b
