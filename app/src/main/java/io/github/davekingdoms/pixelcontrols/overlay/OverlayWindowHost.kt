@@ -42,8 +42,8 @@ enum class OverlayPlacement {
  * content says that it is out of sight, with [onExitFinished].
  *
  * The window of the popup is larger than the popup, to leave room for the shadow
- * and for the parts that grow or move. The content tells where the popup is with
- * [setTouchableBounds]: the touches around it reach the app below.
+ * and for the parts that grow or move. The content tells where its parts are with
+ * [setTouchableBounds]: the touches around them reach the app below.
  *
  * @param context the accessibility service: its token allows this window type.
  * @param onDismissRequest touch outside the window, or "back" in a full screen one.
@@ -65,7 +65,7 @@ class OverlayWindowHost(
     private var pendingShowAt: Long? = null
 
     /** In window pixels, or null while the whole window takes the touches. */
-    private var touchableBounds: Rect? = null
+    private var touchableBounds: List<Rect>? = null
 
     /** Rebuilds the content with the new resources: theme, palette, density. */
     private var configurationVersion by mutableIntStateOf(0)
@@ -161,7 +161,7 @@ class OverlayWindowHost(
         if (mode == Mode.HIDING) view.post(endExit)
     }
 
-    fun setTouchableBounds(bounds: Rect) {
+    fun setTouchableBounds(bounds: List<Rect>) {
         if (bounds == touchableBounds) return
         touchableBounds = bounds
         applyTouchableBounds()
@@ -182,7 +182,9 @@ class OverlayWindowHost(
     private fun applyTouchableBounds() {
         val bounds = touchableBounds ?: return
         // Null while the view is not in a window.
-        view.rootSurfaceControl?.setTouchableRegion(Region(bounds))
+        val region = Region()
+        bounds.forEach { region.union(it) }
+        view.rootSurfaceControl?.setTouchableRegion(region)
     }
 
     private fun attach(visible: Boolean): Boolean {

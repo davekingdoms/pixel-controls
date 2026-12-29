@@ -70,4 +70,11 @@ data class AudioState(
     /** True while an app plays media: the popup shows the waveform (M7). */
     val isPlaying: Boolean,
     val output: OutputDevice,
-)
+) {
+    /**
+     * The stream of the second pill of the popup, or null without one (S1). As in
+     * Android, media are always there when the keys act on something else.
+     */
+    val secondaryStream: VolumeStream?
+        get() = VolumeStream.MEDIA.takeIf { activeStream != it }
+}
