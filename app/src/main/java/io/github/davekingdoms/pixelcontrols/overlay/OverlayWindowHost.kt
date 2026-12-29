@@ -24,7 +24,7 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import io.github.davekingdoms.pixelcontrols.log.Logger
 
 enum class OverlayPlacement {
-    /** On the right edge, as large as its content; the app below keeps the focus. */
+    /** A strip along the right edge; the app below keeps the focus. */
     SCREEN_EDGE,
 
     /** The whole screen, system bars included; it takes all the touches and "back". */
@@ -41,9 +41,9 @@ enum class OverlayPlacement {
  * The content animates its own entrance and exit. The window goes away when the
  * content says that it is out of sight, with [onExitFinished].
  *
- * The window of the popup is larger than the popup, to leave room for the shadow
- * and for the parts that grow or move. The content tells where its parts are with
- * [setTouchableBounds]: the touches around them reach the app below.
+ * The window of the popup is as tall as the screen, to leave room for the parts
+ * that grow or move and for every vertical position. The content tells where its
+ * parts are with [setTouchableBounds]: the touches around them reach the app below.
  *
  * @param context the accessibility service: its token allows this window type.
  * @param onDismissRequest touch outside the window, or "back" in a full screen one.
@@ -255,7 +255,7 @@ class OverlayWindowHost(
 
     private fun screenEdgeParams(interactive: Boolean) = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
-        WindowManager.LayoutParams.WRAP_CONTENT,
+        WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
         // The app below keeps the focus and receives the touches outside the
         // panel; this window only learns that they happened (cases 7 and 10).
@@ -265,7 +265,7 @@ class OverlayWindowHost(
             (if (interactive) 0 else PASSIVE_FLAGS),
         PixelFormat.TRANSLUCENT,
     ).apply {
-        gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        gravity = Gravity.END
     }
 
     private companion object {

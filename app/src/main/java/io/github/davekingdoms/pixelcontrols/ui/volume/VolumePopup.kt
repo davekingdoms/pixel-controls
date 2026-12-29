@@ -6,9 +6,12 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,8 +33,11 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import io.github.davekingdoms.pixelcontrols.overlay.OverlayState
+import io.github.davekingdoms.pixelcontrols.settings.Settings
 import io.github.davekingdoms.pixelcontrols.ui.theme.LocalVolumeColors
 import io.github.davekingdoms.pixelcontrols.ui.theme.VolumeTokens
 import io.github.davekingdoms.pixelcontrols.volume.AudioState
@@ -52,17 +58,9 @@ private val SliderBottom =
 private val RingerBottom =
     SliderBottom + VolumeTokens.SliderLength + VolumeTokens.ComponentSpacing - TouchPadding
 
-/**
- * Transparent space above the popup, for the ringer selector and the shadow. The
- * same space is left below, so that the popup stays in the middle of the window.
- * It also holds the overscroll.
- */
-private val VerticalReserve =
-    VolumeTokens.ButtonPitch + VolumeTokens.MaxOverscroll + VolumeTokens.ScreenEdgeMargin
-
 /** The second pill holds only a slider, level with the one of the popup. */
 private val PillHeight = VolumeTokens.SliderLength + VolumeTokens.PopupPadding * 2
-private val PillBottom = VerticalReserve + SliderBottom - VolumeTokens.PopupPadding
+private val PillLift = SliderBottom - VolumeTokens.PopupPadding
 private val PillPitch = VolumeTokens.PopupWidth + VolumeTokens.FloatingSliderSpacing
 
 private val EntranceSpring = spring<Float>(dampingRatio = 0.9f, stiffness = 700f)
@@ -82,6 +80,7 @@ private val OverscrollSpring = spring<Float>(dampingRatio = 0.6f, stiffness = 80
 fun VolumePopup(
     audioState: StateFlow<AudioState>,
     overlayState: StateFlow<OverlayState>,
+    settings: StateFlow<Settings>,
     onVolumeChange: (VolumeStream, Int) -> Unit,
     onRingerTap: (RingerMode) -> Unit,
     onSettingsClick: () -> Unit,
@@ -91,6 +90,7 @@ fun VolumePopup(
 ) {
     val audio by audioState.collectAsState()
     val overlay by overlayState.collectAsState()
+    val currentSettings by settings.collectAsState()
     val selectorOpen = overlay == OverlayState.RINGER_SELECTOR
     val visible = selectorOpen || overlay == OverlayState.POPUP
     val entrance = animatePanel(visible, EntranceSpring, EntranceSpring, onExitFinished)
@@ -110,12 +110,11 @@ fun VolumePopup(
     val travel = panelsWidth + VolumeTokens.ScreenEdgeMargin
     val shiftX = with(LocalDensity.current) { travel.toPx() } * (1f - entrance)
 
-    Box(
+    // As tall as the window, which is as tall as the screen without its bars.
+    BoxWithConstraints(
         modifier = Modifier
-            .size(
-                width = panelsWidth + VolumeTokens.ScreenEdgeMargin * 2,
-                height = VolumeTokens.PopupHeight + VerticalReserve * 2,
-            )
+            .width(panelsWidth + VolumeTokens.ScreenEdgeMargin * 2)
+            .fillMaxHeight()
             .pointerInput(Unit) {
                 awaitEachGesture {
                     // Before the children, which consume the touches.
@@ -133,6 +132,7 @@ fun VolumePopup(
             .padding(horizontal = VolumeTokens.ScreenEdgeMargin),
         contentAlignment = Alignment.BottomEnd,
     ) {
+        val bottom = popupBottom(maxHeight, currentSettings.popupVerticalBias)
         if (secondaryStream != null) {
             SecondaryPill(
                 stream = secondaryStream,
@@ -140,20 +140,20 @@ fun VolumePopup(
                 onVolumeChange = onVolumeChange,
                 shiftX = shiftX,
                 onBoundsChange = { pillBounds = it },
-                modifier = Modifier.padding(end = PillPitch, bottom = PillBottom),
+                modifier = Modifier.padding(end = PillPitch, bottom = bottom + PillLift),
             )
         }
         val overscroll = rememberOverscroll()
         // The final place and size, not the animated ones: the window is updated only once.
         Box(
             Modifier
-                .padding(bottom = VerticalReserve)
+                .padding(bottom = bottom)
                 .size(VolumeTokens.PopupWidth, popupHeight(if (selectorOpen) 1f else 0f))
                 .onGloballyPositioned { popupBounds = it.pixelBoundsInWindow() },
         )
         Surface(
             modifier = Modifier
-                .padding(bottom = VerticalReserve)
+                .padding(bottom = bottom)
                 .size(VolumeTokens.PopupWidth, popupHeight(selectorProgress))
                 .graphicsLayer(translationX = shiftX, translationY = overscroll.offset),
             shape = RoundedCornerShape(VolumeTokens.PopupCorner),
@@ -258,6 +258,23 @@ private fun rememberOverscroll(): Overscroll {
 
 private fun LayoutCoordinates.pixelBoundsInWindow(): Rect = boundsInWindow().run {
     Rect(left.roundToInt(), top.roundToInt(), right.roundToInt(), bottom.roundToInt())
+}
+
+/**
+ * Distance of the popup from the bottom of the available height.
+ *
+ * @param bias 0 = as high as the open ringer selector allows, 0.5 = the closed
+ *   popup in the middle, 1 = on the bottom.
+ */
+internal fun popupBottom(available: Dp, bias: Float): Dp {
+    val lowest = VolumeTokens.ScreenEdgeMargin
+    val center = ((available - popupHeight(0f)) / 2).coerceAtLeast(lowest)
+    val highest = (available - popupHeight(1f) - lowest).coerceAtLeast(lowest)
+    return if (bias <= 0.5f) {
+        lerp(highest, center, bias * 2)
+    } else {
+        lerp(center, lowest, bias * 2 - 1)
+    }
 }
 
 private fun popupHeight(selectorProgress: Float) =

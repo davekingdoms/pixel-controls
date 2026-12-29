@@ -14,4 +14,77 @@
     <string name="output_bluetooth">Dispositivo Bluetooth</string>
     <string name="panel_settings">Impostazioni</string>
     <string name="panel_done">Fine</string>
+
+    <!-- App di configurazione -->
+    <string name="action_try">Prova</string>
+    <string name="action_turn_on">Attiva</string>
+    <string name="action_turn_on_again">Riattiva</string>
+    <string name="action_grant">Concedi</string>
+    <string name="action_open">Apri</string>
+    <string name="action_open_settings">Apri impostazioni</string>
+    <string name="action_cancel">Annulla</string>
+    <string name="action_back">Indietro</string>
+    <string name="action_copy_command">Copia il comando</string>
+
+    <string name="status_active">Pixel Controls è attivo</string>
+    <string name="status_active_text">I tasti volume aprono il pannello in stile Pixel</string>
+    <string name="status_starting">Avvio del servizio…</string>
+    <string name="status_stuck">Il servizio non si è avviato</string>
+    <string name="status_stuck_text">Attiva l\'Avvio automatico qui sotto, poi spegni e riaccendi Pixel Controls in Accessibilità</string>
+    <string name="status_disabled">Pannello del volume disattivato</string>
+    <string name="status_disabled_text">I tasti volume aprono il pannello di HyperOS. Attiva Pixel Controls nelle impostazioni di Accessibilità</string>
+    <string name="status_disabled_one_tap_text">Il servizio è stato disattivato, per esempio da un arresto forzato. Puoi riattivarlo con un tocco</string>
+
+    <string name="setup_header">Configurazione</string>
+    <string name="setup_progress">%1$d di %2$d</string>
+    <string name="setup_complete">Configurazione completata</string>
+    <string name="setup_complete_open">%1$s · tocca per rivedere</string>
+    <string name="setup_complete_close">%1$s · tocca per chiudere</string>
+    <string name="setup_accessibility">Accessibilità</string>
+    <string name="setup_accessibility_missing">Necessaria per ricevere i tasti volume</string>
+    <string name="setup_accessibility_granted">Attiva: Pixel Controls riceve i tasti volume</string>
+    <string name="setup_dnd">Accesso a Non disturbare</string>
+    <string name="setup_dnd_missing">Serve per passare alla modalità silenziosa</string>
+    <string name="setup_dnd_granted">Concesso: la modalità silenziosa funziona</string>
+    <string name="setup_battery">Batteria: Nessuna restrizione</string>
+    <string name="setup_battery_text">Info app → Risparmio batteria → Nessuna restrizione. Spunta quando hai fatto</string>
+    <string name="setup_autostart">Avvio automatico</string>
+    <string name="setup_autostart_text">Attiva Pixel Controls nell\'elenco di HyperOS. Spunta quando hai fatto</string>
+
+    <string name="accessibility_dialog_title">Attivare Pixel Controls?</string>
+    <string name="accessibility_dialog_steps">Nella pagina che si apre tocca &lt;b&gt;Pixel Controls&lt;/b&gt; e attiva l\'interruttore. HyperOS può chiedere una conferma: accettala.</string>
+    <string name="accessibility_dialog_privacy">Pixel Controls usa l\'Accessibilità solo per ricevere i tasti volume: non legge lo schermo e non ha accesso a Internet.</string>
+
+    <string name="panel_header">Pannello del volume</string>
+    <string name="auto_dismiss">Chiusura automatica</string>
+    <string name="auto_dismiss_after">Dopo %1$d secondi</string>
+    <string name="auto_dismiss_choice">%1$d secondi</string>
+    <string name="auto_dismiss_choice_default">%1$d secondi (predefinito)</string>
+    <string name="vertical_position">Posizione verticale</string>
+    <string name="position_top">In alto</string>
+    <string name="position_center">Al centro</string>
+    <string name="position_bottom">In basso</string>
+
+    <string name="about_header">Informazioni</string>
+    <string name="version">Versione</string>
+    <string name="diagnostics">Diagnostica</string>
+    <string name="diagnostics_text">Collegamenti del servizio e verifiche</string>
+    <string name="diagnostics_service">Servizio</string>
+    <string name="diagnostics_status">Stato</string>
+    <string name="diagnostics_status_active">Attivo e collegato</string>
+    <string name="diagnostics_status_not_connected">Abilitato ma non collegato</string>
+    <string name="diagnostics_status_disabled">Disattivato</string>
+    <string name="diagnostics_last_connection">Ultimo collegamento</string>
+    <string name="diagnostics_last_disconnection">Ultimo scollegamento</string>
+    <string name="diagnostics_never">Mai</string>
+    <string name="diagnostics_connection_count">Collegamenti dall\'installazione</string>
+    <string name="time_today">Oggi, %1$s</string>
+    <string name="time_yesterday">Ieri, %1$s</string>
+    <string name="diagnostics_checks">Verifiche</string>
+    <string name="diagnostics_colors">Colori dinamici</string>
+    <string name="diagnostics_colors_text">Dal sistema, ora %1$s: deve cambiare con lo sfondo</string>
+    <string name="diagnostics_one_tap">Riattivazione con un tocco</string>
+    <string name="diagnostics_one_tap_available">Disponibile: permesso WRITE_SECURE_SETTINGS concesso</string>
+    <string name="diagnostics_one_tap_missing">Non disponibile. Per attivarla, dal PC: %1$s</string>
+    <string name="diagnostics_advanced_protection">Con la Protezione avanzata di Android attiva, il sistema toglie l\'Accessibilità alle app che non sono strumenti di accessibilità, compresa Pixel Controls. Lasciala disattivata.</string>
 </resources>
