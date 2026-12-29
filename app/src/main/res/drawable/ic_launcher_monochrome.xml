@@ -1,0 +1,17 @@
+<!-- Launchers use only the shape: the empty track is a hole in the popup. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54,30h0a12,12 0 0 1 12,12v24a12,12 0 0 1 -12,12h-0a12,12 0 0 1 -12,-12v-24a12,12 0 0 1 12,-12zM52,35h4a5,5 0 0 1 5,5v28a5,5 0 0 1 -5,5h-4a5,5 0 0 1 -5,-5v-28a5,5 0 0 1 5,-5z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M52,56h4a5,5 0 0 1 5,5v7a5,5 0 0 1 -5,5h-4a5,5 0 0 1 -5,-5v-7a5,5 0 0 1 5,-5z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45.5,51h17.0a1.5,1.5 0 0 1 1.5,1.5v0.0a1.5,1.5 0 0 1 -1.5,1.5h-17.0a1.5,1.5 0 0 1 -1.5,-1.5v-0.0a1.5,1.5 0 0 1 1.5,-1.5z" />
+</vector>
