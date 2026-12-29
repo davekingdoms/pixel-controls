@@ -5,7 +5,7 @@
 ## Situazione
 - **Fase corrente:** **FASE 0 chiusa il 2026-11-15** (tag `fase-0-ok`, pubblicato su GitHub). **FASE 1:** sottofasi 1.A, 1.B e **1.C chiuse** (1.C.4 approvato il 2026-12-24 con tutte le proposte, D-023, D-024); 1.D.0 (CI) fatto il 2026-12-15. Si apre la sottofase **1.D Sviluppo**.
 - Alessandro ha di nuovo il PC: tutti i passi sono possibili.
-- **Prossimo passo:** 👤 ultime prove di `1.D.6` sul tablet (`fase-1-volume/TEST.md` §F, PR #11): F2 con l'animatore a 10x (poi 1x), rotazione di F8. La chiamata (F11 = E11 = D13 = B4) è superata. Il tema chiaro e la prova senza animazioni (F9) sono esclusi per scelta di Alessandro. Aperto B-007 (pillola dei media in chiamata). Poi `1.D.7` 🤖 app di configurazione.
+- **Prossimo passo:** 👤 ultime prove di `1.D.6` sul tablet (`fase-1-volume/TEST.md` §F, PR #11): F2 con l'animatore a 10x (poi 1x), rotazione di F8 e F12 (pillola dei media in chiamata, `1.D.6b`, B-007), tutte con la build che contiene la pillola. La chiamata (F11 = E11 = D13 = B4) è superata. Il tema chiaro e la prova senza animazioni (F9) sono esclusi per scelta di Alessandro (D-030). Poi `1.D.7` 🤖 app di configurazione.
 - **Modo di lavoro (2026-12-25):** Claude scrive il codice in autonomia nei thread del Progetto (la CI compila); quando serve il tablet avvisa Alessandro, che accende il PC principale.
 - **Spike 1.B.2 (esteso in 1.B.5):** codice nel branch `spike/1.B.2` su GitHub (archivio, mai da unire a `main`; ultimo commit `1dc0205`). Sul tablet è stato sostituito il 2026-12-26 dalla build della PR #7, con il servizio attivo.
 - **Ultimo aggiornamento:** 2026-12-29 (prove sul tablet di 1.D.6)
