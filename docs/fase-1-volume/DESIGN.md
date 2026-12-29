@@ -281,6 +281,7 @@ In cima, sotto il titolo; angoli 28 dp, padding 20 dp, icona in un cerchio di 48
 |---|---|---|---|
 | *Attivo* | `primaryContainer` / `onPrimaryContainer`, cerchio `primary` con spunta | "Pixel Controls è attivo" · "I tasti volume aprono il pannello in stile Pixel" | **Prova**: mostra il popup con le impostazioni attuali (P; utile per regolare la posizione verticale). Possibile perché app e servizio sono nello stesso processo (D-016) |
 | *Abilitato ma non collegato* | `secondaryContainer` / `onSecondaryContainer`, indicatore di attesa | "Avvio del servizio…" | nessuno |
+| *Non avviato* (oltre 40 s senza collegamento, B-002) | come *Disattivato* | "Il servizio non si è avviato" · "Attiva l'Avvio automatico qui sotto, poi spegni e riaccendi Pixel Controls in Accessibilità" | **Apri**: pagina di Accessibilità |
 | *Disattivato* | `errorContainer` / `onErrorContainer`, cerchio `error` con "!" | "Pannello del volume disattivato" · "I tasti volume aprono il pannello di HyperOS. Attiva Pixel Controls nelle impostazioni di Accessibilità" | **Attiva**: dialogo di spiegazione, poi pagina di Accessibilità |
 | *Disattivato* con C3 disponibile | come sopra | "…per esempio da un arresto forzato. Puoi riattivarlo con un tocco" | **Riattiva**: scrive `enabled_accessibility_services` (C3, D-018), mai in automatico |
 
@@ -291,7 +292,7 @@ Intestazione "Configurazione" con il conteggio a destra ("2 di 4"). Ogni voce: i
 
 | # | Voce | Descrizione (da fare / fatta) | A destra | Collegamento (ENGINEERING §1.B.4) |
 |---|---|---|---|---|
-| 1 | Accessibilità | "Necessaria per ricevere i tasti volume" / "Attiva: Pixel Controls riceve i tasti volume" | "Attiva" (pulsante tonale 32 dp) / spunta `primary` | `ACTION_ACCESSIBILITY_DETAILS_SETTINGS`, ripiego `ACTION_ACCESSIBILITY_SETTINGS`; prima il dialogo di spiegazione |
+| 1 | Accessibilità | "Necessaria per ricevere i tasti volume" / "Attiva: Pixel Controls riceve i tasti volume" | "Attiva" (pulsante tonale 32 dp) / spunta `primary` | `ACTION_ACCESSIBILITY_SETTINGS`, prima il dialogo di spiegazione (la pagina diretta è riservata al sistema, D-033) |
 | 2 | Accesso a Non disturbare | "Serve per passare alla modalità silenziosa" / "Concesso: la modalità silenziosa funziona" | "Concedi" / spunta | `ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS` |
 | 3 | Batteria: Nessuna restrizione | "Info app → Risparmio batteria → Nessuna restrizione. Spunta quando hai fatto" | "Apri" + casella di spunta | `ACTION_APPLICATION_DETAILS_SETTINGS` |
 | 4 | Avvio automatico | "Attiva Pixel Controls nell'elenco di HyperOS. Spunta quando hai fatto" | "Apri" + casella di spunta | `AutoStartManagementActivity`, ripiego info app |

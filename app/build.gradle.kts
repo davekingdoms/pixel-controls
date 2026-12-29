@@ -14,9 +14,21 @@ android {
         minSdk = 37
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        // The same key on every PC and in CI, or Android would refuse to update an
+        // app built elsewhere. Not a secret: the usual public debug password, and
+        // a key that must never sign a release.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {

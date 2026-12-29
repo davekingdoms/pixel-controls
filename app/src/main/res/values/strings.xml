@@ -15,4 +15,77 @@
     <string name="output_bluetooth">Bluetooth device</string>
     <string name="panel_settings">Settings</string>
     <string name="panel_done">Done</string>
+
+    <!-- Configuration app -->
+    <string name="action_try">Try it</string>
+    <string name="action_turn_on">Turn on</string>
+    <string name="action_turn_on_again">Turn on again</string>
+    <string name="action_grant">Allow</string>
+    <string name="action_open">Open</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_back">Back</string>
+    <string name="action_copy_command">Copy the command</string>
+
+    <string name="status_active">Pixel Controls is on</string>
+    <string name="status_active_text">The volume keys open the Pixel-style panel</string>
+    <string name="status_starting">Starting the service…</string>
+    <string name="status_stuck">The service didn\'t start</string>
+    <string name="status_stuck_text">Turn on Autostart below, then turn Pixel Controls off and on again in Accessibility</string>
+    <string name="status_disabled">The volume panel is off</string>
+    <string name="status_disabled_text">The volume keys open the HyperOS panel. Turn on Pixel Controls in the Accessibility settings</string>
+    <string name="status_disabled_one_tap_text">The service was turned off, for example by a force stop. You can turn it on again with a tap</string>
+
+    <string name="setup_header">Setup</string>
+    <string name="setup_progress">%1$d of %2$d</string>
+    <string name="setup_complete">Setup complete</string>
+    <string name="setup_complete_open">%1$s · tap to review</string>
+    <string name="setup_complete_close">%1$s · tap to close</string>
+    <string name="setup_accessibility">Accessibility</string>
+    <string name="setup_accessibility_missing">Needed to receive the volume keys</string>
+    <string name="setup_accessibility_granted">On: Pixel Controls receives the volume keys</string>
+    <string name="setup_dnd">Do Not Disturb access</string>
+    <string name="setup_dnd_missing">Needed to switch to silent mode</string>
+    <string name="setup_dnd_granted">Allowed: silent mode works</string>
+    <string name="setup_battery">Battery: No restrictions</string>
+    <string name="setup_battery_text">App info → Battery saver → No restrictions. Tick when done</string>
+    <string name="setup_autostart">Autostart</string>
+    <string name="setup_autostart_text">Turn on Pixel Controls in the HyperOS list. Tick when done</string>
+
+    <string name="accessibility_dialog_title">Turn on Pixel Controls?</string>
+    <string name="accessibility_dialog_steps">On the page that opens, tap &lt;b&gt;Pixel Controls&lt;/b&gt; and turn on the switch. HyperOS may ask you to confirm: accept.</string>
+    <string name="accessibility_dialog_privacy">Pixel Controls uses Accessibility only to receive the volume keys: it doesn\'t read the screen and has no internet access.</string>
+
+    <string name="panel_header">Volume panel</string>
+    <string name="auto_dismiss">Close automatically</string>
+    <string name="auto_dismiss_after">After %1$d seconds</string>
+    <string name="auto_dismiss_choice">%1$d seconds</string>
+    <string name="auto_dismiss_choice_default">%1$d seconds (default)</string>
+    <string name="vertical_position">Vertical position</string>
+    <string name="position_top">Top</string>
+    <string name="position_center">Center</string>
+    <string name="position_bottom">Bottom</string>
+
+    <string name="about_header">About</string>
+    <string name="version">Version</string>
+    <string name="diagnostics">Diagnostics</string>
+    <string name="diagnostics_text">Service connections and checks</string>
+    <string name="diagnostics_service">Service</string>
+    <string name="diagnostics_status">Status</string>
+    <string name="diagnostics_status_active">On and connected</string>
+    <string name="diagnostics_status_not_connected">On but not connected</string>
+    <string name="diagnostics_status_disabled">Off</string>
+    <string name="diagnostics_last_connection">Last connection</string>
+    <string name="diagnostics_last_disconnection">Last disconnection</string>
+    <string name="diagnostics_never">Never</string>
+    <string name="diagnostics_connection_count">Connections since installation</string>
+    <string name="time_today">Today, %1$s</string>
+    <string name="time_yesterday">Yesterday, %1$s</string>
+    <string name="diagnostics_checks">Checks</string>
+    <string name="diagnostics_colors">Dynamic colors</string>
+    <string name="diagnostics_colors_text">From the system, now %1$s: it should change with the wallpaper</string>
+    <string name="diagnostics_one_tap">Turn on again with a tap</string>
+    <string name="diagnostics_one_tap_available">Available: WRITE_SECURE_SETTINGS permission granted</string>
+    <string name="diagnostics_one_tap_missing">Not available. To get it, from the PC: %1$s</string>
+    <string name="diagnostics_advanced_protection">With Android Advanced Protection on, the system removes Accessibility from the apps that are not accessibility tools, including Pixel Controls. Keep it off.</string>
 </resources>

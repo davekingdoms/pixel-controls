@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.davekingdoms.pixelcontrols.service.ServiceMonitor
 import io.github.davekingdoms.pixelcontrols.settings.SettingsRepository
+import io.github.davekingdoms.pixelcontrols.system.PermissionChecker
 import io.github.davekingdoms.pixelcontrols.volume.AndroidAudioPort
 import io.github.davekingdoms.pixelcontrols.volume.AudioRepository
 import kotlinx.coroutines.CoroutineScope
@@ -23,6 +24,8 @@ class AppContainer(context: Context) {
     val settingsRepository = SettingsRepository(context.settingsDataStore, applicationScope)
 
     val serviceMonitor = ServiceMonitor(context.settingsDataStore, applicationScope)
+
+    val permissions = PermissionChecker(context)
 
     val audioRepository = AudioRepository(AndroidAudioPort(context))
 }

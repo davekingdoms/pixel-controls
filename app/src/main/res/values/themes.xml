@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.PixelControls" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- The background shows only until Compose draws: same color as the pages. -->
+    <style name="Theme.PixelControls" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/system_surface_container_light</item>
+    </style>
 
     <style name="Theme.PixelControls.Invisible" parent="android:Theme.Translucent.NoTitleBar">
         <item name="android:windowAnimationStyle">@null</item>

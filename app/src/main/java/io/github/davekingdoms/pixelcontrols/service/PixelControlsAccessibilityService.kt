@@ -78,6 +78,7 @@ class PixelControlsAccessibilityService : AccessibilityService() {
                 VolumePopup(
                     audioState = audio.state,
                     overlayState = overlay.state,
+                    settings = container.settingsRepository.settings,
                     onVolumeChange = { stream, volume ->
                         audio.setVolume(stream, volume)
                         overlay.onInteraction()
@@ -149,7 +150,9 @@ class PixelControlsAccessibilityService : AccessibilityService() {
         )
         popup.prewarm()
         fullPanel.prewarm()
-        container.serviceMonitor.onConnected()
+        container.serviceMonitor.onConnected {
+            overlay.onVolumeKey(requestedAt = SystemClock.uptimeMillis())
+        }
         Logger.i { "service connected" }
         Logger.i { "streams ${audio.state.value.streams}" }
         SystemPalette.log(this)
