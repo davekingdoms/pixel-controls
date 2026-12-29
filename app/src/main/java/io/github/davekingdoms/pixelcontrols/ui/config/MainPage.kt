@@ -1,10 +1,10 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3Api::class)
 
 package io.github.davekingdoms.pixelcontrols.ui.config
 
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -53,8 +53,8 @@ internal fun MainPage(
     SettingsPage(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeFlexibleTopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
+            LargeTopAppBar(
+                title = { PageTitle() },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer,
                     scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -103,4 +103,18 @@ internal fun MainPage(
             onDismiss = { explainAccessibility = false },
         )
     }
+}
+
+/**
+ * The bar shows the title twice, each time in a style of its own, and fades from
+ * one to the other. The large one here is larger than its default (28 sp).
+ */
+@Composable
+private fun PageTitle() {
+    val typography = MaterialTheme.typography
+    val isLarge = LocalTextStyle.current.fontSize == typography.headlineMedium.fontSize
+    Text(
+        text = stringResource(R.string.app_name),
+        style = if (isLarge) typography.displaySmall else typography.titleLarge,
+    )
 }
