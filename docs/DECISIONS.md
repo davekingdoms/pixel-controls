@@ -222,3 +222,20 @@
 - **Alternative scartate:** solo con audio in riproduzione (la pillola apparirebbe e sparirebbe durante la chiamata).
 - **Motivo:** è quello che fa Android 17 (`VolumeDialogSlidersInteractor` mostra sempre `STREAM_MUSIC`) e che chiede il caso limite 3, già approvato.
 - **Passo collegato:** 1.D.6b
+
+## D-032 — 1.D.6 e 1.D.6b chiusi, con tre prove confermate a vista (2026-12-29)
+- **Decisione:** Alessandro dichiara riuscite F2 (tasto premuto durante l'uscita), F8 (rotazione) e F12 (pillola dei media in chiamata) e fa unire la PR #11. Sono confermate a vista: non c'è un log che le provi. Restano da fare: chiusura automatica con la scelta suono/silenzioso aperta (F6), 3 riavvii del servizio (D11), cuffie (E5).
+- **Alternative scartate:** ripetere le tre prove con il log, dal PC.
+- **Motivo:** sono prove di aspetto, e nessuna blocca l'app di configurazione.
+- **Passo collegato:** 1.D.6, 1.D.6b, 1.D.7
+
+## D-033 — Scelte tecniche dell'app di configurazione (2026-12-29)
+- **Decisione (di Claude, da verificare sul tablet):**
+  1. "Attiva" apre l'**elenco** dei servizi di Accessibilità, non la nostra pagina: quella diretta è riservata alle app di sistema.
+  2. Lo stato "attivo nelle impostazioni" si legge da `enabled_accessibility_services`: l'API pubblica elenca solo i servizi già collegati.
+  3. La **finestra del popup è alta quanto lo schermo** e il popup si sposta al suo interno; i tocchi fuori dalle pillole passano all'app, come già succedeva nello spazio intorno al popup.
+  4. "In alto" è il punto più alto in cui sta anche la scelta suono/silenzioso aperta; il cursore si aggancia al centro.
+  5. C3 (riattivazione con un tocco) è incluso: serve il permesso dato da adb e agisce solo dopo un tocco.
+- **Alternative scartate:** finestra piccola spostata con `y` (la posizione dipenderebbe dallo spazio di riserva per la scelta della suoneria).
+- **Differenza dal design:** la riga "Colori dinamici" mostra il colore attuale del sistema, non un esito automatico: l'app non può sapere da sola se segue lo sfondo. Sul tablet è già verificato (1.D.1).
+- **Passo collegato:** 1.D.7

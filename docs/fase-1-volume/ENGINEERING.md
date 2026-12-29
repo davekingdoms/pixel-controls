@@ -300,7 +300,7 @@ Il servizio **non** è `directBootAware`. Dopo un riavvio, finché il tablet non
 | Punto | Dove si verifica |
 |---|---|
 | `setRingerMode(RINGER_MODE_SILENT)` con accesso a Non disturbare concesso funziona su HyperOS 4 senza effetti collaterali (es. attiva anche ND) . **In AOSP Android 17 non è così**: quando lo chiede un'app, il silenzioso accende anche Non disturbare e il ritorno a suono lo spegne (`ZenModeHelper.onSetRingerModeExternal`); il pannello di sistema usa una strada interna, vietata alle app. HyperOS può differire **Esito (2026-12-27, prova D5):** su HyperOS 4 il silenzioso funziona e Non disturbare resta spento. Con Non disturbare già acceso (D6) resta acceso, ma `getRingerMode()` restituisce silenzioso anche se la suoneria di HyperOS è su suono, e il silenzioso scelto da noi si perde quando Non disturbare si spegne (B-003). **Risolto (2026-12-28, D15):** si legge `Settings.Global.MODE_RINGER`, il silenzioso passa prima da suono e si riapplica allo spegnimento di Non disturbare | 1.D.4, TEST.md D5 e D6 |
-| `Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS` (Android 12+) con il nome del nostro servizio apre direttamente la sua pagina su HyperOS, invece dell'elenco | 1.D.7 |
+| ~~`Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS` apre direttamente la pagina del nostro servizio~~ **Non utilizzabile (2026-12-29, codice AOSP di Android 17):** è una `@SystemApi` e chiede `OPEN_ACCESSIBILITY_DETAILS_SETTINGS`, permesso `signature|installer`. Si apre l'elenco dei servizi (`ACTION_ACCESSIBILITY_SETTINGS`) dopo il dialogo di spiegazione (D-033) | chiuso |
 | Dopo un riavvio il servizio torna attivo da solo | 1.E.4 |
 
 ---
@@ -338,7 +338,7 @@ Dopo il riavvio e il **primo sblocco** il sistema ricollega da solo i servizi di
 ### Prevenzione: impostazioni consigliate (onboarding, M9)
 | # | Impostazione | Rilevabile dall'app? | Collegamento | Perché |
 |---|---|---|---|---|
-| 1 | Servizio di Accessibilità attivo | **Sì**: `AccessibilityManager.getEnabledAccessibilityServiceList` contiene il nostro componente | `Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS` (verifica in 1.D.7), ripiego `ACTION_ACCESSIBILITY_SETTINGS` | Indispensabile |
+| 1 | Servizio di Accessibilità attivo | **Sì**: `Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES` contiene il nostro componente (corretto in 1.D.7: `getEnabledAccessibilityServiceList` elenca solo i servizi **collegati**, quindi non distingue "abilitato ma non collegato" da "disattivato") | `ACTION_ACCESSIBILITY_SETTINGS` (D-033) | Indispensabile |
 | 2 | Accesso a Non disturbare | **Sì**: `NotificationManager.isNotificationPolicyAccessGranted` | `ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS` | Silenzioso (M4) |
 | 3 | Risparmio batteria: **Nessuna restrizione** | No (nessuna API pubblica) | Info app (`ACTION_APPLICATION_DETAILS_SETTINGS`): HyperOS apre la sua pagina con la voce "Risparmio batteria" | Riduce il rischio che la pulizia di HyperOS colpisca l'app |
 | 4 | **Avvio automatico** attivo | No | `AutoStartManagementActivity` (vedi sopra), ripiego info app | **Necessario** perché il servizio torni dopo "Cancella tutto" (verificato il 2026-12-26, sotto); per il riavvio è da verificare |

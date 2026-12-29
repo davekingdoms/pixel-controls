@@ -5,10 +5,10 @@
 ## Situazione
 - **Fase corrente:** **FASE 0 chiusa il 2026-11-15** (tag `fase-0-ok`, pubblicato su GitHub). **FASE 1:** sottofasi 1.A, 1.B e **1.C chiuse** (1.C.4 approvato il 2026-12-24 con tutte le proposte, D-023, D-024); 1.D.0 (CI) fatto il 2026-12-15. Si apre la sottofase **1.D Sviluppo**.
 - Alessandro ha di nuovo il PC: tutti i passi sono possibili.
-- **Prossimo passo:** 👤 ultime prove di `1.D.6` sul tablet (`fase-1-volume/TEST.md` §F, PR #11): F2 con l'animatore a 10x (poi 1x), rotazione di F8 e F12 (pillola dei media in chiamata, `1.D.6b`, B-007), tutte con la build che contiene la pillola. La chiamata (F11 = E11 = D13 = B4) è superata. Il tema chiaro e la prova senza animazioni (F9) sono esclusi per scelta di Alessandro (D-030). Poi `1.D.7` 🤖 app di configurazione.
+- **Prossimo passo:** 👤 prove di `1.D.7` sul tablet (`fase-1-volume/TEST.md` §G, PR #12): app di configurazione, posizione del popup, riattivazione con un tocco. Poi la sottofase `1.E` (test e feedback). Prove rimandate in D-032, escluse in D-030.
 - **Modo di lavoro (2026-12-25):** Claude scrive il codice in autonomia nei thread del Progetto (la CI compila); quando serve il tablet avvisa Alessandro, che accende il PC principale.
 - **Spike 1.B.2 (esteso in 1.B.5):** codice nel branch `spike/1.B.2` su GitHub (archivio, mai da unire a `main`; ultimo commit `1dc0205`). Sul tablet è stato sostituito il 2026-12-26 dalla build della PR #7, con il servizio attivo.
-- **Ultimo aggiornamento:** 2026-12-29 (prove sul tablet di 1.D.6)
+- **Ultimo aggiornamento:** 2026-12-29 (PR #11 unita, codice di 1.D.7)
 
 ## Bloccanti aperti
 _Nessuno._
@@ -54,7 +54,7 @@ _Nessuno._
 - Già installati sul tablet: Lawnchair + icone; app Xiaomi superflue rimosse. Nessuna ROM custom disponibile per *piano*.
 - I documenti del Progetto `repo/README.md` e `repo/CLAUDE.md` corrispondono a `README.md` e `CLAUDE.md` nella **radice** del repo: se cambiano, aggiornarli in entrambi i posti al checkpoint.
 - Screenshot di riferimento (Pixel Android 17 e HyperOS) nel repo in `docs/fase-1-volume/riferimenti/`: il Progetto contiene solo la loro descrizione in BRAINSTORM.md (lo strumento di Claude scrive solo testo; Alessandro può caricarli a mano nel Contesto del Progetto).
-- Il repo contiene il progetto Android generato dal template (commit `f9cabb8` + `464a466`), più `docs/`, `README.md`, `CLAUDE.md`. `MainActivity` mostra ancora "Hello Android!": diventerà l'app di configurazione (M9).
+- Il repo contiene il progetto Android generato dal template (commit `f9cabb8` + `464a466`), più `docs/`, `README.md`, `CLAUDE.md`. `MainActivity` è l'app di configurazione (M9, da 1.D.7).
 - **Possibile divergenza Git sul PC:** il 2026-11-15 Alessandro aveva modificato in locale il commit `f9cabb8` mentre Claude pubblicava la correzione `464a466` con lo stesso contenuto. Se `git pull` segnala rami divergenti: `git fetch`, verificare che `git diff origin/main --stat` sia vuoto, poi `git reset --hard origin/main`. Mai `git push --force`.
 - **Misure di latenza:** i tasti iniettati con `adb shell input keyevent` **non** passano dal filtro di Accessibilità: per misurare servono i tasti fisici (lo fa Alessandro, Claude legge il logcat). Lo spike ha una modalità a ciclo comandata via broadcast (`io.github.davekingdoms.pixelcontrols.SPIKE_CONFIG`, extra `strategy`, `timeout`, `cycle`).
 - **D-020 corretta il 2026-12-14:** la sincronizzazione da GitHub non esiste. Il repo è collegato al Progetto e i thread leggono `docs/` da lì; a ogni checkpoint chi fa commit + push ricopia i file cambiati in `knowledge/` (WORKFLOW §5). **Da fare (Alessandro):** ricopiare `docs/ISTRUZIONI_PROGETTO.md` nelle istruzioni del Progetto (cambiate il 2026-12-14).
@@ -97,3 +97,4 @@ _Nessuno._
 | 2026-12-28 (thread del Progetto, sera) | 1.D.5 | PR #10 unita, prove mancanti rimandate (D-029). Scritto il codice di 1.D.6 (PR #11): molla del popup, apertura e chiusura del pannello, elastico ai bordi, timer fermo col dito giù; la finestra che si chiude lascia subito i tocchi e si toglie a fine animazione. Da provare sul tablet |
 | 2026-12-29 (Claude sul PC) | — (prove di 1.D.6) | Animazioni approvate a vista da Alessandro: F1, F3, F4, F5 e F7 superate, F6, F8, F10 e F11 parziali, F2 e F9 rimandate. Prima chiamata verificata: i tasti regolano CALL. Superata D12. Primo disegno oltre 50 ms in due casi: B-006. 1.D.6 resta aperto |
 | 2026-12-29 (Claude sul PC, 07:20) | — (prove di 1.D.6) | Secondo giro: in chiamata funzionano tasti, trascinamento e pannello (F11, resta la riga a fine chiamata). Nel popup manca la pillola dei media (B-007). F2 non riproducibile a mano a velocità normale. Prove sul tema chiaro escluse per scelta di Alessandro |
+| 2026-12-29 (thread del Progetto) | 1.D.6, 1.D.6b | F2, F8 e F12 confermate a vista da Alessandro, PR #11 unita (D-032). Scritto il codice di 1.D.7 (PR #12): app di configurazione con stato del servizio, permessi, impostazioni, Diagnostica, riattivazione con un tocco (C3) e icona (D-033). Da provare sul tablet |
