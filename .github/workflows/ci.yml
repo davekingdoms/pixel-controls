@@ -61,10 +61,12 @@ jobs:
             app/build/test-results/
           retention-days: 14
 
+      # Ready to install with `adb install -r`, without a build on the PC. Not
+      # zipped: the artifact is the APK itself, named after the file.
       - name: Upload the debug APK
-        if: ${{ success() }}
         uses: actions/upload-artifact@v7
         with:
-          name: app-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          archive: false
+          if-no-files-found: error
           retention-days: 14
